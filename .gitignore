@@ -11,3 +11,5 @@ _site/
 # images intermédiaires des films et captures de la page de présentation (outils/vitrine/)
 /outils/vitrine/_travail/
 __pycache__/
+# captures de la page (outils/captures-page.py) et références de travail
+/outils/references/_travail/

@@ -1,0 +1,134 @@
+# Audit de lisibilité du dépôt du site (`ma-classe-versions`)
+
+Audit du 28 novembre 2026 sur `main` (commit `d8dd5de`, site gelé, bêta 6.0.0-beta.30 en ligne).
+**Rien n'a été publié.** Les décisions du § 7 ont été prises par Franck le 28 novembre 2026 à 19 h 01 ; le lot S0 est
+fait sur la branche `claude/audit-lisibilite-site`, les autres attendent sa phrase. Il suit la méthode de `docs/AUDIT_LISIBILITE.md` du dépôt source (24 novembre 2026), dont
+le lot 14 (« hors de la page ») s'était arrêté aux tests, à `build/`, aux thèmes et à l'application : ce dépôt-ci
+n'avait pas encore été regardé.
+
+## En bref
+
+- **Le dépôt est petit et bien gardé.** Sur 112 fichiers (20 Mo), **14 seulement sont du code écrit à la main** :
+  la page de présentation, 9 scripts Python, 2 actions GitHub, `_headers` et `404.html`, soit environ 2 500 lignes.
+  Tout le reste est déposé par des scripts (pages, coquille, fiches), ou ce sont des médias et de la documentation.
+- **Ce qui le rend difficile à reprendre n'est pas le code, c'est l'orientation.** Rien ne dit, en ouvrant le dépôt,
+  quels fichiers s'écrivent à la main, lesquels sont déposés par un autre dépôt et lesquels sont fabriqués par
+  l'action. Et **la documentation décrit encore en partie l'ancien site** (« Ma classe », GitHub Pages).
+- **La page de présentation tient en un seul fichier de 1 112 lignes**, style et script compris, écrits très serrés :
+  98 lignes de plus de 160 caractères, dont 9 de plus de 1 000. Aucun outil de mise en forme ne peut la traiter tant
+  que le style et le script sont dans la page.
+- **Plan en 6 petits lots** (S0 à S5), tous courts : le dépôt entier se remet au niveau du dépôt source en quatre à
+  cinq séances. Deux lots seulement touchent ce qui est en ligne, et ils attendent le dégel.
+- **À décider en premier** (§ 7) : sortir le style et le script de la page **avant** d'ajouter la page « Dans les
+  coulisses », sinon les 28 Ko de style seront copiés dans une deuxième page.
+
+## 1. Comment c'est mesuré
+
+Mesures prises ce soir sur une copie du dépôt, par de courts scripts jetables (aucun outil ajouté au dépôt) :
+
+| Mesure | Outil |
+|---|---|
+| lignes, longueurs, styles et scripts de `index.html`, couleurs en dur, repères | comptage par motifs (ordres de grandeur) |
+| fonctions, descriptions, code hors fonction des scripts Python | analyseur Python (`ast`), exact |
+| mise en forme | `black --check -l 120` (la largeur du dépôt source) |
+| chemins cités par la documentation | chaque nom entre accents graves comparé aux fichiers présents |
+| copie de la coquille | `diff -r` avec `tauri/` du dépôt source (`essai`, `6489ccb`) |
+| historique | 241 commits lus, du 9 au 27 novembre |
+
+Non mesuré : la page en ligne elle-même (je n'ai lu que le dépôt), et le comportement de l'action (lue, pas lancée).
+
+## 2. Ce qu'il y a dans le dépôt
+
+| Origine | Fichiers | Exemples | Qui l'écrit |
+|---|---|---|---|
+| **Écrit à la main** | 14 | `index.html`, `404.html`, `_headers`, `outils/*.py` (4), `outils/vitrine/*.py` (5), `.github/workflows/*.yml` (2) | une personne, dans ce dépôt |
+| **Déposé par un script d'un autre dépôt** | 28 | `essai/Glacis.html` (9,9 Mo), `entrees/`, `appli/`, `coquille/essai/` (22 fichiers), `applis/` | `build/publier-version.py`, `build/publier-appli.py` (dépôt source), `outils/publier.py` (dépôt des applis) |
+| **Fabriqué par un outil de ce dépôt** | 48 | `vitrine/films/` (30), `vitrine/boucles/` (8), `vitrine/images/` (4), polices (6) | `outils/vitrine/` |
+| **Fabriqué par l'action, jamais dans le dépôt** | — | `versions.json`, `applis.json`, l'installateur, `_site/` | `publier.yml` |
+| Documentation, licence, réglages | 22 | `README.md`, `DOCUMENTATION.md`, `JOURNAL_INTERVENTIONS.md`, verrous `npm`… | — |
+
+Ce tableau n'existe nulle part dans le dépôt : c'est la première chose qui manque à quelqu'un qui arrive.
+
+## 3. Constat, critère par critère
+
+Les douze critères de l'audit de Glacis, gardés quand ils s'appliquent, adaptés à un dépôt de site.
+
+| # | Critère | Mesure du 28 novembre | Cible proposée | Cliquet |
+|---|---|---|---|---|
+| 1 | **On sait d'où vient chaque fichier** | aucun tableau des origines ; `coquille/essai/` est une copie exacte de `tauri/` du dépôt source, sans rien qui le dise dans le dossier | tableau du § 2 en tête du `README.md` ; une ligne « déposé par…, ne pas modifier ici » dans chaque dossier déposé | — |
+| 2 | **La documentation décrit ce qui existe** | `DOCUMENTATION.md` (285 lignes, 3 510 mots) : l'en-tête présente encore « Ma classe » et GitHub Pages ; le § 5 fait vérifier `harry-safe.github.io`, **qui n'est plus mis à jour** ; le § 1 liste `stable/Ma classe.html` ; le § 0 est l'histoire du passage à Glacis, placée avant tout le reste ; 20 dates dans le texte. `README.md` annonce `stable/` et « Glacis - Remplaçant.html », absents | un document qui décrit le présent ; l'histoire (§ 0, dates) dans `historique/` | script : tout chemin cité existe ou est marqué « fabriqué » |
+| 3 | **Les consignes ne se contredisent pas** | `AGENTS.md` dit que l'aide de l'IA est mentionnée aussi dans « Réglages › À propos » ; la décision du 15 novembre l'a retirée de l'application (ce que disent le § 4 de la documentation et le dépôt source) | une seule formulation, celle du 15 novembre | — |
+| 4 | **Mise en forme, lignes courtes** | aucun outil. `index.html` : 235 lignes de plus de 120 caractères, 98 de plus de 160, 27 de plus de 300, 9 de plus de 1 000 (la plus longue : 1 885). Python : 118 lignes de plus de 120 ; `black` reformaterait **9 fichiers sur 9** | Prettier (largeur 120) sur le style et le script une fois sortis de la page ; `black` sur les scripts, comme dans le dépôt source | `prettier --check`, `black --check` |
+| 5 | **Fonctions courtes, une instruction par ligne** | outils de publication : sains (plus longue fonction : 32 lignes). `filmer.py` : 368 lignes, **102 portent plusieurs instructions**, lignes jusqu'à 348 caractères, `s` à la place de `self`. `captures.py` et `ranger.py` n'ont **aucune fonction** : tout s'exécute dès la lecture du fichier | une instruction par ligne (`black` ne le fait pas : à la main) ; un `main()` dans chaque script | — |
+| 6 | **En-tête de chaque fichier** | **9 scripts sur 9** ont un en-tête qui dit le rôle et le pourquoi ; l'action a 16 lignes d'en-tête. Fonctions des 4 outils de publication : 20 sur 38 sans description | les 38 décrites en une ligne | contrôle du modèle |
+| 7 | **Une règle écrite une seule fois** | « l'essai suit la stable » écrit 2 fois (`signer.py`, `signer-appli.py`) ; l'ordre des versions recopié de `build/numeros.py` ; l'écriture courte d'un numéro (« 6.0 · essai 30 ») écrite 2 fois ici (`chiffres.py` et le script de la page) en plus de l'application ; la condition « faut-il fabriquer » répétée 6 fois dans l'action | un module `outils/commun.py` pour les règles partagées ; le reste documenté comme copie volontaire | — |
+| 8 | **Style rangé** | 360 lignes de style dans la page (28,5 Ko) ; 26 variables définies, mais **270 couleurs écrites en dur (125 différentes)** ; 25 styles écrits dans les balises ; 1 `!important` ; 13 `@media` | feuille à part ; couleurs ramenées aux variables quand elles en reprennent une | compte à la baisse |
+| 9 | **Tests rapides** | **aucun test dans le dépôt.** Les gardes sont bonnes (voir § 4), et la chaîne de signature s'essaie à blanc, mais rien ne vérifie l'ordre des versions ni la réécriture des chiffres de la page sans lancer l'action | un fichier de tests sans réseau pour les fonctions pures (ordre des versions, « l'essai suit la stable », numéro court, repères de la page) | lancé par l'action avant toute signature |
+| 10 | **Prise en main** | non mesurée | essai : retrouver en 15 minutes « que se passe-t-il quand j'envoie sur `main` ? » | — |
+| 11 | **Rien ne change** | références à prendre | dossier `_site` identique à l'octet près pour les lots sans effet visible ; captures de la page identiques pour le lot S4 | comparaison à chaque lot |
+| 12 | **Journal lisible** | 116 entrées, 174 Ko, dans un seul fichier ; c'est le fichier le plus modifié (138 commits sur 241). Le dépôt source ne garde que les 15 dernières | même règle : 15 entrées, le reste dans `historique/journal-2026-11.md` | — |
+
+## 4. Les bonnes nouvelles
+
+1. **Les outils échouent bruyamment.** Un repère absent ou en double dans la page arrête l'action avec un message
+   clair (`chiffres.py`), une empreinte qui ne correspond pas aussi (`signer.py`). C'est le défaut le plus grave trouvé
+   dans Glacis le 24 novembre (des repères cassés en silence) : il n'existe pas ici.
+2. **Chaque script dit pourquoi il existe**, avec les décisions datées qui l'expliquent. L'action aussi.
+3. **La chaîne de signature est fixée** : actions désignées par leur commit, paquets à empreintes, outils installés
+   avant que la clé soit présente.
+4. **La page reste lisible sans script** et en mouvements réduits, et ses commentaires disent l'intention de chaque
+   bloc (78 commentaires pour 1 112 lignes).
+5. **La coquille est bien une copie exacte** : aucune différence avec `tauri/` du dépôt source, hormis les fichiers
+   que le dépôt source garde pour lui.
+
+## 5. Trouvailles
+
+| | Constat | Suite |
+|---|---|---|
+| 🔴 | **Le § 5 de la documentation fait vérifier l'ancien site.** Les deux commandes interrogent `harry-safe.github.io/ma-classe-versions`, figé depuis le 18 novembre : quelqu'un qui suit la procédure contrôle une ancienne version et croit que tout va bien. | lot S1 |
+| 🟠 | **Ajouter une page au site demande trois gestes que rien n'annonce** : l'inscrire dans la liste écrite en dur de `signer.py` (sinon elle n'est pas mise en ligne), lui écrire une ligne dans `_headers` (la politique de contenu n'existe que pour `/` et `/index.html`), et recopier le style. Cela concerne directement la page « Dans les coulisses ». | lots S1 (l'écrire) et S4 (le simplifier) |
+| 🟠 | **`AGENTS.md` contredit la décision du 15 novembre** sur la mention de l'IA dans l'application (critère 3). | lot S1 |
+| 🟠 | **`captures.py` et `ranger.py` agissent dès qu'on les lit** : pas de fonction, pas de garde. `ranger.py` réécrit les tuiles de `index.html` ; un outil qui l'importerait pour le contrôler lancerait la conversion. | lot S3 |
+| 🟠 | **Le dépôt pèse 62 Mo d'historique pour 241 commits** : chaque essai y dépose une page de près de 10 Mo (93 essais), et les films ont été refaits plusieurs fois. Au même rythme, le clonage deviendra long. La règle 5 interdit de réécrire l'historique. | à traiter avec le futur dépôt « propre » de la 6.0, pas ici |
+| 🟢 | L'action fabrique pour deux canaux alors que seul `essai` existe : le canal `stable` passe à vide, c'est voulu et sans coût. | rien |
+| 🟢 | Trois chemins cités par la documentation n'existent dans aucun des deux dépôts tels qu'ils sont écrits (`outils/icones-illustrees.js`, `vendor/polices/`, `stable/Glacis.html`). Les deux premiers sont peut-être d'anciens noms du dépôt source : je ne l'ai pas vérifié. | lot S1 |
+
+## 6. Plan en lots
+
+Chaque lot : une branche depuis `origin/main`, une preuve, un journal. **Un envoi sur `main` déclenche l'action**, qui
+échoue volontairement tant que le site est gelé : les lots S0 à S3 et S5 peuvent être réunis sans rien changer en
+ligne ; **S4 change ce que le site sert et attend un dégel**.
+
+| Lot | Contenu | Preuve | Cliquet posé | Modèle et intensité | Taille |
+|---|---|---|---|---|---|
+| **S0. Références** | script qui construit `_site` avec une clé jetable et en garde les empreintes ; captures de la page (largeurs ordinateur, tablette, téléphone) | deux constructions de suite identiques | — | Sonnet 5.5, moyenne | S |
+| **S1. Documentation au présent** | `README.md` avec le tableau des origines ; `DOCUMENTATION.md` réécrite (présent seulement, « ajouter une page », vérification sur glacis-classe.fr) ; § 0 et dates vers `historique/` ; `AGENTS.md` corrigé ; une ligne d'origine dans chaque dossier déposé ; journal ramené à 15 entrées | `_site` identique à l'octet près | tout chemin cité existe | Sonnet 5.5, moyenne | S |
+| **S2. Mise en forme des scripts** | `black` sur les 9 scripts, en un seul envoi noté dans `.git-blame-ignore-revs` ; `rustfmt` n'est pas concerné (la coquille est une copie) | `_site` identique ; `filmer.py BROUILLON=1` donne les mêmes images sur un film | `black --check` dans l'action | Haiku 5.5, moyenne | S |
+| **S3. Scripts lisibles** | règles partagées dans `outils/commun.py` ; un `main()` partout ; `filmer.py` : une instruction par ligne, `self`, scénarios dans un fichier à part ; descriptions des 20 fonctions ; tests rapides sans réseau | `_site` identique ; tests verts ; un film refait à l'identique | tests lancés avant la signature | Sonnet 5.5, élevée | M |
+| **S4. La page en trois fichiers** | style et script sortis dans `vitrine/page.css` et `vitrine/page.js` (la politique de contenu autorise déjà `'self'` : les empreintes de script ne servent plus que pour la ligne d'amorce) ; Prettier ; couleurs ramenées aux variables ; liste des pages lue dans un seul endroit par `signer.py` et `_headers` | captures identiques aux trois largeurs ; page sans script toujours lisible ; politique de contenu vérifiée dans le navigateur | `prettier --check` ; compte des couleurs en dur | Opus 5.5, moyenne | M |
+| **S5. Bilan** | mesures finales contre ce tableau ; essai de prise en main (critère 10) | tableau avant/après | tous les cliquets actifs | Sonnet 5.5, moyenne | S |
+
+**Ordre conseillé** : S0, S1, puis S4 **avant** l'intégration de « Dans les coulisses », puis S2, S3, S5.
+S1 est le lot qui rapporte le plus pour le moins de crédits.
+
+## 7. Décisions de Franck (28 novembre 2026, 19 h 01)
+
+1. **Cet audit est déposé dans le dépôt**, sur une branche, sans publication. *Oui.*
+2. **Le style et le script sortent de la page avant « Dans les coulisses »** (lot S4). *Oui.* Le lot demande un dégel
+   ponctuel du site : il n'est lancé que sur sa phrase explicite.
+3. **La documentation est réécrite maintenant** (lot S1), sans attendre le dépôt « propre » de la 6.0. *Maintenant.*
+4. **`filmer.py`** : il refera les films à la sortie de la version stable ; la remise en forme est donc **complète**
+   (lot S3 : une instruction par ligne, `self`, scénarios à part), pas seulement `black`.
+5. **Journal** : règle des 15 entrées du dépôt source (dans le lot S1). Non discuté, repris du plan.
+6. **Ordre** : S0 d'abord (« Pars pour S0 »), puis S1, S4, S2, S3, S5, chacun sur sa phrase.
+
+**État des lots** : S0 fait (28 novembre 2026), les autres à faire.
+
+## 8. Ce que ce plan ne fait pas
+
+- Aucun changement visible sur glacis-classe.fr : le lot S4 doit donner des captures identiques.
+- Aucun changement des formats signés (`ma-classe-versions`, `ma-classe-applis`), des clés, ni du nom du dépôt.
+- Aucune réécriture d'historique : le poids du dépôt se règle avec le futur dépôt « propre ».
+- Pas de générateur de site ni de cadre d'interface : trois fichiers suffisent pour une ou deux pages.
+- `coquille/`, `essai/`, `entrees/`, `appli/` et `applis/` ne sont pas touchés : ce sont des copies déposées par les
+  scripts de publication, leur lisibilité se joue dans le dépôt source.

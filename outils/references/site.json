@@ -1,0 +1,253 @@
+{
+ "commit": "d8dd5de",
+ "fichiers": {
+  ".nojekyll": {
+   "taille": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "404.html": {
+   "taille": 1683,
+   "sha256": "09dea9d10cb2673edfc9eb080548147456e78412d75870f6193f912f6e7bf737"
+  },
+  "_headers": {
+   "taille": 1896,
+   "sha256": "b83004291610fb086afa5041cc14f76ddf501424cc0f34dab5507d60f98277f7"
+  },
+  "appli/essai/latest.json": {
+   "taille": 10395,
+   "sha256": "2adf4710281f940ce10a62bedef0c6198c2ca309c662e52616e92fa9465f08a0"
+  },
+  "applis/paquets/echecs-1.1.0.zip": {
+   "taille": 80348,
+   "sha256": "dfa968c3f6edd45823721e13c3705e67e374383ccfd753330cb1ff9ae2ab1e2c"
+  },
+  "applis.json": {
+   "taille": 2227,
+   "sha256": "bbb1b84ac827ddc79405604871f383effdef82d1f8afb69cff4aa27a85735dd0"
+  },
+  "essai/Glacis.html": {
+   "taille": 9859141,
+   "sha256": "cfa004c5087eb77c17c5da7f279a9fa7632670679f46c302e7533c1ad27a5387"
+  },
+  "favicon.ico": {
+   "taille": 6616,
+   "sha256": "252fc3f057aacdbd74382474c0ba3adcac5ddff41c055b519c7ce5a0b2c76e7e"
+  },
+  "icone-192.png": {
+   "taille": 16357,
+   "sha256": "9f3563f15d407dd26833223b99ff0e400f0f56d41f05c7ae1e52f55a721e8cca"
+  },
+  "icone.svg": {
+   "taille": 7235,
+   "sha256": "07d710741219496fbc0e61389a6374bcacf9a7fe9e80bccb4ba5241ff48561fc"
+  },
+  "index.html": {
+   "taille": 100295,
+   "sha256": "989d69ef2cad88341546866baf44fbfdc71a4b2f0ef8286e271cede84a7f3df0"
+  },
+  "robots.txt": {
+   "taille": 155,
+   "sha256": "2cf0909a77f44a6c902773fc476477cc582d5aa2e7166d56fc10bd21dbeb1caa"
+  },
+  "sitemap.xml": {
+   "taille": 202,
+   "sha256": "a33ec257abfad260ede140d98b7ae89d8b17b2c2457b67320d6fb2685c101ada"
+  },
+  "versions.json": {
+   "taille": 10658,
+   "sha256": "1951b077bab711b170e5adb3237f29fe9ce7405d68a2377c8ff81e9e4d2aeea9"
+  },
+  "vitrine/boucles/balancenb.mp4": {
+   "taille": 67816,
+   "sha256": "7828f9fd668c5b4ef4349c90b31c6ddb4dc74d6c9e1dee1016747fa8cf8ad658"
+  },
+  "vitrine/boucles/balancenb.webp": {
+   "taille": 11468,
+   "sha256": "aad8e1cf4108c9933c2cb95a822c87bdea3cd48903eab4ab2af0ed32fbf94d7f"
+  },
+  "vitrine/boucles/droite.mp4": {
+   "taille": 41149,
+   "sha256": "b923c46e3eb26ebf23a5a85f37060727cf27790eaffb9dd209ed0e3f73bc670f"
+  },
+  "vitrine/boucles/droite.webp": {
+   "taille": 13878,
+   "sha256": "7744367e5e7c521e72783116705fd5823022e3e743b0d50c48fb3181cd76115b"
+  },
+  "vitrine/boucles/fractions.mp4": {
+   "taille": 44363,
+   "sha256": "29fbcde92ee4c84070ac5180b7a852cb90259e346fe842835a8af386cb7598b9"
+  },
+  "vitrine/boucles/fractions.webp": {
+   "taille": 10370,
+   "sha256": "f01f011bbb63cab7a2628b77b258b67bd3d97872501e4b13e45ee5732dd25352"
+  },
+  "vitrine/boucles/reglettes.mp4": {
+   "taille": 62244,
+   "sha256": "517fbe74f41bfd18a1a5b8555e538cee33f2c385a7aeb1d4562d09b403139a16"
+  },
+  "vitrine/boucles/reglettes.webp": {
+   "taille": 14380,
+   "sha256": "684f213ba6745e17e0e6ba7c7448152d43a19caeaa0066b58ec10cc0393c6ab1"
+  },
+  "vitrine/films/accueil.mp4": {
+   "taille": 853034,
+   "sha256": "587c721c4caa5d3991c7f9d92e484c817ace792dbb550c155d42dff43dca1a94"
+  },
+  "vitrine/films/accueil.webp": {
+   "taille": 113060,
+   "sha256": "6a9fa9695d5ffe55c610bd0f8b323f17f24d46a25e87590918c3626f723bfa94"
+  },
+  "vitrine/films/appel.mp4": {
+   "taille": 443460,
+   "sha256": "469aa69a7682141efd902fd547260c9c9d2f832c211a58fc1c9e4f7b2f282f44"
+  },
+  "vitrine/films/appel.webp": {
+   "taille": 64570,
+   "sha256": "762a5756fcac72d5af6f8f4eaef245077b384c28fe352b7b006e6f1a2db84c67"
+  },
+  "vitrine/films/assistant.mp4": {
+   "taille": 467457,
+   "sha256": "7e73e65cc8f2635ab526e1ef6b9e7a176c58ca66011adb972bb9af1e56d819a9"
+  },
+  "vitrine/films/assistant.webp": {
+   "taille": 44632,
+   "sha256": "5d19e489386353c33091afa641b02d9c6b800a9363a6b8d9ed8ef532e755f572"
+  },
+  "vitrine/films/balancenb.mp4": {
+   "taille": 598495,
+   "sha256": "fdd303197ee1bef53b51f9c3ee0fdd41ab82bb9a4e98b6d36f5fd7044a357fc2"
+  },
+  "vitrine/films/balancenb.webp": {
+   "taille": 55290,
+   "sha256": "90ae6a2c7a4f0703544b8a02b124adafaab6c4c6ab73c625457cd2aa5f65beae"
+  },
+  "vitrine/films/document.mp4": {
+   "taille": 576872,
+   "sha256": "a2f9112bdc896e9bc27fd62ba868648d62f034da62be7a26bd531d8c482c6a2d"
+  },
+  "vitrine/films/document.webp": {
+   "taille": 48508,
+   "sha256": "cc5e31ee6eacbbc61ec61cf76390afd2f1f7c827dce9cd0685bf7225ee4c356f"
+  },
+  "vitrine/films/droite.mp4": {
+   "taille": 459025,
+   "sha256": "fec18a9d24f03826c116d276c115d6b58350fcc3fc12a1f09514ff43096abfdb"
+  },
+  "vitrine/films/droite.webp": {
+   "taille": 70838,
+   "sha256": "1796f5ff4fb159e797a948cf177a9185fdf97ffb6adb95de961c248b879ac3d5"
+  },
+  "vitrine/films/fractions.mp4": {
+   "taille": 431878,
+   "sha256": "8281d4c652bb3ca9f2d3f656c9edcd48125ba0deb7d49e5a3054df42d0497f20"
+  },
+  "vitrine/films/fractions.webp": {
+   "taille": 60400,
+   "sha256": "502c7c11a3dd3677beb7beb58e84fa24fecc2ab02d95b07a838b14d67eedba4b"
+  },
+  "vitrine/films/geometrie.mp4": {
+   "taille": 271320,
+   "sha256": "bbcdd318d41e9ec4e6f084a25b33406f181bbbfd3af044ad01865994fd63ccd4"
+  },
+  "vitrine/films/geometrie.webp": {
+   "taille": 38388,
+   "sha256": "57a7d97caa77fc6a4480fa0786ebb682e19e9575f4158cec603c6280c6df9349"
+  },
+  "vitrine/films/lignages.mp4": {
+   "taille": 247827,
+   "sha256": "b7537d068a72e834be7034a8085aa27e66850c485caa44a4ae0cf56a372aea96"
+  },
+  "vitrine/films/lignages.webp": {
+   "taille": 32200,
+   "sha256": "dddc0e8adadfca1b520892566069f81852589a01d939cc1de250d851baa9e08a"
+  },
+  "vitrine/films/minuteur.mp4": {
+   "taille": 525905,
+   "sha256": "61e4b95c4e55da3a79342c85b771396d19785f71e4660bb0fed2bb27ab451b02"
+  },
+  "vitrine/films/minuteur.webp": {
+   "taille": 72592,
+   "sha256": "d7b3560f2c8c7fd126634676bd807917b8f98c73db3348b726ff60a0ec17c6d9"
+  },
+  "vitrine/films/numeration.mp4": {
+   "taille": 213031,
+   "sha256": "da6c3a0eeabf458879d7f6db3848a3d25f6bace971a210b14d90dfcb901ff0c8"
+  },
+  "vitrine/films/numeration.webp": {
+   "taille": 42670,
+   "sha256": "094cf216f77a9c868e8104b5e1354843406f2d59bcf8e6a5d0feb366e82191f3"
+  },
+  "vitrine/films/operations.mp4": {
+   "taille": 96987,
+   "sha256": "909aeef13bae4e3798a4d8a76811bc12af7bf2706db788163e1c1ec1d4c4b7e5"
+  },
+  "vitrine/films/operations.webp": {
+   "taille": 46936,
+   "sha256": "815311f10645f44052312349a8c22bd6c8c3fb5d0005f0380bd43f050335cfe0"
+  },
+  "vitrine/films/ouverture.mp4": {
+   "taille": 1541916,
+   "sha256": "b0b793ae8b1e1f480af098251e167e977ee081d9dc758f3aa818016161e812ae"
+  },
+  "vitrine/films/ouverture.webp": {
+   "taille": 24680,
+   "sha256": "c30d3dfcb0969dd6a4d02e63abc537a116d8a595a790ce5e910574ade297ab08"
+  },
+  "vitrine/films/problemes.mp4": {
+   "taille": 330375,
+   "sha256": "7ec191a69b5c7da80c48acb19a9c11969344ffeaa936358825027bcd38649479"
+  },
+  "vitrine/films/problemes.webp": {
+   "taille": 64036,
+   "sha256": "6f776ae7cffa2e8725c399124adbedfa852d4b6bedde558c019bfd1f55cc2e7d"
+  },
+  "vitrine/films/reglettes.mp4": {
+   "taille": 655871,
+   "sha256": "183a113f1e975fbf136321c6bc9b548545df5d56980d8ac34333d4c21cc666c2"
+  },
+  "vitrine/films/reglettes.webp": {
+   "taille": 51472,
+   "sha256": "e50bf56493e02007991c359b3718f4c3cf917311b2240fee43218ad5270a6769"
+  },
+  "vitrine/images/accueil.webp": {
+   "taille": 132396,
+   "sha256": "b7efe6a20fe28d67f97bec0c7f6b126c273b3af4249efbfbbede9c0d941aae19"
+  },
+  "vitrine/images/partage.jpg": {
+   "taille": 139522,
+   "sha256": "59438aded53edb74ef9d9636785d6ec203d5f7448cb0f3864e7b1ffe97acfff8"
+  },
+  "vitrine/images/semaine.webp": {
+   "taille": 165168,
+   "sha256": "219c497d58e03fe182b92e1c3523909d0a06c0caf53396de7c75d8981f0961c6"
+  },
+  "vitrine/images/soir.webp": {
+   "taille": 138782,
+   "sha256": "fa06b4c85affb79c9a27ce9202b6838b948e5a8f8fa31972113dd1fab6926e67"
+  },
+  "vitrine/polices/FONTLOG-Glacis-Lecture.txt": {
+   "taille": 2112,
+   "sha256": "9161eebc8b7caa590c687414a96540381659491b21fb7d1a2aed2b2ec2a8f28d"
+  },
+  "vitrine/polices/LICENCE-Glacis-Lecture.txt": {
+   "taille": 4412,
+   "sha256": "854a86b0716d0615b6bbf3f2f0bf7b17289c076dfa36cf1f46469cbc9882fb74"
+  },
+  "vitrine/polices/LICENCE-Marelle.txt": {
+   "taille": 4508,
+   "sha256": "a375503750dc358d6043390e55996c948ce3e2f53f0ed4a3221612bccf7d9dbd"
+  },
+  "vitrine/polices/Marelle-Regular.woff": {
+   "taille": 128492,
+   "sha256": "a58108ee14d2957f0422f5592cb4c33f4a4919125e7e3e0bee266ff831fba055"
+  },
+  "vitrine/polices/glacis-lecture-400.woff2": {
+   "taille": 19432,
+   "sha256": "cf00e0e2f2e15aed05c3cc4ccba4788199b1a851ee5fd648dfaf0972aac5a63a"
+  },
+  "vitrine/polices/glacis-lecture-700.woff2": {
+   "taille": 19544,
+   "sha256": "15368127149529b76782171062d7deb255833804509db58fe5e8929668c0b492"
+  }
+ }
+}
