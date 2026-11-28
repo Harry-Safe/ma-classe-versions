@@ -43,6 +43,8 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 | `appli/essai/latest.json` (et `appli/latest.json`) | déposé | `build/publier-appli.py` (dépôt source) | fiche de l'application Windows lue par l'application ; sa signature y est **vide** (l'action la remplit dans la copie déployée) |
 | `coquille/<canal>/` | déposé | idem | coquille Tauri du canal, avec les chemins du dépôt source : `tauri/package.json`, `tauri/src-tauri/` sans `target/`, et les fichiers de la page que le code Rust intègre (`src/applis/pont-applis.js`) ; l'action en fait l'installateur |
 | `applis/entrees/<id>.json`, `applis/paquets/<id>-<version>.zip` | déposé | `outils/publier.py` du dépôt privé `Applis-classe` (ou `build/publier-applis.py` du dépôt source) | catalogue d'applis (aujourd'hui seulement Échecs) ; **plus de Store dans l'application depuis le 20 novembre 2026**, le catalogue reste servi pour les installations d'avant |
+| `outils/regles.py` | à la main | — | règles partagées par les scripts : ordre des versions, écriture des numéros, dossiers de l'application par canal, liste `PAGES` des pages de présentation, lecture de `_headers` |
+| `outils/tests/` | à la main | — | tests rapides des scripts, sans réseau ni navigateur (`python -m unittest discover -s outils/tests`) : lancés par l'action avant la signature |
 | `outils/signer.py` | à la main | — | vérifie les fichiers annoncés, signe `versions.json` et `applis.json` (Ed25519, même clé), prépare `_site/` |
 | `outils/fabriquer-appli.py` | à la main | — | fabrique l'installateur d'un canal (coquille + page publiée) et le range dans `_site/appli/` |
 | `outils/signer-appli.py` | à la main | — | signe chaque installateur (Minisign, `@tauri-apps/cli` installé depuis `outils/signature/`), **revérifie** chaque signature comme l'application (clé `CLE_MAJ` de la coquille du canal, nom et version du fichier signé) et l'écrit dans les `latest.json` de `_site/appli/` ; `--a-blanc` : toute la chaîne avec une clé jetable |
@@ -74,7 +76,7 @@ utilisée en transparence s'écrit `rgba(var(--encre-rvb), 0.3)`, jamais avec se
 La page n'a aucune dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur, hors la mesure
 d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et respecte
 « réduire les animations » (rien ne bouge, les films attendent un clic sur leur bouton lecture). Sur un téléphone, la
-barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie les pages de sa liste `PAGES`,
+barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie les pages de la liste `PAGES` (`outils/regles.py`),
 `icone.svg`, `404.html` (qui garde son petit style à elle), `robots.txt`, `sitemap.xml`, `favicon.ico`, `icone-192.png`,
 `_headers` (réécrit, voir plus bas) et le dossier `vitrine/` dans `_site/`.
 
@@ -121,9 +123,9 @@ python outils/vitrine/captures.py          # les captures fixes et les dessins d
 python outils/vitrine/ranger.py            # conversion, rangement dans vitrine/films et vitrine/images, tuiles écrites dans index.html
 ```
 
-`filmer.py` pilote l'horloge de la page (30 images par seconde, minuteries, `requestAnimationFrame` et animations CSS
+`filmer.py` (moteur `film.py`, scénarios `scenarios.py`) pilote l'horloge de la page (30 images par seconde, minuteries, `requestAnimationFrame` et animations CSS
 avancées pas à pas) : le film est fluide même sur une machine lente. Un scénario qui ne trouve plus son bouton après un
-changement de l'application s'arrête avec une erreur : corriger le scénario (fin de `filmer.py`), pas l'image. Relire
+changement de l'application s'arrête avec une erreur : corriger le scénario (`outils/vitrine/scenarios.py`), pas l'image. Relire
 chaque film avant de l'envoyer (une planche d'images suffit) : aucun prénom réel, aucun message d'erreur. Les films
 seront refaits à la sortie de la version stable.
 
@@ -135,7 +137,7 @@ Une nouvelle page (par exemple « Dans les coulisses ») :
    style, ses propres règles et son script dans des fichiers de `vitrine/` ; ses images dans `vitrine/`. Pas de
    gestionnaire d'événement dans une balise (`onclick=…`) ni de script en ligne avec attributs : la politique de contenu
    les refuse et `outils/signer.py` s'arrête.
-2. **L'ajouter à la liste `PAGES`** de `outils/signer.py`. C'est le seul endroit : la page est alors copiée dans `_site`,
+2. **L'ajouter à la liste `PAGES`** de `outils/regles.py`. C'est le seul endroit : la page est alors copiée dans `_site`,
    et `_headers` reçoit pour chacune de ses adresses (`/coulisses` et `/coulisses.html`) la politique de contenu écrite
    une fois sous `__PAGE__`, avec les empreintes de ses scripts en ligne s'il y en a. Le bloc `/*` (`nosniff`,
    `X-Frame-Options`…) vaut déjà pour toutes les adresses.
@@ -203,7 +205,8 @@ installateurs du même dossier sont retirés à chaque publication (ils restent 
 
 Déclenchée par **tout envoi sur `main`** (et à la main). Quatre travaux :
 
-**`forme`** (Ubuntu, sans secret) : `black --check outils` avec les paquets de `outils/exigences-forme.txt`. Il est indépendant : s'il échoue, l'action est rouge mais la publication continue (pour la bloquer, ajouter `needs: [forme]` aux travaux `appli` et `publier`).
+**`forme`** (Ubuntu, sans secret) : `black --check outils` avec les paquets de `outils/exigences-forme.txt`, puis les
+tests des scripts. Il est indépendant : s'il échoue, l'action est rouge mais la publication continue (pour la bloquer, ajouter `needs: [forme]` aux travaux `appli` et `publier`).
 
 **`appli`** (Windows, un par canal, `outils/fabriquer-appli.py`), sur `main` et sur `claude/fabrication-*` :
 
@@ -220,7 +223,8 @@ publier. Toute autre branche ne déclenche **rien**.
 **`publier`** (sur `main` seulement) :
 
 1. **« Site gelé ? »** de nouveau (même garde) ;
-2. Python 3.12 + `cryptography` et ses dépendances, aux versions et empreintes de `outils/exigences.txt` ;
+2. Python 3.12 + `cryptography` et ses dépendances, aux versions et empreintes de `outils/exigences.txt`, puis les tests
+   des scripts (`outils/tests/`) : un échec arrête tout avant la signature ;
 3. `outils/signer.py` : pour chaque `entrees/*.json`, vérifie que chaque fichier existe et a la taille et l'empreinte
    annoncées (sinon **échec, rien n'est publié**), assemble et signe `versions.json` avec le secret **`MAJ_CLE_PRIVEE`**
    (clé Ed25519 brute, 32 octets en base64), assemble et signe `applis.json`, copie les canaux, la page, `vitrine/` et
@@ -306,7 +310,7 @@ Contrôles complets : signature Ed25519 de `contenu` avec la clé publique de l'
 téléchargées ; installateur identique au paquet construit ; signature Minisign de l'installateur. Le déploiement lui-même
 se lit dans Cloudflare (projet `glacis-classe`, déploiements de production : commit et état).
 
-**Mise en forme** : `black --check outils` (réglages dans `pyproject.toml`) et `npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js`. Après un changement de version de black, relancer `black outils` seul dans un commit et noter son commit dans `.git-blame-ignore-revs`.
+**Tests et mise en forme** : `python -m unittest discover -s outils/tests` (moins d'une seconde ; Python 3.12 et `cryptography`, comme l'action), `black --check outils` (réglages dans `pyproject.toml`) et `npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js`. Après un changement de version de black, relancer `black outils` seul dans un commit et noter son commit dans `.git-blame-ignore-revs`.
 
 **Ce que le dépôt construirait** (preuve qu'un nettoyage ne change rien) :
 

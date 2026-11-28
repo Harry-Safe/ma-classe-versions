@@ -6,15 +6,18 @@ généré ; seul un point bleu montre où l'on clique.
 
 | Fichier | Rôle |
 |---|---|
-| `commun.py` | où est la page de Glacis (`stable/Glacis.html`, sinon `essai/Glacis.html`), dossier de travail |
-| `filmer.py` | le moteur (horloge pilotée, 30 images par seconde) et les quinze scénarios : `ouverture` (le film qui se dépose sur le voile de l'ouverture : l'écran d'accueil, « Commencer », puis tout au même endroit ; il ouvre la classe de démonstration avec `&depart`, ce que Glacis sait faire depuis l'essai 6.0.0-beta.23), `document` (une fiche jointe à une séance, ancien film d'ouverture, gardé de côté), `accueil`, `appel`, `assistant`, `problemes`, `numeration`, `geometrie`, `lignages`, `operations`, `minuteur`, `balancenb`, `droite`, `fractions`, `reglettes` |
+| `commun.py` | où est la page de Glacis (`stable/Glacis.html`, sinon `essai/Glacis.html`, ou `GLACIS_PAGE`), dossier de travail, ouverture de la page dans Chromium |
+| `vitrine.js` | injecté dans chaque page avant Glacis : rend accessibles les noms de la vitrine `window.Glacis` (`Store`, `Tableau`, `Outils`…), que le programme de Glacis ne montre plus directement depuis sa restructuration (lot 13 du dépôt source) ; repris de `tests/vitrine.js` du dépôt source |
+| `film.py` | le moteur : horloge pilotée (30 images par seconde), pointeur dessiné, gestes filmés (aller vers, cliquer, glisser, tracer, taper), encodage MP4 |
+| `scenarios.py` | les quinze scénarios : `ouverture` (le film qui se dépose sur le voile de l'ouverture : l'écran d'accueil, « Commencer », puis tout au même endroit ; il ouvre la classe de démonstration avec `&depart`, ce que Glacis sait faire depuis l'essai 6.0.0-beta.23), `document` (une fiche jointe à une séance, ancien film d'ouverture, gardé de côté), `accueil`, `appel`, `assistant`, `problemes`, `numeration`, `geometrie`, `lignages`, `operations`, `minuteur`, `balancenb`, `droite`, `fractions`, `reglettes` |
+| `filmer.py` | lance les films demandés (`--liste` : leurs noms) |
 | `exemples/` | la fiche PDF jointe dans le film d'ouverture (« Compléments à 10 », faite pour la démonstration : `fiche.html` l'a produite) |
 | `captures.py` | captures fixes (`accueil`, `soir`, `semaine`, `ops`, `geo`, `ecriture`…) ; `icones` relève dans le menu Outils le nom, les couleurs et le dessin SVG de chaque tuile (`_travail/captures/icones.json`) |
 | `ranger.py` | conversion (MP4, WebP) et rangement dans `vitrine/films/` et `vitrine/images/` ; écrit les tuiles des outils dans `index.html` (entre `<!--TUILES-->` et `<!--/TUILES-->`), en vectoriel, avec les règles de tuile de Glacis |
 | `boucles.py` | boucles courtes des outils (section « les outils ») : un geste découpé dans un film de `vitrine/films/`, recadré sur l'outil, fondu couleur papier ; écrit `vitrine/boucles/<nom>.mp4` et son affiche `<nom>.webp` |
 
 ```
-python outils/vitrine/filmer.py [noms]     # sans nom : les quinze films (environ une heure)
+python outils/vitrine/filmer.py [noms]     # sans nom : les quinze films (environ une heure) ; --liste : les noms
 BROUILLON=1 python outils/vitrine/filmer.py appel   # une image sur dix : pour régler un scénario en une minute
 GLACIS_PAGE=../Ma-classe/dist/Glacis.html python outils/vitrine/filmer.py   # une page construite, avant sa publication
 python outils/vitrine/captures.py [noms]
@@ -23,3 +26,7 @@ python outils/vitrine/ranger.py [films]     # des films nommés : seulement eux 
 
 Il faut Playwright et son Chromium (`CHROME=…` pour en désigner un autre), `ffmpeg` (libx264) et Pillow. Le dossier
 `_travail/` (images intermédiaires) est ignoré par Git. Procédure et précautions : `DOCUMENTATION.md` § 1 bis.
+
+Un scénario qui s'arrête sur « X is not defined » emploie un nom de Glacis absent de la vitrine `window.Glacis` :
+l'y ajouter dans le dépôt source (`python3 build/vitrine.py --ajouter X`), puis republier la page. Les calculs du
+moteur, la liste des films et les boucles sont vérifiés sans navigateur par `outils/tests/test_vitrine.py`.

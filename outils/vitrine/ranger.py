@@ -1,17 +1,26 @@
-"""Range les médias dans le dépôt du site : films MP4 et leurs affiches, images WebP, tuiles des outils."""
+"""Range les médias dans le dépôt du site : films MP4 et leurs affiches, images WebP, tuiles des outils.
 
-import shutil, pathlib, sys
-from PIL import Image
-from commun import TRAVAIL, VITRINE as D
+Après filmer.py et captures.py. Lit _travail/ et écrit vitrine/films/, vitrine/images/ et les tuiles des outils dans
+index.html (entre <!--TUILES--> et <!--/TUILES-->). Retire les films et images que la page ne montre plus.
 
-F = D / "films"
-I = D / "images"
-F.mkdir(parents=True, exist_ok=True)
-I.mkdir(parents=True, exist_ok=True)
-T = TRAVAIL
-# l'affiche de chaque film : l'image prise à cette fraction de sa durée (0 : début, 1 : fin) ; ouverture : sa première image,
-# car elle sert aussi de fond sous le film quand il se dépose sur le voile (vitrine/page.css, .ouvAppli)
-AFF = {
+Usage :
+    python outils/vitrine/ranger.py                  tout : films, captures fixes, image de partage, tuiles
+    python outils/vitrine/ranger.py appel minuteur   ces films-là seulement (captures et tuiles inchangées)
+"""
+
+import html
+import json
+import re
+import shutil
+import sys
+
+from commun import TRAVAIL, VITRINE
+
+FILMS = VITRINE / "films"
+IMAGES = VITRINE / "images"
+# L'affiche de chaque film : l'image prise à cette fraction de sa durée (0 : début, 1 : fin) ; ouverture : sa première
+# image, car elle sert aussi de fond sous le film quand il se dépose sur le voile (vitrine/page.css, .ouvAppli).
+AFFICHES = {
     "ouverture": 0,
     "document": 0.98,
     "accueil": 0.98,
@@ -28,71 +37,112 @@ AFF = {
     "fractions": 0.78,
     "reglettes": 0.82,
 }
-choix = sys.argv[1:]
-for f in list(F.glob("*.mp4")) + list(F.glob("*.webp")):  # films retirés de la page
-    if f.stem not in AFF:
-        f.unlink()
-for nom, part in AFF.items():
-    if choix and nom not in choix:
-        continue
-    mp4 = T / "films" / f"{nom}.mp4"
-    fs = sorted((T / "images" / nom).glob("*.jpg"))
-    if not mp4.exists() or not fs:
-        print("manque", nom)
-        continue
-    shutil.copyfile(mp4, F / f"{nom}.mp4")
-    im = Image.open(fs[min(len(fs) - 1, round(part * (len(fs) - 1)))]).convert("RGB")
-    im = im.resize((1600, round(1600 * im.height / im.width / 2) * 2), Image.LANCZOS)
-    im.save(F / f"{nom}.webp", quality=80, method=6)
-    print(nom, (F / f"{nom}.mp4").stat().st_size // 1024, "Ko")
-FIXES = {"accueil": "accueil", "semaine": "semaine", "soir": "soir"}
-if choix:  # des films nommés : les captures fixes et les tuiles ne bougent pas
-    for f in sorted(F.glob("*")):
-        print(f.name, f.stat().st_size // 1024, "Ko")
-    sys.exit(0)
-for f in I.glob("*.webp"):  # images retirées de la page
-    if f.stem not in FIXES.values():
-        f.unlink()
-for src, dst in FIXES.items():
-    Image.open(T / "captures" / f"{src}.png").convert("RGB").resize((1920, 1080), Image.LANCZOS).save(
-        I / f"{dst}.webp", quality=80, method=6
-    )
-# image de partage (1200 x 630) : l'accueil de Glacis sur le fond du site
-a = Image.open(T / "captures" / "accueil.png").convert("RGB").resize((1120, 630), Image.LANCZOS)
-p = Image.new("RGB", (1200, 630), "#e6edfb")
-p.paste(a, (40, 0))
-p.save(I / "partage.jpg", quality=84, optimize=True)
-# tuiles des outils : dessins relevés dans Glacis (captures.py icones), écrits dans index.html entre <!--TUILES--> et <!--/TUILES-->
-import json, html, re
+FIXES = {"accueil": "accueil", "semaine": "semaine", "soir": "soir"}  # capture -> image de la page
 
 
-def melange(a, b, k):  # color-mix(in srgb, a k, b) : précalculé pour tous les navigateurs
+def melange(a, b, k):
+    """color-mix(in srgb, a k, b), précalculé pour tous les navigateurs : #rrggbb."""
     a, b = (tuple(int(c[i : i + 2], 16) for i in (1, 3, 5)) for c in (a, b))
     return "#" + "".join(f"{round(x * k + y * (1 - k)):02x}" for x, y in zip(a, b))
 
 
-ic = T / "captures" / "icones.json"
-if ic.exists():
-    tuiles = json.loads(ic.read_text(encoding="utf-8"))
-    li = "".join(
-        f'\n        <li><span class="tuile" style="--h:{melange(t["g1"], "#ffffff", .85)};--g2:{t["g2"]};--go:{melange(t["g2"], "#202b37", .4)}">'
+def retirer_films_anciens():
+    """Retire de vitrine/films/ les films (et affiches) que la page ne montre plus."""
+    for f in list(FILMS.glob("*.mp4")) + list(FILMS.glob("*.webp")):
+        if f.stem not in AFFICHES:
+            f.unlink()
+
+
+def ranger_films(choix):
+    """Copie chaque film fabriqué (ceux de `choix`, ou tous) et écrit son affiche en WebP de 1600 pixels de large."""
+    from PIL import Image
+
+    for nom, part in AFFICHES.items():
+        if choix and nom not in choix:
+            continue
+        mp4 = TRAVAIL / "films" / f"{nom}.mp4"
+        images = sorted((TRAVAIL / "images" / nom).glob("*.jpg"))
+        if not mp4.exists() or not images:
+            print("manque", nom)
+            continue
+        shutil.copyfile(mp4, FILMS / f"{nom}.mp4")
+        image = Image.open(images[min(len(images) - 1, round(part * (len(images) - 1)))]).convert("RGB")
+        image = image.resize((1600, round(1600 * image.height / image.width / 2) * 2), Image.LANCZOS)
+        image.save(FILMS / f"{nom}.webp", quality=80, method=6)
+        print(nom, (FILMS / f"{nom}.mp4").stat().st_size // 1024, "Ko")
+
+
+def ranger_captures():
+    """Captures fixes en WebP 1920 × 1080, et l'image de partage (1200 × 630) : l'accueil sur le fond du site."""
+    from PIL import Image
+
+    for f in IMAGES.glob("*.webp"):  # images retirées de la page
+        if f.stem not in FIXES.values():
+            f.unlink()
+    for source, destination in FIXES.items():
+        image = Image.open(TRAVAIL / "captures" / f"{source}.png").convert("RGB")
+        image.resize((1920, 1080), Image.LANCZOS).save(IMAGES / f"{destination}.webp", quality=80, method=6)
+    accueil = Image.open(TRAVAIL / "captures" / "accueil.png").convert("RGB").resize((1120, 630), Image.LANCZOS)
+    partage = Image.new("RGB", (1200, 630), "#e6edfb")
+    partage.paste(accueil, (40, 0))
+    partage.save(IMAGES / "partage.jpg", quality=84, optimize=True)
+
+
+def tuile(t):
+    """Une tuile d'outil de la page : fond aux couleurs de Glacis, dessin SVG relevé dans le menu Outils, nom."""
+    style = f'--h:{melange(t["g1"], "#ffffff", .85)};--g2:{t["g2"]};--go:{melange(t["g2"], "#202b37", .4)}'
+    return (
+        f'\n        <li><span class="tuile" style="{style}">'
         f'<svg viewBox="0 0 64 64" aria-hidden="true">{t["dessin"]}</svg></span>{html.escape(t["nom"])}</li>'
-        for t in tuiles
     )
-    page = D.parent / "index.html"
-    s = page.read_text(encoding="utf-8")
-    s, n = re.subn(
-        r"<!--TUILES-->.*?<!--/TUILES-->", lambda m: "<!--TUILES-->" + li + "\n      <!--/TUILES-->", s, flags=re.S
+
+
+def ecrire_tuiles():
+    """Tuiles des outils : dessins relevés dans Glacis (captures.py icones), écrits dans index.html entre les repères."""
+    releve = TRAVAIL / "captures" / "icones.json"
+    if not releve.exists():
+        return
+    tuiles = json.loads(releve.read_text(encoding="utf-8"))
+    liste = "".join(tuile(t) for t in tuiles)
+    page = VITRINE.parent / "index.html"
+    texte = page.read_text(encoding="utf-8")
+    texte, n = re.subn(
+        r"<!--TUILES-->.*?<!--/TUILES-->",
+        lambda m: "<!--TUILES-->" + liste + "\n      <!--/TUILES-->",
+        texte,
+        flags=re.S,
     )
     assert n == 1, "repères <!--TUILES--> absents de index.html"
-    page.write_text(s, encoding="utf-8")
-    for f in I.glob("outil-*.webp"):
+    page.write_text(texte, encoding="utf-8")
+    for f in IMAGES.glob("outil-*.webp"):
         f.unlink()  # anciennes tuiles photographiées
     print("tuiles des outils :", len(tuiles))
-tot = 0
-for f in sorted(D.rglob("*")):
-    if f.is_file():
-        tot += f.stat().st_size
-print("total", tot // 1024, "Ko")
-for f in sorted(F.glob("*")) + sorted(I.glob("*.webp"))[:8]:
-    print(f.name, f.stat().st_size // 1024, "Ko")
+
+
+def bilan(tout):
+    """Poids de ce qui est rangé : chaque film (et, après un rangement complet, le total et les images)."""
+    if not tout:
+        for f in sorted(FILMS.glob("*")):
+            print(f.name, f.stat().st_size // 1024, "Ko")
+        return
+    total = sum(f.stat().st_size for f in VITRINE.rglob("*") if f.is_file())
+    print("total", total // 1024, "Ko")
+    for f in sorted(FILMS.glob("*")) + sorted(IMAGES.glob("*.webp"))[:8]:
+        print(f.name, f.stat().st_size // 1024, "Ko")
+
+
+def main():
+    """Films nommés : eux seuls ; sans nom : films, captures fixes, image de partage et tuiles."""
+    choix = sys.argv[1:]
+    FILMS.mkdir(parents=True, exist_ok=True)
+    IMAGES.mkdir(parents=True, exist_ok=True)
+    retirer_films_anciens()
+    ranger_films(choix)
+    if not choix:
+        ranger_captures()
+        ecrire_tuiles()
+    bilan(tout=not choix)
+
+
+if __name__ == "__main__":
+    main()

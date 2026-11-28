@@ -1,13 +1,24 @@
-"""Captures fixes de l'application (classe de démonstration) et tuiles des outils. Usage : python outils/vitrine/captures.py [noms]"""
+"""Captures fixes de l'application (classe de démonstration) et tuiles des outils, dans _travail/captures/.
 
-import asyncio, re, sys
-from playwright.async_api import async_playwright
-from commun import *
+Usage : python outils/vitrine/captures.py [noms]
+    sans nom : accueil, soir, semaine et icones (ce que la page montre) ; les autres (appel, ops, geo, ecriture,
+    outils, lignes, minuteur) restent disponibles à la demande.
+"""
 
-W, H, D = 1440, 810, 2
+import asyncio
+import json
+import re
+import sys
+
+from commun import DEMO, TRAVAIL, ouvrir
+
+W, H, D = 1440, 810, 2  # taille de la fenêtre, échelle des images
+SOIR = "=1&t=2026-11-09T16:45"  # la classe de démonstration un lundi à 16 h 45 (le bilan du soir)
+PAR_DEFAUT = ["accueil", "soir", "semaine", "icones"]
 
 
 async def prise(p, nom, fn, url=None):
+    """Ouvre la classe de démonstration, joue `fn`, écrit _travail/captures/<nom>.png ; une erreur est dite, pas levée."""
     b, c, pg = await ouvrir(p, W, H, D, url=url)
     try:
         await fn(pg)
@@ -20,20 +31,24 @@ async def prise(p, nom, fn, url=None):
 
 
 async def semaine(pg):
+    """La semaine dans Préparer."""
     await pg.evaluate("Preparer.ouvrir('semaine'),0")
     await pg.wait_for_timeout(1500)
 
 
 async def appel(pg):
+    """Le panneau de l'appel."""
     await pg.evaluate("PanneauAppel.ouvrir(),0")
     await pg.wait_for_timeout(1200)
 
 
 async def rien(pg):
+    """L'écran tel qu'il s'ouvre (l'Accueil)."""
     await pg.wait_for_timeout(500)
 
 
 async def ops(pg):
+    """Une opération posée, trois étapes avancées."""
     await pg.evaluate("Tableau.ouvrir('ops'),0")
     await pg.wait_for_timeout(1200)
     for _ in range(3):
@@ -42,6 +57,7 @@ async def ops(pg):
 
 
 async def geo(pg):
+    """Le tableau de géométrie : une règle déplacée, une équerre."""
     await pg.evaluate("Store.get('prefs').dockEpingle=true;Tableau.ouvrir('geometrie'),0")
     await pg.wait_for_timeout(1200)
     await pg.evaluate("document.querySelector('#geo-regle').click()")
@@ -62,6 +78,7 @@ async def geo(pg):
 
 
 async def ecriture(pg):
+    """Préparer, l'écriture : une phrase saisie."""
     await pg.click('.sbtn:has-text("Préparer")')
     await pg.wait_for_timeout(700)
     await pg.click('[data-pt="ecriture"]')
@@ -71,16 +88,19 @@ async def ecriture(pg):
 
 
 async def outils(pg):
+    """Le menu Outils."""
     await pg.evaluate("Outils.ouvrir(),0")
     await pg.wait_for_timeout(1500)
 
 
 async def lignes(pg):
+    """Le tableau des lignages."""
     await pg.evaluate("Tableau.ouvrir('lignes'),0")
     await pg.wait_for_timeout(1200)
 
 
 async def minuteur(pg):
+    """Le minuteur."""
     await pg.evaluate("Minuteur.ouvrir(),0")
     await pg.wait_for_timeout(1000)
 
@@ -88,8 +108,6 @@ async def minuteur(pg):
 async def icones(pg):
     """Tuiles des outils : relevées dans le menu Outils (nom, couleurs du fond, dessin SVG de outils/icones-illustrees.js),
     pas photographiées ; la page les redessine avec les mêmes règles que Glacis (voir ranger.py)."""
-    import json
-
     await pg.evaluate("Outils.ouvrir(),0")
     await pg.wait_for_timeout(1500)
     r = await pg.evaluate(
@@ -107,32 +125,37 @@ async def icones(pg):
     print("ICONES", len(r), [x["o"] for x in r])
 
 
-async def main():
+CAPTURES = {
+    "accueil": rien,
+    "semaine": semaine,
+    "appel": appel,
+    "ops": ops,
+    "geo": geo,
+    "ecriture": ecriture,
+    "outils": outils,
+    "lignes": lignes,
+    "minuteur": minuteur,
+    "icones": icones,
+}
+
+
+async def capturer(noms):
+    """Prend les captures nommées, l'une après l'autre (« soir » : l'Accueil à 16 h 45)."""
+    from playwright.async_api import async_playwright
+
     (TRAVAIL / "captures").mkdir(parents=True, exist_ok=True)
     async with async_playwright() as p:
-        todo = sys.argv[1:] or [
-            "accueil",
-            "soir",
-            "semaine",
-            "icones",
-        ]  # les autres (appel, ops, geo…) restent disponibles à la demande
-        f = {
-            "accueil": rien,
-            "semaine": semaine,
-            "appel": appel,
-            "ops": ops,
-            "geo": geo,
-            "ecriture": ecriture,
-            "outils": outils,
-            "lignes": lignes,
-            "minuteur": minuteur,
-            "icones": icones,
-        }
-        for n in todo:
-            if n == "soir":
-                await prise(p, "soir", rien, url=DEMO + "=1&t=2026-11-09T16:45")
+        for nom in noms:
+            if nom == "soir":
+                await prise(p, "soir", rien, url=DEMO + SOIR)
             else:
-                await prise(p, n, f[n])
+                await prise(p, nom, CAPTURES[nom])
 
 
-asyncio.run(main())
+def main():
+    """Les captures nommées, ou celles que la page montre."""
+    asyncio.run(capturer(sys.argv[1:] or PAR_DEFAUT))
+
+
+if __name__ == "__main__":
+    main()

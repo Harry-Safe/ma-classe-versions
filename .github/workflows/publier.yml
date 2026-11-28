@@ -13,7 +13,8 @@
 # chaque signature revérifiée avec la clé publique de l'application avant publication.
 # Gel du site (21 novembre 2026) : tant que SITE-GELE.md existe, un envoi sur main échoue avant toute fabrication,
 # signature ou mise en ligne ; glacis-classe.fr reste tel quel. Le dégel = retirer ce fichier, sur une phrase de Franck.
-# Mise en forme (28 novembre 2026) : le travail « forme » vérifie les scripts de outils/ avec black (outils/exigences-forme.txt).
+# Mise en forme et tests (28 novembre 2026) : le travail « forme » vérifie les scripts de outils/ avec black
+# (outils/exigences-forme.txt) et lance leurs tests (outils/tests/) ; « publier » relance les tests avant de signer.
 # Mettre à jour une action : son nouveau commit (git ls-remote https://github.com/<action> refs/tags/<étiquette>).
 name: Publier les mises à jour
 on:
@@ -25,10 +26,10 @@ permissions:
 
 jobs:
   forme:
-    # Mise en forme des scripts Python de outils/ (black, réglages dans pyproject.toml). Ce travail est indépendant : s'il
-    # échoue, la publication continue ; il se voit au rouge de l'action. Pour qu'il la bloque, ajouter « needs: [forme] »
-    # aux travaux « appli » et « publier ».
-    name: Mise en forme des scripts
+    # Mise en forme (black, réglages dans pyproject.toml) et tests rapides (outils/tests/, sans réseau) des scripts de
+    # outils/. Ce travail est indépendant : s'il échoue, l'action est rouge mais la publication continue ; les tests
+    # repassent de toute façon dans « publier », avant la signature, où un échec arrête tout.
+    name: Mise en forme et tests des scripts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,9 +37,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Paquets Python fixés
-        run: pip install --require-hashes --only-binary=':all:' -r outils/exigences-forme.txt
+        run: |
+          pip install --require-hashes --only-binary=':all:' -r outils/exigences-forme.txt
+          pip install --require-hashes --only-binary=':all:' -r outils/exigences.txt
       - name: black --check
         run: black --check outils
+      - name: Tests des scripts
+        run: python -m unittest discover -s outils/tests
 
   appli:
     name: Application Windows (${{ matrix.canal }})
@@ -163,6 +168,8 @@ jobs:
           python-version: "3.12"
       - name: Paquets Python fixés
         run: pip install --require-hashes --only-binary=':all:' -r outils/exigences.txt
+      - name: Tests des scripts
+        run: python -m unittest discover -s outils/tests
       - name: Signer versions.json et applis.json
         env:
           MAJ_CLE_PRIVEE: ${{ secrets.MAJ_CLE_PRIVEE }}

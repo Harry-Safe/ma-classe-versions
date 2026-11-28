@@ -16,43 +16,36 @@ ainsi la version stable dès sa sortie, et personne ne reste sur une ancienne ve
 import base64, hashlib, json, os, re, shutil, sys
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from regles import PAGES, adresses, ordre_version
 
 ICI = Path(__file__).resolve().parent.parent
 SITE = ICI / "_site"
+# Fichiers de la racine copiés dans _site avec les pages de PAGES : icône, page « introuvable » (sans elle, Pages
+# renvoie la page d'accueil avec le code 200 pour toute adresse inconnue, alors que l'application attend un vrai 404
+# quand une fiche n'existe pas, comme appli/latest.json tant qu'aucune version stable n'est publiée), fichiers pour les
+# moteurs de recherche.
+FICHIERS_DU_SITE = ("icone.svg", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "icone-192.png")
 
 
-def cle(v):
-    """Ordre des versions, le même que l'application (MiseAJour.comparer, build/numeros.py) : nombre par nombre, puis une
-    version publiée après ses essais (6.0.0 > 6.0.0-rc.1 > 6.0.0-beta.13 > 6.0.0-beta.2)."""
-    base, _, pre = str(v).partition("-")
-    n = [int(x) for x in base.split(".")]
-    n += [0] * (3 - len(n))
-    parts = [(0, int(x), "") if x.isdigit() else (1, 0, x) for x in pre.split(".")] if pre else []
-    return n, 0 if pre else 1, parts
+def fiche_signee(format_, contenu, cle):
+    """Fiche signée : le texte JSON `contenu` et sa signature Ed25519, telle que l'application la vérifie."""
+    return {
+        "format": format_,
+        "contenu": contenu,
+        "signature": base64.b64encode(cle.sign(contenu.encode("utf-8"))).decode(),
+    }
 
 
 def essai_suit_stable(canaux, quoi):
     """Canal d'essai remplacé par la version stable quand celle-ci est au moins aussi récente (voir l'en-tête)."""
     st, es = canaux.get("stable"), canaux.get("essai")
-    if st and (not es or cle(st["version"]) >= cle(es["version"])):
+    if st and (not es or ordre_version(st["version"]) >= ordre_version(es["version"])):
         canaux["essai"] = st
         if es:
             print(
                 f"{quoi} : le canal d'essai annonce la version stable {st['version']} (essai {es['version']} dépassé)"
             )
     return canaux
-
-
-# Pages de présentation, écrites à la main : la seule liste à compléter pour ajouter une page au site. Chacune est copiée
-# dans _site et reçoit la politique de contenu du bloc __PAGE__ de _headers (DOCUMENTATION.md, « Ajouter une page »).
-PAGES = ("index.html",)
-
-
-def adresses(nom):
-    """Adresses sous lesquelles Cloudflare Pages sert une page : / et /index.html pour l'accueil, /nom et /nom.html sinon."""
-    if nom == "index.html":
-        return ["/", "/index.html"]
-    return ["/" + nom[: -len(".html")], "/" + nom]
 
 
 def scripts_en_ligne(nom):
@@ -76,15 +69,17 @@ def entetes():
     bloc = re.search(r"^__PAGE__\n((?:[ \t]+.*\n?)+)", texte, re.M)
     if not bloc:
         sys.exit("_headers : bloc __PAGE__ absent (politique de contenu des pages de présentation)")
-    regles = bloc.group(1).rstrip("\n")
+    modele = bloc.group(1).rstrip("\n")
     blocs = []
     for nom in PAGES:
         empreintes = scripts_en_ligne(nom)
-        blocs += [f"{adresse}\n" + regles.replace("__SCRIPTS_EN_LIGNE__", empreintes) for adresse in adresses(nom)]
+        for adresse in adresses(nom):
+            blocs.append(f"{adresse}\n" + modele.replace("__SCRIPTS_EN_LIGNE__", empreintes))
     return texte[: bloc.start()] + "\n\n".join(blocs) + "\n" + texte[bloc.end() :]
 
 
 def verifier_fichier(origine, x):
+    """Arrête tout si le fichier annoncé par une fiche (adresse, taille, SHA-256) manque ou diffère : rien n'est publié."""
     p = ICI / x["url"]
     if not p.is_file():
         sys.exit(f"{origine} : fichier absent {x['url']}")
@@ -114,11 +109,7 @@ def catalogue_applis(k):
         if e.get("canaux"):
             applis.append({**e, "canaux": essai_suit_stable(dict(e["canaux"]), e["id"])})
     contenu = json.dumps({"type": "applis", "applis": applis}, ensure_ascii=False, separators=(",", ":"))
-    fiche = {
-        "format": "ma-classe-applis",
-        "contenu": contenu,
-        "signature": base64.b64encode(k.sign(contenu.encode("utf-8"))).decode(),
-    }
+    fiche = fiche_signee("ma-classe-applis", contenu, k)
     for u in sorted(paquets):
         (SITE / u).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ICI / u, SITE / u)
@@ -127,6 +118,7 @@ def catalogue_applis(k):
 
 
 def main():
+    """Vérifie les fiches entrees/*.json, signe versions.json, prépare _site/ (pages, médias, en-têtes), signe applis.json."""
     cle = os.environ.get("MAJ_CLE_PRIVEE", "").strip()
     if not cle:
         sys.exit("Secret MAJ_CLE_PRIVEE absent : Settings › Secrets and variables › Actions")
@@ -144,25 +136,12 @@ def main():
     dossiers = list(canaux)  # dossiers à mettre en ligne : ceux des fiches entrees/
     canaux = essai_suit_stable(dict(canaux), "versions.json")
     contenu = json.dumps({"canaux": canaux}, ensure_ascii=False, separators=(",", ":"))
-    fiche = {
-        "format": "ma-classe-versions",
-        "contenu": contenu,
-        "signature": base64.b64encode(k.sign(contenu.encode("utf-8"))).decode(),
-    }
+    fiche = fiche_signee("ma-classe-versions", contenu, k)
     shutil.rmtree(SITE, ignore_errors=True)
     SITE.mkdir()
     for c in dossiers:
         shutil.copytree(ICI / c, SITE / c)
-    for nom in PAGES + (
-        "icone.svg",
-        "404.html",
-        "robots.txt",
-        "sitemap.xml",
-        "favicon.ico",
-        "icone-192.png",
-    ):  # pages de présentation, icône, page « introuvable », fichiers pour les moteurs de recherche
-        # 404.html : sans elle, Pages renvoie la page d'accueil (code 200) pour toute adresse inconnue ; l'application
-        # attend un vrai 404 quand une fiche n'existe pas (appli/latest.json tant qu'aucune version stable n'est publiée)
+    for nom in PAGES + FICHIERS_DU_SITE:
         if (ICI / nom).is_file():
             shutil.copyfile(ICI / nom, SITE / nom)
     if (ICI / "_headers").is_file():  # en-têtes de Cloudflare Pages, avec la politique de contenu

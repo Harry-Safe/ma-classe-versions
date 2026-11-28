@@ -7,46 +7,62 @@ Usage : python outils/vitrine/boucles.py [nom …]   (sans nom : toutes les bouc
 À relancer quand le film d'origine change ; vérifier le cadrage sur les affiches.
 """
 
-import subprocess, sys
+import subprocess
+import sys
 from pathlib import Path
+from typing import NamedTuple
 
 ICI = Path(__file__).resolve().parents[2]
-FILMS, SORTIE = ICI / "vitrine" / "films", ICI / "vitrine" / "boucles"
+FILMS = ICI / "vitrine" / "films"
+SORTIE = ICI / "vitrine" / "boucles"
 PAPIER = "0xfcfaf4"
-# nom : (film, recadrage x, y, largeur, hauteur dans le film 1600 × 900, taille finale, début, fin en secondes)
+FONDU = 0.35  # durée du fondu d'entrée et de sortie, en secondes
+
+
+class Boucle(NamedTuple):
+    """Un geste découpé dans un film : la zone recadrée (dans le film de 1600 × 900), sa taille finale, son début et
+    sa fin en secondes."""
+
+    film: str
+    x: int
+    y: int
+    largeur: int
+    hauteur: int
+    taille: tuple
+    debut: float
+    fin: float
+
+
 BOUCLES = {
-    "balancenb": (
-        "balancenb",
-        305,
-        175,
-        990,
-        557,
-        (960, 540),
-        7.0,
-        13.0,
-    ),  # un poids sur le 2, puis sur le 4 : 6 = 2 + 4
-    "reglettes": ("reglettes", 220, 150, 1040, 585, (960, 540), 4.0, 10.5),  # 10, puis 6 et 4 aimantées dessous
-    "fractions": (
-        "fractions",
-        260,
-        165,
-        1040,
-        585,
-        (960, 540),
-        2.5,
-        9.5,
-    ),  # trois quarts en bande, en disque, deux quarts
-    "droite": ("droite", 290, 330, 1020, 300, (1200, 352), 4.5, 10.5),  # bonds de 4 à 10, puis de 10 à 13
+    # un poids sur le 2, puis sur le 4 : 6 = 2 + 4
+    "balancenb": Boucle("balancenb", 305, 175, 990, 557, (960, 540), 7.0, 13.0),
+    # 10, puis 6 et 4 aimantées dessous
+    "reglettes": Boucle("reglettes", 220, 150, 1040, 585, (960, 540), 4.0, 10.5),
+    # trois quarts en bande, en disque, deux quarts
+    "fractions": Boucle("fractions", 260, 165, 1040, 585, (960, 540), 2.5, 9.5),
+    # bonds de 4 à 10, puis de 10 à 13
+    "droite": Boucle("droite", 290, 330, 1020, 300, (1200, 352), 4.5, 10.5),
 }
 
 
-def ffmpeg(*a):
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *a], check=True)
+def ffmpeg(*arguments):
+    """Lance ffmpeg en silence ; arrête tout s'il échoue."""
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *arguments], check=True)
+
+
+def filtres(b):
+    """Recadrage et mise à l'échelle de la boucle, puis la même chaîne avec les fondus couleur papier."""
+    cadre = f"crop={b.largeur}:{b.hauteur}:{b.x}:{b.y},scale={b.taille[0]}:{b.taille[1]}:flags=lanczos"
+    duree = b.fin - b.debut
+    fondus = f"fade=t=in:st=0:d={FONDU}:color={PAPIER},fade=t=out:st={duree - FONDU:.2f}:d={FONDU}:color={PAPIER}"
+    return cadre, f"{cadre},{fondus}"
 
 
 def boucle(nom):
-    film, x, y, w, h, (W, H), a, b = BOUCLES[nom]
-    d, cadre = b - a, f"crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos"
+    """Écrit vitrine/boucles/<nom>.mp4 et son affiche <nom>.webp (l'image prise une demi-seconde avant la fin)."""
+    b = BOUCLES[nom]
+    film, a, d = b.film, b.debut, b.fin - b.debut
+    cadre, avec_fondus = filtres(b)
     SORTIE.mkdir(exist_ok=True)
     ffmpeg(
         "-ss",
@@ -56,7 +72,7 @@ def boucle(nom):
         "-i",
         str(FILMS / f"{film}.mp4"),
         "-vf",
-        f"{cadre},fade=t=in:st=0:d=0.35:color={PAPIER},fade=t=out:st={d - .35:.2f}:d=0.35:color={PAPIER}",
+        avec_fondus,
         "-an",
         "-c:v",
         "libx264",
@@ -72,7 +88,7 @@ def boucle(nom):
     )
     ffmpeg(
         "-ss",
-        str(b - 0.5),
+        str(b.fin - 0.5),
         "-i",
         str(FILMS / f"{film}.mp4"),
         "-frames:v",
@@ -90,6 +106,11 @@ def boucle(nom):
     )
 
 
+def main():
+    """Les boucles nommées (toutes si aucun nom)."""
+    for nom in sys.argv[1:] or BOUCLES:
+        boucle(nom)
+
+
 if __name__ == "__main__":
-    for n in sys.argv[1:] or BOUCLES:
-        boucle(n)
+    main()

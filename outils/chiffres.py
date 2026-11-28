@@ -27,27 +27,24 @@ Usage : python outils/chiffres.py [--site _site] [--montrer]   (--montrer : affi
 
 import argparse, base64, hashlib, html, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+from regles import DOSSIER_APPLI as SOUS
+from regles import version_courte
 
 ICI = Path(__file__).resolve().parent.parent
-SOUS = {"stable": "", "essai": "essai"}  # dossiers des installateurs, comme outils/fabriquer-appli.py
 
 
 def avertir(m):
+    """Avertissement dans le journal de l'action (la valeur déjà écrite dans la page reste)."""
     print(f"::warning::chiffres : {m}")
 
 
-def court(v):
-    """6.0.0 -> 6.0 ; 6.0.0-beta.28 -> 6.0 · essai 28 ; 6.0.0-rc.1 -> 6.0 · version candidate 1 (comme la page et Glacis)."""
-    v = re.sub(r"^(\d+\.\d+)\.0(?=$|-)", r"\1", str(v))
-    v = re.sub(r"-beta\.(\d+)$", r" · essai \1", v)
-    return re.sub(r"-rc\.(\d+)$", r" · version candidate \1", v)
-
-
 def nombre(x, decimales=0):
+    """Nombre écrit à la française : 3,8."""
     return f"{x:.{decimales}f}".replace(".", ",")
 
 
 def carte_appli(a):
+    """La carte d'une appli dans la section « les applis » : icône, nom, catégorie, description (textes échappés)."""
     icone = (
         a["icone"]
         if str(a.get("icone", "")).startswith("data:image/")
@@ -64,9 +61,10 @@ def carte_appli(a):
 
 
 def valeurs(site):
+    """Ce que la page doit dire : canal, version, poids, empreinte et lien de l'installateur, applis, outils, rituels."""
     canal = "stable" if (ICI / "entrees" / "stable.json").is_file() else "essai"
     entree = json.loads((ICI / "entrees" / f"{canal}.json").read_text(encoding="utf-8"))
-    v = {"canal": canal, "version": court(entree["version"])}
+    v = {"canal": canal, "version": version_courte(entree["version"])}
     exe = sorted((site / "appli" / SOUS[canal]).glob("*.exe")) if (site / "appli").is_dir() else []
     fiche = site / "appli" / SOUS[canal] / "latest.json"
     if exe:
@@ -171,6 +169,7 @@ def compter(page):
 
 
 def main():
+    """Calcule les valeurs, puis les écrit entre les repères de _site/index.html (rien avec --montrer)."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", default="_site")
     ap.add_argument("--montrer", action="store_true")
@@ -189,6 +188,7 @@ def main():
     inconnus = set()
 
     def remplacer(m):
+        """Écrit la valeur entre un repère <!--C:nom--> et <!--/C--> ; un repère sans valeur reste tel quel."""
         if m.group(1) not in v:
             inconnus.add(m.group(1))
             return m.group(0)
@@ -199,6 +199,7 @@ def main():
         sys.exit(f"index.html : repères inconnus {sorted(inconnus)}")
 
     def bloc(nom, contenu):
+        """Remplace le contenu entre <!--NOM--> et <!--/NOM--> ; arrête tout si le repère manque ou est en double."""
         nonlocal s
         s, n = re.subn(f"<!--{nom}-->.*?<!--/{nom}-->", lambda m: f"<!--{nom}-->{contenu}<!--/{nom}-->", s, flags=re.S)
         if n != 1:

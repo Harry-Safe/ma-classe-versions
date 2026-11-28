@@ -83,6 +83,7 @@ def afficher(ajoutes, retires, modifies):
 
 
 def main():
+    """Lit la commande : --ecrire, --stabilite, ou la comparaison à la référence."""
     analyse = argparse.ArgumentParser(description="Référence du site construit (voir l'en-tête du fichier).")
     analyse.add_argument("--ecrire", action="store_true", help="note la référence au lieu de comparer")
     analyse.add_argument("--stabilite", action="store_true", help="construit deux fois et compare les deux séries")

@@ -22,13 +22,13 @@ import functools
 import http.server
 import importlib.util
 import os
-import re
 import sys
 import threading
 from pathlib import Path
 
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
+from regles import PAGES, entetes_pour, lire_entetes
 
 ICI = Path(__file__).resolve().parent.parent
 TRAVAIL = ICI / "outils" / "references" / "_travail"
@@ -41,39 +41,17 @@ SEUIL_DE_BRUIT = 24
 ATTENDUES_ABSENTES = ("/appli/latest.json",)
 
 
-def lire_entetes(fichier):
-    """Règles d'un fichier `_headers` de Cloudflare Pages : liste de (motif d'adresse, [(nom, valeur)])."""
-    regles = []
-    for ligne in fichier.read_text(encoding="utf-8").splitlines():
-        if not ligne.strip() or ligne.lstrip().startswith("#"):
-            continue
-        if not ligne[0].isspace():
-            regles.append((ligne.strip(), []))
-        elif regles:
-            nom, _, valeur = ligne.strip().partition(":")
-            regles[-1][1].append((nom.strip(), valeur.strip()))
-    return regles
-
-
-def entetes_pour(regles, adresse):
-    """En-têtes que Cloudflare Pages joint à une adresse : `/*` vaut pour toutes, les autres motifs pour la leur."""
-    trouves = []
-    for motif, liste in regles:
-        expression = "^" + re.escape(motif).replace(r"\*", ".*") + "$"
-        if re.match(expression, adresse):
-            trouves += liste
-    return trouves
-
-
 def servir(dossier=ICI, regles=None):
     """Sert un dossier sur un port libre, en silence, avec les en-têtes de `regles` s'il y en a ; renvoie le serveur et
     l'adresse de la page d'accueil."""
 
     class Silencieux(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *arguments):
+            """Le serveur ne note rien dans la console."""
             pass
 
         def end_headers(self):
+            """Joint à chaque réponse les en-têtes que Cloudflare Pages lui joindrait."""
             for nom, valeur in entetes_pour(regles or [], self.path.split("?")[0]):
                 self.send_header(nom, valeur)
             super().end_headers()
@@ -184,17 +162,14 @@ def politique():
     spec.loader.exec_module(reference)
     reference.construire()
     site = ICI / "_site"
-    regles = lire_entetes(site / "_headers")
-    signer = (ICI / "outils" / "signer.py").read_text(encoding="utf-8")
-    pages = re.search(r"^PAGES = \(([^)]*)\)", signer, re.M).group(1)
-    pages = re.findall(r'"([^"]+)"', pages)
+    regles = lire_entetes((site / "_headers").read_text(encoding="utf-8"))
     serveur, adresse = servir(site, regles)
     racine = adresse.rsplit("/", 1)[0]
     options = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
     propre = True
     with sync_playwright() as p:
         navigateur = p.chromium.launch(**options)
-        for nom in pages:
+        for nom in PAGES:
             for mouvement in ("no-preference", "reduce"):
                 contexte = navigateur.new_context(
                     viewport={"width": 1440, "height": HAUTEUR_ECRAN}, reduced_motion=mouvement
@@ -263,6 +238,7 @@ def comparer(avant, apres):
 
 
 def main():
+    """Lit la commande : --prendre, --comparer ou --politique."""
     analyse = argparse.ArgumentParser(description="Captures de la page de présentation (voir l'en-tête du fichier).")
     analyse.add_argument("--prendre", metavar="NOM", help="prend une série de captures sous ce nom")
     analyse.add_argument("--comparer", nargs=2, metavar=("AVANT", "APRES"), help="compare deux séries")

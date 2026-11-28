@@ -16,19 +16,13 @@ fabriqué (outils/signer.py le copie avec appli/). La signature reste faite par 
 
 import hashlib, json, os, re, shutil, subprocess, sys
 from pathlib import Path
+from regles import DOSSIER_APPLI as SOUS
+from regles import trois_nombres
 
 ICI = Path(__file__).resolve().parent.parent
-SOUS = {"stable": "", "essai": "essai/"}
 CONSTRUCTION = ICI / "construction"  # copie de travail de la coquille (ignorée par Git)
 TAURI = CONSTRUCTION / "tauri"
 PAQUET = ICI / "paquet"
-
-
-def trois(v):
-    """Tauri veut trois nombres : 5.1 -> 5.1.0 ; le suffixe d'essai est gardé : 6.0-beta.1 -> 6.0.0-beta.1."""
-    base, sep, pre = v.partition("-")
-    n = base.split(".")
-    return ".".join(n + ["0"] * (3 - len(n))) + sep + pre
 
 
 def sortie(**valeurs):
@@ -42,6 +36,7 @@ def sortie(**valeurs):
 
 
 def fiche(canal):
+    """La fiche appli/<…>/latest.json du canal et le nom de l'installateur qu'elle annonce (None, None sans fiche)."""
     p = ICI / "appli" / SOUS[canal] / "latest.json"
     if not p.exists():
         return None, None
@@ -57,7 +52,7 @@ def controler(canal, f):
             f"{canal} : ni installateur dans appli/{SOUS[canal]} ni coquille dans coquille/{canal}/ (build/publier-appli.py)"
         )
     entree = json.loads((ICI / "entrees" / f"{canal}.json").read_text(encoding="utf-8"))
-    if trois(entree["version"]) != f["version"]:
+    if trois_nombres(entree["version"]) != f["version"]:
         sys.exit(
             f"{canal} : pages en {entree['version']}, application annoncée en {f['version']} : publier les deux ensemble"
         )
@@ -74,7 +69,9 @@ def controler(canal, f):
     return coquille, b
 
 
-def cle(canal, f, coquille, page):
+def cle_de_cache(canal, f, coquille, page):
+    """Clé du cache de fabrication : version annoncée, fichiers de la coquille et page. Tant qu'elle ne change pas,
+    l'installateur déjà fabriqué est réutilisé (actions/cache)."""
     h = hashlib.sha256(f["version"].encode())
     for p in sorted(x for x in coquille.rglob("*") if x.is_file()):
         h.update(p.relative_to(coquille).as_posix().encode())
@@ -84,16 +81,18 @@ def cle(canal, f, coquille, page):
 
 
 def plan(canal):
+    """Faut-il fabriquer l'installateur du canal ? Écrit les sorties fabriquer, cle et nom (ou raison) de l'étape."""
     f, nom = fiche(canal)
     if f is None:
         return sortie(fabriquer="non", raison=f"pas d'application sur le canal {canal}")
     if (ICI / "appli" / SOUS[canal] / nom).exists():
         return sortie(fabriquer="non", raison=f"{nom} déjà dans le dépôt (ancien fonctionnement)")
     coquille, page = controler(canal, f)
-    sortie(fabriquer="oui", cle=cle(canal, f, coquille, page), nom=nom)
+    sortie(fabriquer="oui", cle=cle_de_cache(canal, f, coquille, page), nom=nom)
 
 
 def lancer(commande, dossier):
+    """Lance une commande dans un dossier en l'affichant ; arrête tout si elle échoue."""
     print(f"> {commande}", flush=True)
     subprocess.run(commande, cwd=dossier, shell=True, check=True)  # npm et npx sont des .cmd sous Windows
 
@@ -133,6 +132,7 @@ def preparer(canal):
 
 
 def compiler(canal):
+    """Fabrique l'installateur avec Tauri dans construction/ (dépendances fixées) et le range dans paquet/<nom>."""
     f, nom = fiche(canal)
     v = f["version"]
     # dépendances fixées (lot C de l'audit de sécurité) : npm ci depuis package-lock.json (versions et empreintes), sans
@@ -172,6 +172,7 @@ def placer(dossier):
 
 
 def main():
+    """Lit la commande (voir l'en-tête) et lance l'étape demandée."""
     a = sys.argv[1:]
     if a[:1] == ["--placer"] and len(a) == 2:
         return placer(a[1])

@@ -88,6 +88,7 @@ def existe(chemin, dossier_du_document):
 
 
 def main():
+    """Relève les chemins cités par chaque document et signale ceux qui sont introuvables."""
     absents = []
     total = 0
     for nom in DOCUMENTS:

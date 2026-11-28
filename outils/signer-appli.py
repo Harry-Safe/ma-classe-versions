@@ -22,11 +22,12 @@ import base64, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from regles import DOSSIER_APPLI, ordre_version
 
 ICI = Path(__file__).resolve().parent.parent
 SITE = ICI / "_site" / "appli"
 OUTILS = ICI / "outils" / "signature"
-CANAUX = {"": "stable", "essai": "essai"}  # dossier de _site/appli/ -> canal (coquille/<canal>/)
+CANAUX = {dossier: canal for canal, dossier in DOSSIER_APPLI.items()}  # dossier de _site/appli/ -> canal
 
 
 def outil():
@@ -43,6 +44,7 @@ def outil():
 
 
 def lignes(b64):
+    """Lignes du texte d'une clé ou d'une signature Minisign, que Tauri écrit encodé en base64."""
     return base64.b64decode(b64.strip()).decode("utf-8").splitlines()
 
 
@@ -63,6 +65,7 @@ def cles_acceptees(canal):
 
 
 def verifier_une(exe, signature, cles, version):
+    """La signature passe le contrôle avec l'une des clés acceptées ; sinon, l'erreur de la première clé est levée."""
     erreur = None
     for cle in cles:
         try:
@@ -104,6 +107,7 @@ def verifier(exe, signature, cle, version):
 
 
 def signer(fiche, tauri, env, cles, ecrire=True):
+    """Signe chaque installateur annoncé par la fiche, revérifie la signature, l'écrit dans la fiche si `ecrire`."""
     f = json.loads(fiche.read_text(encoding="utf-8"))
     for nom, p in f["platforms"].items():
         exe = fiche.parent / p["url"].rsplit("/", 1)[-1]
@@ -126,6 +130,7 @@ def signer(fiche, tauri, env, cles, ecrire=True):
 
 
 def fiches():
+    """Fiches latest.json présentes dans _site/appli/, avec leur canal."""
     return [(x, CANAUX[d]) for d, x in ((d, SITE / d / "latest.json") for d in CANAUX) if x.exists()]
 
 
@@ -166,12 +171,9 @@ def essai_suit_stable():
     st, es = SITE / "latest.json", SITE / "essai" / "latest.json"
     if not st.exists():
         return
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from signer import cle
-
     v = json.loads(st.read_text(encoding="utf-8"))["version"]
     w = json.loads(es.read_text(encoding="utf-8"))["version"] if es.exists() else None
-    if w is not None and cle(w) > cle(v):
+    if w is not None and ordre_version(w) > ordre_version(v):
         return
     es.parent.mkdir(exist_ok=True)
     shutil.copyfile(st, es)
@@ -179,6 +181,7 @@ def essai_suit_stable():
 
 
 def main():
+    """Publication : signe et revérifie chaque installateur ; --a-blanc : la même chaîne avec une clé jetable."""
     tauri = outil()
     if "--a-blanc" in sys.argv:
         return a_blanc(tauri)
