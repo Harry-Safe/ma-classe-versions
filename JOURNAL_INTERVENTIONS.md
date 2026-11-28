@@ -2,6 +2,14 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-11-28 — Claude — Lot S4 publié (dégel ponctuel)
+
+- **Demande / Autorisation** : Franck, 22 h 38 : « Publie » (réponse à la proposition de dégel ponctuel pour le lot S4).
+- **Contrôle préalable** : `main` à d8dd5de, ancêtre de la branche `claude/audit-lisibilite-site` (avance rapide) ; branche à a849554 (lots S0, S1 et S4, journal compris).
+- **Réalisation** : `SITE-GELE.md` retiré dans l'envoi e15194b sur `main` (avance rapide, sans forçage) ; action 46192656538 réussie (applications Windows essai et stable, publier ; `_headers` : 1 script en ligne autorisé ; `versions.json` signé : essai 6.0.0-beta.30 ; installateur d'essai signé et vérifié ; « Deployment complete ») ; site regelé aussitôt (596e410, ligne ajoutée dans `SITE-GELE.md`). Aucun nouvel essai.
+- **Validation** : Cloudflare (connecteur) : déploiement de production 01dfd52b, commit e15194b, réussi. Page en ligne ouverte dans le navigateur : en-tête CSP de `/` avec la seule empreinte de la ligne d'amorce ; `vitrine/page.css` (218 règles) et `vitrine/page.js` chargés ; police, couleurs, lien « Télécharger Glacis 6.0 · essai 30 pour Windows » et ouverture jouée ; console : aucune violation, seule erreur le 404 attendu de `appli/latest.json` (pas de version stable). Cloudflare ajoute de lui-même `cdn-cgi/…/email-decode.min.js`, autorisé par `'self'`.
+- **Livraison / état** : publié sur glacis-classe.fr ; `main` = `claude/audit-lisibilite-site` ; site gelé.
+
 ## 2026-11-28 — Claude — Lot S4 : la page de présentation en trois fichiers (prêt, non publié) — branche `claude/audit-lisibilite-site`
 
 - **Demande / Autorisation** : Franck (28 novembre 2026, 21 h 50) : « Fais S4 ». La mise en ligne demande un dégel ponctuel du site : **pas demandé**, donc rien n'est publié ; `SITE-GELE.md` est intact.
