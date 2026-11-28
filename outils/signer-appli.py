@@ -17,6 +17,7 @@ Chaîne de signature (lot C de l'audit de sécurité, 13 novembre 2026) :
     python outils/signer-appli.py              # publication (secret TAURI_SIGNING_PRIVATE_KEY)
     python outils/signer-appli.py --a-blanc    # branches claude/fabrication-* : clé jetable, rien n'est écrit
 """
+
 import base64, hashlib, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from cryptography.exceptions import InvalidSignature
@@ -25,7 +26,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 ICI = Path(__file__).resolve().parent.parent
 SITE = ICI / "_site" / "appli"
 OUTILS = ICI / "outils" / "signature"
-CANAUX = {"": "stable", "essai": "essai"}          # dossier de _site/appli/ -> canal (coquille/<canal>/)
+CANAUX = {"": "stable", "essai": "essai"}  # dossier de _site/appli/ -> canal (coquille/<canal>/)
 
 
 def outil():
@@ -33,9 +34,11 @@ def outil():
     lot = json.loads((OUTILS / "package-lock.json").read_text(encoding="utf-8"))
     attendue = lot["packages"]["node_modules/@tauri-apps/cli"]["version"]
     exe = OUTILS / "node_modules" / ".bin" / ("tauri.cmd" if os.name == "nt" else "tauri")
-    if not exe.exists(): sys.exit("outil de signature absent : « npm ci --ignore-scripts » dans outils/signature/ d'abord")
+    if not exe.exists():
+        sys.exit("outil de signature absent : « npm ci --ignore-scripts » dans outils/signature/ d'abord")
     v = subprocess.run([str(exe), "--version"], capture_output=True, text=True, check=True).stdout.split()[-1]
-    if v != attendue: sys.exit(f"outil de signature en {v}, {attendue} attendue (outils/signature/package-lock.json)")
+    if v != attendue:
+        sys.exit(f"outil de signature en {v}, {attendue} attendue (outils/signature/package-lock.json)")
     return str(exe)
 
 
@@ -47,7 +50,8 @@ def cle_application(canal):
     """Clé publique CLE_MAJ écrite dans le code Rust de la coquille du canal (celle avec laquelle l'application vérifie)."""
     rs = (ICI / "coquille" / canal / "tauri" / "src-tauri" / "src" / "lib.rs").read_text(encoding="utf-8")
     m = re.search(r'const CLE_MAJ: &str = "([A-Za-z0-9+/=]+)";', rs)
-    if not m: sys.exit(f"{canal} : clé publique CLE_MAJ introuvable dans coquille/{canal}/tauri/src-tauri/src/lib.rs")
+    if not m:
+        sys.exit(f"{canal} : clé publique CLE_MAJ introuvable dans coquille/{canal}/tauri/src-tauri/src/lib.rs")
     return m.group(1)
 
 
@@ -61,8 +65,10 @@ def cles_acceptees(canal):
 def verifier_une(exe, signature, cles, version):
     erreur = None
     for cle in cles:
-        try: return verifier(exe, signature, cle, version)
-        except ValueError as e: erreur = erreur or e
+        try:
+            return verifier(exe, signature, cle, version)
+        except ValueError as e:
+            erreur = erreur or e
     raise erreur
 
 
@@ -71,39 +77,52 @@ def verifier(exe, signature, cle, version):
     signature du commentaire de confiance, qui doit nommer ce fichier ; version du nom = version annoncée."""
     k = base64.b64decode(lignes(cle)[1])
     sig = lignes(signature)
-    if len(sig) < 4 or not sig[2].startswith("trusted comment: "): raise ValueError("signature mal formée")
+    if len(sig) < 4 or not sig[2].startswith("trusted comment: "):
+        raise ValueError("signature mal formée")
     s, g = base64.b64decode(sig[1]), base64.b64decode(sig[3])
-    if k[:2] != b"Ed" or len(k) != 42 or len(s) != 74 or len(g) != 64: raise ValueError("clé ou signature mal formée")
-    if s[2:10] != k[2:10]: raise ValueError("signée avec une autre clé que celle de l'application")
+    if k[:2] != b"Ed" or len(k) != 42 or len(s) != 74 or len(g) != 64:
+        raise ValueError("clé ou signature mal formée")
+    if s[2:10] != k[2:10]:
+        raise ValueError("signée avec une autre clé que celle de l'application")
     pub = Ed25519PublicKey.from_public_bytes(k[10:])
     octets = exe.read_bytes()
-    if s[:2] == b"ED": octets = hashlib.blake2b(octets).digest()
-    elif s[:2] != b"Ed": raise ValueError("algorithme de signature inconnu")
-    commentaire = sig[2][len("trusted comment: "):]
+    if s[:2] == b"ED":
+        octets = hashlib.blake2b(octets).digest()
+    elif s[:2] != b"Ed":
+        raise ValueError("algorithme de signature inconnu")
+    commentaire = sig[2][len("trusted comment: ") :]
     try:
         pub.verify(s[10:], octets)
         pub.verify(g, s[10:] + commentaire.encode("utf-8"))
     except InvalidSignature:
         raise ValueError("signature invalide") from None
-    if f"file:{exe.name}" not in commentaire.split("\t"): raise ValueError(f"commentaire signé sans le nom {exe.name}")
-    m = re.search(r"_(\d+(?:\.\d+)*(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)_", exe.name)   # 5.2.51, 6.0.0-beta.1
-    if not m or m.group(1) != version: raise ValueError(f"version du fichier signé ({m and m.group(1)}) différente de {version}")
+    if f"file:{exe.name}" not in commentaire.split("\t"):
+        raise ValueError(f"commentaire signé sans le nom {exe.name}")
+    m = re.search(r"_(\d+(?:\.\d+)*(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)_", exe.name)  # 5.2.51, 6.0.0-beta.1
+    if not m or m.group(1) != version:
+        raise ValueError(f"version du fichier signé ({m and m.group(1)}) différente de {version}")
 
 
 def signer(fiche, tauri, env, cles, ecrire=True):
     f = json.loads(fiche.read_text(encoding="utf-8"))
     for nom, p in f["platforms"].items():
         exe = fiche.parent / p["url"].rsplit("/", 1)[-1]
-        if not exe.exists(): sys.exit(f"{exe.name} manquant dans {fiche.parent.relative_to(SITE.parent)}/")
+        if not exe.exists():
+            sys.exit(f"{exe.name} manquant dans {fiche.parent.relative_to(SITE.parent)}/")
         subprocess.run([tauri, "signer", "sign", str(exe)], check=True, env=env)
         sigf = exe.parent / (exe.name + ".sig")
         signature = sigf.read_text(encoding="utf-8").strip()
-        try: verifier_une(exe, signature, cles, f["version"])
-        except ValueError as e: sys.exit(f"{exe.name} : {e} : rien n'est publié")
+        try:
+            verifier_une(exe, signature, cles, f["version"])
+        except ValueError as e:
+            sys.exit(f"{exe.name} : {e} : rien n'est publié")
         print(f"{fiche.parent.name} · {nom} : {exe.name} signé, signature vérifiée comme dans l'application")
-        if ecrire: p["signature"] = signature
-        else: sigf.unlink()
-    if ecrire: fiche.write_text(json.dumps(f, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if ecrire:
+            p["signature"] = signature
+        else:
+            sigf.unlink()
+    if ecrire:
+        fiche.write_text(json.dumps(f, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def fiches():
@@ -116,7 +135,11 @@ def a_blanc(tauri):
     with tempfile.TemporaryDirectory() as t:
         k = Path(t) / "jetable.key"
         subprocess.run([tauri, "signer", "generate", "--ci", "-p", "", "-w", str(k)], check=True, capture_output=True)
-        env = {**os.environ, "TAURI_SIGNING_PRIVATE_KEY": k.read_text(encoding="utf-8").strip(), "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": ""}
+        env = {
+            **os.environ,
+            "TAURI_SIGNING_PRIVATE_KEY": k.read_text(encoding="utf-8").strip(),
+            "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": "",
+        }
         jetable = (Path(t) / "jetable.key.pub").read_text(encoding="utf-8").strip()
         for fiche, canal in fiches():
             signer(fiche, tauri, env, [jetable], ecrire=False)
@@ -125,10 +148,14 @@ def a_blanc(tauri):
                 exe = fiche.parent / p["url"].rsplit("/", 1)[-1]
                 subprocess.run([tauri, "signer", "sign", str(exe)], check=True, env=env, capture_output=True)
                 sigf = exe.parent / (exe.name + ".sig")
-                try: verifier_une(exe, sigf.read_text(encoding="utf-8"), cles_acceptees(canal), f["version"])
-                except ValueError: print(f"{canal} : clé jetable bien refusée par la clé de l'application")
-                else: sys.exit(f"{canal} : une signature de clé jetable passe le contrôle : contrôle défaillant")
-                finally: sigf.unlink()
+                try:
+                    verifier_une(exe, sigf.read_text(encoding="utf-8"), cles_acceptees(canal), f["version"])
+                except ValueError:
+                    print(f"{canal} : clé jetable bien refusée par la clé de l'application")
+                else:
+                    sys.exit(f"{canal} : une signature de clé jetable passe le contrôle : contrôle défaillant")
+                finally:
+                    sigf.unlink()
     print("chaîne de signature à blanc : bonne")
 
 
@@ -137,23 +164,31 @@ def essai_suit_stable():
     annonce l'installateur stable (même fiche signée). Une application d'essai installée jusqu'à la 6.0.0-beta.13 ne lit
     que ce fichier : elle passe ainsi à la version stable dès sa sortie (voir l'en-tête de outils/signer.py)."""
     st, es = SITE / "latest.json", SITE / "essai" / "latest.json"
-    if not st.exists(): return
+    if not st.exists():
+        return
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from signer import cle
+
     v = json.loads(st.read_text(encoding="utf-8"))["version"]
     w = json.loads(es.read_text(encoding="utf-8"))["version"] if es.exists() else None
-    if w is not None and cle(w) > cle(v): return
-    es.parent.mkdir(exist_ok=True); shutil.copyfile(st, es)
+    if w is not None and cle(w) > cle(v):
+        return
+    es.parent.mkdir(exist_ok=True)
+    shutil.copyfile(st, es)
     print(f"appli/essai/latest.json : annonce la version stable {v}" + (f" (essai {w} dépassé)" if w else ""))
 
 
 def main():
     tauri = outil()
-    if "--a-blanc" in sys.argv: return a_blanc(tauri)
-    if not fiches(): return print("pas d'application à signer")
-    if not os.environ.get("TAURI_SIGNING_PRIVATE_KEY"): sys.exit("secret TAURI_SIGNING_PRIVATE_KEY absent : l'application ne peut pas être publiée")
+    if "--a-blanc" in sys.argv:
+        return a_blanc(tauri)
+    if not fiches():
+        return print("pas d'application à signer")
+    if not os.environ.get("TAURI_SIGNING_PRIVATE_KEY"):
+        sys.exit("secret TAURI_SIGNING_PRIVATE_KEY absent : l'application ne peut pas être publiée")
     env = {**os.environ, "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": ""}
-    for fiche, canal in fiches(): signer(fiche, tauri, env, cles_acceptees(canal))
+    for fiche, canal in fiches():
+        signer(fiche, tauri, env, cles_acceptees(canal))
     essai_suit_stable()
 
 

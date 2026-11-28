@@ -1,0 +1,5 @@
+# Mise en forme des scripts Python de outils/ (S2 de AUDIT_LISIBILITE.md) : black, lignes de 120 caracteres comme
+# les feuilles et scripts de la page (.prettierrc.json). Les scripts tournent sous Python 3.12 (action de publication).
+[tool.black]
+line-length = 120
+target-version = ["py312"]
