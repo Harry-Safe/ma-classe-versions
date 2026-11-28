@@ -2,6 +2,38 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-21 — Claude — Page de présentation : « Conçu par un enseignant, pour la classe. »
+
+- **Demande / Autorisation** : Franck, 21 novembre, 9 h 47 : « "Conçu en classe" ce qui est faux et peut attribuer les droits à l'éducation nationale. Modifie vite en "Conçu par un enseignant, pour la classe." »
+- **Contrôle préalable** : `main` à `7752a57` (essai 6.0.0-beta.26 publié) ; branche `claude/credit-fin` depuis `main`.
+- **Réalisation** : `index.html`, titre de la section « un logiciel libre » : « Conçu en classe, par un enseignant. » devient « Conçu par un enseignant, pour la classe. » Aucune autre occurrence dans le dépôt.
+- **Validation** : relecture et contrôle du diff (une ligne, aucun script touché, empreintes inchangées).
+- **Livraison / état** : publiée sur `main` (`6cc10d3`) ; action 44886560804 réussie (« Deployment complete ») ; Cloudflare Pages : déploiement de production `6cc10d3`, succès.
+
+## 2026-11-21 — Claude — Essai 6.0.0-beta.26 publié (raccourcis modifiables, couleurs des paquets, impression agrandie)
+
+- **Demande / Autorisation** : Franck, 20 novembre, 23 h 26 (raccourcis clavier modifiables dans les Réglages, paquets qui gardent les couleurs de leurs éléments, zone imprimable des tableaux maximisée) ; publication sur le canal d'essai : règle permanente.
+- **Contrôle préalable** : `main` à `18f00fd` (essai 6.0.0-beta.25 publié, autre conversation), copie locale à jour ; dépôt source : `essai` à `c4941ab`, garde de publication satisfaite (l'essai 6.0.0-beta.25, `e9d3f2f`, est contenu).
+- **Réalisation** : `build/publier-version.py --canal essai` et `build/publier-appli.py --canal essai` du dépôt source ; commit `a01d67c`, envoyé sur `main` par avance rapide.
+- **Validation** : action `44841931539` réussie : « versions.json signé : essai 6.0.0-beta.26 », « applis.json signé : echecs 1.1.0 (essai) », « Glacis_6.0.0-beta.26_x64-setup-essai.exe signé, signature vérifiée comme dans l'application », « Deployment complete » (déploiement `4b2bb0c3` de Cloudflare Pages, lu dans le journal de l'action ; non relu par le connecteur Cloudflare).
+- **Livraison / état** : publié sur glacis-classe.fr, canal d'essai seulement ; canal stable inchangé.
+
+## 2026-11-20 — Claude — Essai 6.0.0-beta.25 publié (thèmes de saison livrés avec Glacis)
+
+- **Demande / Autorisation** : Franck, 20 novembre, 22 h 57 (« Incorpore les dans l'appli » : « Saint-Nicolas », « Noël au coin du feu », « Hiver ») ; publication sur le canal d'essai : règle permanente.
+- **Contrôle préalable** : `main` à `9589625` (page de présentation, autre conversation), copie locale avancée sans conflit ; dépôt source : `essai` à `e9d3f2f`, garde de publication satisfaite (l'essai 6.0.0-beta.24 est contenu).
+- **Réalisation** : `build/publier-version.py --canal essai` et `build/publier-appli.py --canal essai` du dépôt source ; commit `ae9f206`, envoyé sur `main` par avance rapide.
+- **Validation** : action `44829726233` réussie : « versions.json signé : essai 6.0.0-beta.25 », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete » ; Cloudflare Pages : déploiement `28458d54`, production, `ae9f206`, succès.
+- **Livraison / état** : publié sur glacis-classe.fr, canal d'essai seulement ; canal stable inchangé.
+
+## 2026-11-20 — Claude — Page de présentation : voile de tissu et nouvelle accroche
+
+- **Demande / Autorisation** : Franck, 20 novembre, 23 h 17 (« un voile transparent (comme un drap) qui se dépose sur le tableau blanc »), 23 h 25 (accroche « Tout ce qu'il faut au tableau, en un Glacis. »), 23 h 28 (retirer l'explication du glacis : « comme quand on explique une blague ») ; mise en ligne : « Publie » (23 h 29), après maquette.
+- **Contrôle préalable** : `main` à `2846692` (essai 6.0.0-beta.24 publié) ; branche `claude/ouverture-voile` depuis `main`.
+- **Réalisation** : `index.html` : la plaque de verre laisse place à un voile de tissu calculé en direct (WebGL : grille de 64 × 36 mailles, descente, grands plis, ondulation vers l'ourlet, bulle d'air qui se dégonfle, bords collés d'abord, ombre portée légère ; sans WebGL, un voile simple descend ; mouvements réduits : voile déjà posé) ; l'écran de Glacis s'y imprime puis le film `ouverture` démarre (inchangé) ; légende de définition du glacis retirée ; accroche « Tout ce qu'il faut au tableau, en un Glacis. » ; `DOCUMENTATION.md` § 1 bis.
+- **Validation** : page servie en local avec la politique de contenu du site (empreintes calculées comme `outils/signer.py`) : aucun refus, aucune erreur ; Chrome (rendu WebGL logiciel) à 1440 px : voile, écran d'accueil puis film ; mouvements réduits : voile posé, film en attente ; sans script : le film seul avec ses commandes. Maquette validée par étapes (images fixes du voile à chaque étape de sa chute).
+- **Livraison / état** : envoyée sur `main` ; résultat de l'action dans l'entrée suivante.
+
 ## 2026-11-20 — Claude — Essai 6.0.0-beta.24 publié (thème de Noël livré avec Glacis)
 
 - **Demande / Autorisation** : Franck, 20 novembre, 21 h 42 (« Intégré à l'appli mais laisse la possibilité de mettre des fichiers à importer ») ; publication sur le canal d'essai : règle permanente.

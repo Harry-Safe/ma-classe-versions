@@ -50,6 +50,7 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 | `outils/vitrine/` | à la main | — | fabrique des films et des images de la page (§ 1 bis) |
 | `outils/reference-site.py`, `outils/captures-page.py` | à la main | — | preuves qu'un nettoyage n'a rien changé (§ 5) |
 | `outils/references/site.json` | fabriqué | `outils/reference-site.py --ecrire` | empreintes de référence du site construit |
+| `pyproject.toml`, `.prettierrc.json`, `outils/exigences-forme.txt`, `.git-blame-ignore-revs` | à la main | — | mise en forme : black pour les scripts Python (120 colonnes, Python 3.12), Prettier pour la feuille et le script de la page ; paquets de black à versions et empreintes fixées ; commits de mise en forme seule ignorés par `git blame` |
 | `outils/signature/`, `outils/deploiement/`, `outils/exigences.txt` | à la main | — | outils de la chaîne de signature et de mise en ligne, à versions et empreintes fixées (`npm ci --ignore-scripts`, `pip install --require-hashes`) |
 | `.github/workflows/publier.yml` | à la main | — | action « Publier les mises à jour » (§ 3) |
 | `.github/workflows/nettoyer-branches.yml` | à la main | — | action « Nettoyer les branches », **lancée à la main par Franck** (liste d'abord, « oui » pour supprimer) : les assistants n'ont pas le droit de supprimer une branche |
@@ -200,7 +201,9 @@ installateurs du même dossier sont retirés à chaque publication (ils restent 
 
 ## 3. L'action « Publier les mises à jour »
 
-Déclenchée par **tout envoi sur `main`** (et à la main). Trois travaux :
+Déclenchée par **tout envoi sur `main`** (et à la main). Quatre travaux :
+
+**`forme`** (Ubuntu, sans secret) : `black --check outils` avec les paquets de `outils/exigences-forme.txt`. Il est indépendant : s'il échoue, l'action est rouge mais la publication continue (pour la bloquer, ajouter `needs: [forme]` aux travaux `appli` et `publier`).
 
 **`appli`** (Windows, un par canal, `outils/fabriquer-appli.py`), sur `main` et sur `claude/fabrication-*` :
 
@@ -302,6 +305,8 @@ curl -s https://glacis-classe.fr/appli/essai/latest.json \
 Contrôles complets : signature Ed25519 de `contenu` avec la clé publique de l'application ; taille et SHA-256 des pages
 téléchargées ; installateur identique au paquet construit ; signature Minisign de l'installateur. Le déploiement lui-même
 se lit dans Cloudflare (projet `glacis-classe`, déploiements de production : commit et état).
+
+**Mise en forme** : `black --check outils` (réglages dans `pyproject.toml`) et `npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js`. Après un changement de version de black, relancer `black outils` seul dans un commit et noter son commit dans `.git-blame-ignore-revs`.
 
 **Ce que le dépôt construirait** (preuve qu'un nettoyage ne change rien) :
 

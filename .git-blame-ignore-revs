@@ -1,0 +1,4 @@
+# Commits de mise en forme seule (black, prettier) : git blame les ignore avec
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs   (GitHub le lit tout seul)
+# Lot S2 de AUDIT_LISIBILITE.md : black sur les scripts de outils/ (28 novembre 2026)
+1e047f0260f82e89f05a7bec260b1fafdfe711c7

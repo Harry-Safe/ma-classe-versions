@@ -13,6 +13,7 @@
 # chaque signature revérifiée avec la clé publique de l'application avant publication.
 # Gel du site (21 novembre 2026) : tant que SITE-GELE.md existe, un envoi sur main échoue avant toute fabrication,
 # signature ou mise en ligne ; glacis-classe.fr reste tel quel. Le dégel = retirer ce fichier, sur une phrase de Franck.
+# Mise en forme (28 novembre 2026) : le travail « forme » vérifie les scripts de outils/ avec black (outils/exigences-forme.txt).
 # Mettre à jour une action : son nouveau commit (git ls-remote https://github.com/<action> refs/tags/<étiquette>).
 name: Publier les mises à jour
 on:
@@ -23,6 +24,22 @@ permissions:
   contents: read
 
 jobs:
+  forme:
+    # Mise en forme des scripts Python de outils/ (black, réglages dans pyproject.toml). Ce travail est indépendant : s'il
+    # échoue, la publication continue ; il se voit au rouge de l'action. Pour qu'il la bloque, ajouter « needs: [forme] »
+    # aux travaux « appli » et « publier ».
+    name: Mise en forme des scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Paquets Python fixés
+        run: pip install --require-hashes --only-binary=':all:' -r outils/exigences-forme.txt
+      - name: black --check
+        run: black --check outils
+
   appli:
     name: Application Windows (${{ matrix.canal }})
     runs-on: windows-latest
