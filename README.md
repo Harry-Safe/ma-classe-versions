@@ -17,7 +17,7 @@ Le site est **gelé** (`SITE-GELE.md`) : l'action échoue volontairement tant qu
 
 | Origine | Fichiers | Qui l'écrit |
 |---|---|---|
-| **À la main**, dans ce dépôt | `index.html` (page de présentation), `404.html`, `_headers`, `robots.txt`, `sitemap.xml`, icônes, `outils/` (scripts), `.github/workflows/`, documentation | une personne ou un assistant, avec l'accord de Franck |
+| **À la main**, dans ce dépôt | `index.html`, `vitrine/page.css`, `vitrine/page.js` (page de présentation), `404.html`, `_headers`, `robots.txt`, `sitemap.xml`, icônes, `outils/` (scripts), `.github/workflows/`, documentation | une personne ou un assistant, avec l'accord de Franck |
 | **Déposé** par un script d'un autre dépôt, **à ne pas modifier ici** | `entrees/` (fiche de chaque canal), `essai/` (la page du logiciel), `appli/` (fiche de l'application Windows), `coquille/` (la coquille Tauri), `applis/` (catalogue d'applis), `vitrine/polices/` | `build/publier-version.py` et `build/publier-appli.py` du dépôt source `Ma-classe`, `outils/publier.py` du dépôt `Applis-classe` |
 | **Fabriqué** par un outil de ce dépôt | `vitrine/films/`, `vitrine/boucles/`, `vitrine/images/`, `outils/references/site.json` | `outils/vitrine/`, `outils/reference-site.py` |
 | **Fabriqué par l'action seulement**, jamais dans le dépôt | `versions.json`, `applis.json`, l'installateur Windows, les signatures, `_site/` | `outils/signer.py`, `outils/fabriquer-appli.py`, `outils/signer-appli.py`, `outils/chiffres.py` |

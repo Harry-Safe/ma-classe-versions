@@ -32,7 +32,8 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 
 | Chemin | Origine | Écrit par | Rôle |
 |---|---|---|---|
-| `index.html` | à la main | — | page de présentation de Glacis (§ 1 bis) |
+| `index.html` | à la main | — | page de présentation de Glacis (§ 1 bis) : le texte et les dessins |
+| `vitrine/page.css`, `vitrine/page.js` | à la main | — | style et script de la page de présentation (mis en forme par Prettier, `.prettierrc.json`) |
 | `404.html`, `robots.txt`, `sitemap.xml`, `_headers` | à la main | — | page « introuvable » (l'application attend un vrai 404 quand une fiche n'existe pas), moteurs de recherche, en-têtes et politique de contenu du site |
 | `icone.svg`, `icone-192.png`, `favicon.ico` | à la main | — | icône de Glacis (les deux autres sont tirées de l'SVG) |
 | `vitrine/films/`, `vitrine/boucles/`, `vitrine/images/` | fabriqué | `outils/vitrine/` (§ 1 bis) | films MP4 et images WebP de la page, pris dans la **vraie application** (classe de démonstration, prénoms fictifs) |
@@ -62,17 +63,24 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 
 ## 1 bis. La page de présentation et ses images
 
-`index.html` est une page sans dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur,
-hors la mesure d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et
-respecte « réduire les animations » (rien ne bouge, les films attendent un clic sur leur bouton lecture). Sur un
-téléphone, la barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie `index.html`, `icone.svg`,
-`404.html`, `robots.txt`, `sitemap.xml`, `favicon.ico`, `icone-192.png`, `_headers` (réécrit, voir plus bas) et le dossier
-`vitrine/` dans `_site/`.
+La page tient en trois fichiers : `index.html` (le texte, les dessins SVG, les repères des chiffres), `vitrine/page.css`
+(le style) et `vitrine/page.js` (le script). Seule la ligne d'amorce, qui marque la page « avec script » avant
+l'affichage, reste écrite dans `index.html`. Les chemins de `page.css` (`url(polices/…)`, `url(films/…)`) partent du
+dossier `vitrine/` ; ceux du script, de la page. Couleurs : la palette est dans `:root` ; une couleur de la palette
+utilisée en transparence s'écrit `rgba(var(--encre-rvb), 0.3)`, jamais avec ses chiffres. Mise en forme :
+`npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js` (réglages du dépôt source).
+
+La page n'a aucune dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur, hors la mesure
+d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et respecte
+« réduire les animations » (rien ne bouge, les films attendent un clic sur leur bouton lecture). Sur un téléphone, la
+barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie les pages de sa liste `PAGES`,
+`icone.svg`, `404.html` (qui garde son petit style à elle), `robots.txt`, `sitemap.xml`, `favicon.ico`, `icone-192.png`,
+`_headers` (réécrit, voir plus bas) et le dossier `vitrine/` dans `_site/`.
 
 **L'ouverture** : un tableau blanc de classe, un voile de tissu très fin (le glacis) qui tombe en ondulant et s'y dépose
 (calculé en direct en WebGL ; sans WebGL, un voile simple descend), puis Glacis s'y imprime et le film « ouverture »
 démarre : l'écran d'accueil, « Commencer », puis tout au même endroit. Le tableau et le voile sont **dessinés dans la
-page** (CSS, SVG et WebGL, style et script `.ouv`) ; tout ce qui apparaît sur le voile vient du film, pris dans la vraie
+page** (CSS, SVG et WebGL : règles et fonctions `.ouv` de `page.css` et `page.js`) ; tout ce qui apparaît sur le voile vient du film, pris dans la vraie
 application, qui ouvre la classe de démonstration avec `&depart` (l'écran d'accueil attend « Commencer »). Sans script :
 le film seul, avec les commandes du navigateur ; mouvements réduits : rien ne bouge, il attend un clic. Un ancien film
 d'ouverture (`document` : une fiche PDF d'exemple jointe à une séance, `outils/vitrine/exemples/`) est gardé de côté, hors
@@ -120,20 +128,21 @@ seront refaits à la sortie de la version stable.
 
 ### Ajouter une page au site
 
-Une nouvelle page (par exemple « Dans les coulisses ») demande ces gestes, que rien d'autre n'annonce :
+Une nouvelle page (par exemple « Dans les coulisses ») :
 
-1. **L'écrire à la racine** (`coulisses.html`), ses images dans `vitrine/`. Sans gestionnaire d'événement dans une balise
-   (`onclick=…`) : la politique de contenu le refuse et `outils/signer.py` s'arrête.
-2. **L'inscrire dans la liste des fichiers copiés** de `outils/signer.py` (la boucle `for nom in (...)`) : sinon elle
-   n'est pas mise en ligne.
-3. **Ses en-têtes** : `_headers` applique à toutes les pages `X-Frame-Options`, `nosniff`, etc. (bloc `/*`), mais la
-   **politique de contenu** (CSP) n'est écrite que pour `/` et `/index.html`. Pour la nouvelle adresse, ajouter un bloc
-   semblable. La fonction `entetes()` de `signer.py` ne calcule les empreintes de scripts en ligne que pour `index.html` :
-   une page à script en ligne demande de l'étendre ; un fichier de script `'self'` n'en a pas besoin.
-4. **Moteurs de recherche** : une ligne dans `sitemap.xml`, une adresse canonique dans la page.
-5. **Vérifier** : `python outils/reference-site.py` (la liste des fichiers change : c'est attendu, réécrire la référence
-   avec `--ecrire` après relecture) et `python outils/captures-page.py` pour que `index.html` reste identique.
-6. Comme tout ce qui change la page ou le site, elle **ne se publie que sur une phrase de Franck**, avec un dégel
+1. **L'écrire à la racine** (`coulisses.html`) avec `<link rel="stylesheet" href="vitrine/page.css">` pour le même
+   style, ses propres règles et son script dans des fichiers de `vitrine/` ; ses images dans `vitrine/`. Pas de
+   gestionnaire d'événement dans une balise (`onclick=…`) ni de script en ligne avec attributs : la politique de contenu
+   les refuse et `outils/signer.py` s'arrête.
+2. **L'ajouter à la liste `PAGES`** de `outils/signer.py`. C'est le seul endroit : la page est alors copiée dans `_site`,
+   et `_headers` reçoit pour chacune de ses adresses (`/coulisses` et `/coulisses.html`) la politique de contenu écrite
+   une fois sous `__PAGE__`, avec les empreintes de ses scripts en ligne s'il y en a. Le bloc `/*` (`nosniff`,
+   `X-Frame-Options`…) vaut déjà pour toutes les adresses.
+3. **Moteurs de recherche** : une ligne dans `sitemap.xml`, une adresse canonique dans la page.
+4. **Vérifier** : `python outils/reference-site.py` (la liste des fichiers change : c'est attendu, réécrire la référence
+   avec `--ecrire` après relecture), `python outils/captures-page.py` pour que `index.html` reste identique, et
+   `python outils/captures-page.py --politique` (aucune violation de la politique de contenu, sur chaque page de `PAGES`).
+5. Comme tout ce qui change la page ou le site, elle **ne se publie que sur une phrase de Franck**, avec un dégel
    ponctuel du site (règle 0). À vérifier au premier essai : comment Cloudflare Pages sert `coulisses.html` (avec ou sans
    l'extension), pour que l'adresse canonique et le plan du site soient justes.
 
@@ -212,7 +221,7 @@ publier. Toute autre branche ne déclenche **rien**.
 3. `outils/signer.py` : pour chaque `entrees/*.json`, vérifie que chaque fichier existe et a la taille et l'empreinte
    annoncées (sinon **échec, rien n'est publié**), assemble et signe `versions.json` avec le secret **`MAJ_CLE_PRIVEE`**
    (clé Ed25519 brute, 32 octets en base64), assemble et signe `applis.json`, copie les canaux, la page, `vitrine/` et
-   `appli/` dans `_site/`, écrit `_headers` avec les empreintes des scripts de `index.html` ;
+   `appli/` dans `_site/`, écrit `_headers` (le bloc `__PAGE__` pour chaque page de `PAGES`, avec les empreintes de ses scripts en ligne) ;
    **l'essai suit la stable** : quand la version stable est au moins aussi récente que la version d'essai, le canal
    `essai` de `versions.json` (et celui de chaque appli de `applis.json`) annonce la version stable, pour que les essais
    installés jusqu'à la 6.0.0-beta.13, qui ne lisent que le canal d'essai, reçoivent la stable dès sa sortie ;
@@ -302,10 +311,12 @@ python outils/reference-site.py               # compare le dépôt à cette réf
 python outils/reference-site.py --stabilite   # la mesure elle-même est-elle stable ? (deux constructions)
 python outils/captures-page.py --prendre avant ; python outils/captures-page.py --prendre apres
 python outils/captures-page.py --comparer avant apres
+python outils/captures-page.py --politique     # politique de contenu appliquée comme sur Cloudflare : aucune violation
 ```
 
 La construction utilise une clé de test et **ne couvre pas** l'installateur Windows, ses signatures ni `chiffres.py`.
-Les captures ne sont pas livrées : prendre la série « avant » au début de chaque lot.
+Les captures ne sont pas livrées : prendre la série « avant » au début de chaque lot. Chaque série comprend, aux trois
+largeurs, la page entière, une vue par section et la page sans script.
 
 **Les chemins cités dans cette documentation** : `python outils/verifier-documentation.py` (échoue si un fichier cité
 n'existe pas et n'est pas déclaré « fabriqué » ou « d'un autre dépôt »).

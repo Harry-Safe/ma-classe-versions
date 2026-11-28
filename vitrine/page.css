@@ -1,0 +1,1587 @@
+/* Polices de Glacis : Glacis Lecture (lecture), Marelle (cursive scolaire). Licences OFL 1.1 : vitrine/polices/. */
+@font-face {
+  font-family: "Glacis Lecture";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url(polices/glacis-lecture-400.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Glacis Lecture";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url(polices/glacis-lecture-700.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Marelle";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url(polices/Marelle-Regular.woff) format("woff");
+}
+
+:root {
+  /* Palette de Glacis. Les couleurs qui servent aussi en transparence sont écrites une fois, en composantes
+     (--encre-rvb) : rgba(var(--encre-rvb), 0.3) est l'encre à 30 %. */
+  --encre-rvb: 31, 45, 85;
+  --encre: rgb(var(--encre-rvb));
+  --bleu-rvb: 47, 79, 168;
+  --bleu: rgb(var(--bleu-rvb));
+  --doux: #56617f;
+  --papier: #f7f4ec;
+  --pale: #e6edfb;
+  --ciel: #cfe3ff;
+  --regle-rvb: 143, 168, 232;
+  --regle: rgb(var(--regle-rvb));
+  --marge-rvb: 224, 107, 122;
+  --marge: rgb(var(--marge-rvb));
+  --corail: #ec6a5c;
+  --miel: #f3b64f;
+  --sauge: #5fae76;
+  --verre: rgba(255, 255, 255, 0.58);
+  --verre-fort: rgba(255, 255, 255, 0.78);
+  --bord: rgba(255, 255, 255, 0.85);
+  --teinte: rgba(var(--bleu-rvb), 0.08);
+  --trait: rgba(var(--bleu-rvb), 0.16);
+  --ombre:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 34px 70px -34px rgba(var(--bleu-rvb), 0.38),
+    0 10px 24px -14px rgba(var(--encre-rvb), 0.16);
+  --large: 1180px;
+  --rxl: 28px;
+  --rl: 20px;
+  --elan: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family:
+    "Glacis Lecture",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: var(--encre);
+  background: var(--papier);
+  line-height: 1.55;
+  font-size: 1.0625rem;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+/* le fond d'écran du thème Glacis : éclat de papier, halo bleu, lignes de cahier effacées vers les bords */
+.fond {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vmax 60vmax at 12% 6%, #fffdf7 0%, transparent 60%),
+    radial-gradient(58vmax 58vmax at 92% 96%, var(--ciel) 0%, transparent 62%),
+    linear-gradient(160deg, var(--papier), var(--pale));
+}
+.fond::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.34;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(var(--regle-rvb), 0.38) 31px 32px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
+}
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+a {
+  color: var(--bleu);
+  font-weight: 700;
+  text-decoration: none;
+}
+p a,
+li a {
+  border-bottom: 1px solid rgba(var(--bleu-rvb), 0.3);
+}
+p a:hover,
+li a:hover {
+  border-bottom-color: var(--bleu);
+}
+:focus-visible {
+  outline: 3px solid #2f6fd6;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+b,
+strong {
+  color: var(--encre);
+}
+[hidden] {
+  display: none !important;
+}
+.cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.contenu {
+  width: min(var(--large), 100% - 40px);
+  margin-inline: auto;
+}
+
+/* ---------- barre du haut : une capsule de verre, comme la barre de menus de Glacis ---------- */
+.barre {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(var(--large), 100% - 24px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 999px;
+  background: var(--verre);
+  border: 1px solid var(--bord);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 14px 30px -18px rgba(var(--bleu-rvb), 0.45);
+}
+.barre .marque {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--encre);
+  font-size: 1.08rem;
+  margin-right: auto;
+}
+.barre .marque img {
+  width: 30px;
+  height: 30px;
+}
+.barre nav {
+  display: flex;
+  gap: 2px;
+}
+.barre nav a {
+  padding: 7px 13px;
+  border-radius: 999px;
+  color: var(--doux);
+  font-weight: 400;
+  font-size: 0.95rem;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.barre nav a:hover,
+.barre nav a.ici {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--encre);
+}
+.barre .bouton {
+  padding: 8px 18px;
+  font-size: 0.95rem;
+  margin-left: 6px;
+}
+/* sur un téléphone, la barre ne flotte plus : elle reste en haut de la page et s'en va avec elle */
+@media (max-width: 860px) {
+  .barre nav {
+    display: none;
+  }
+  .barre {
+    position: absolute;
+    top: 8px;
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding-inline: 4px;
+  }
+  .barre .bouton {
+    background: none;
+    color: var(--bleu);
+    box-shadow: none;
+    padding: 8px 6px;
+  }
+}
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #4a6bc6, var(--bleu));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 14px 26px -12px rgba(var(--bleu-rvb), 0.7);
+  transition:
+    transform 0.35s var(--elan),
+    box-shadow 0.35s,
+    filter 0.2s;
+}
+.bouton:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+.bouton:active {
+  transform: scale(0.97);
+}
+.bouton svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.lien {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 12px 8px;
+  font-size: 1.08rem;
+}
+.lien svg {
+  width: 1em;
+  height: 1em;
+  transition: transform 0.3s var(--elan);
+}
+.lien:hover svg {
+  transform: translateY(3px);
+}
+.pastille {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--bleu);
+  background: var(--teinte);
+  border: 1px solid var(--trait);
+}
+
+/* ---------- en-tête ---------- */
+.tete {
+  padding: clamp(56px, 8vw, 96px) 0 0;
+  text-align: center;
+}
+h1 {
+  line-height: 1;
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+h1 .cursive {
+  font-family: "Marelle", cursive;
+  font-weight: 400;
+  color: var(--bleu);
+  font-size: 1.45em;
+  line-height: 1.7;
+  margin-top: 0.28em;
+}
+.accroche {
+  font-size: clamp(2.5rem, 7.2vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  margin: 22px auto 0;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.accroche em {
+  font-style: normal;
+  color: var(--bleu);
+}
+.chapo {
+  font-size: clamp(1.08rem, 1.6vw, 1.3rem);
+  color: var(--doux);
+  max-width: 36em;
+  margin: 22px auto 0;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+}
+.sous {
+  margin-top: 16px;
+  font-size: 0.92rem;
+  color: var(--doux);
+}
+.sous i {
+  font-style: normal;
+  margin: 0 0.5em;
+  opacity: 0.5;
+}
+
+/* ---------- l'écran : une vraie image de Glacis, sous une fine couche de verre ---------- */
+.ecran {
+  position: relative;
+  margin: 0;
+  border-radius: clamp(12px, 1.8vw, 22px);
+  overflow: hidden;
+  background: #eef2fb;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 0 0 1px rgba(var(--bleu-rvb), 0.12),
+    0 60px 110px -50px rgba(var(--bleu-rvb), 0.55),
+    0 24px 50px -30px rgba(var(--encre-rvb), 0.3);
+}
+.ecran > img,
+.ecran > video {
+  width: 100%;
+  height: auto;
+}
+/* le glacis : un reflet en biais qui traverse l'écran quand il arrive */
+.ecran::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.55) 49%,
+    rgba(159, 216, 255, 0.28) 52%,
+    transparent 58%
+  );
+  transform: translateX(-70%);
+  opacity: 0;
+}
+.ecran.vu::after {
+  animation: glacis 1.7s 0.15s var(--elan) both;
+}
+@keyframes glacis {
+  0% {
+    transform: translateX(-70%);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(70%);
+    opacity: 0;
+  }
+}
+.pause {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  background: rgba(var(--encre-rvb), 0.42);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.25s;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.pause svg {
+  width: 16px;
+  height: 16px;
+}
+.ecran:hover .pause,
+.pause:focus-visible,
+.pause[aria-pressed="true"] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pause {
+    opacity: 0.85;
+  }
+}
+
+/* ---------- l'ouverture : un tableau blanc, un voile de tissu très fin (le glacis) qui tombe en ondulant et s'y dépose,
+     puis Glacis s'y imprime et le film « ouverture » démarre. Le tableau est dessiné ici (CSS, SVG), le voile calculé en
+     direct (WebGL, script plus bas) ; tout ce qui apparaît ensuite est le film, pris dans la vraie application
+     (outils/vitrine/filmer.py). La scène mesure 1648 × 1000 points ; le script la met à l'échelle. Sans WebGL : un voile
+     simple descend. Sans script : le film seul, avec les commandes du navigateur. Mouvements réduits : le voile est déjà
+     posé, le film attend un clic. ---------- */
+.ouv {
+  padding: 84px 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ouvCadre {
+  position: relative;
+  width: min(1240px, calc(100vw - 32px), calc((100vh - 176px) * 1.648));
+  aspect-ratio: 1648/1000;
+}
+@supports (height: 100svh) {
+  .ouvCadre {
+    width: min(1240px, calc(100vw - 32px), calc((100svh - 176px) * 1.648));
+  }
+}
+.ouvPlan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1648px;
+  height: 1000px;
+  transform-origin: 0 0;
+}
+.js .ouvCadre:not(.joue):not(.fini) .ouvPlan {
+  visibility: hidden;
+}
+.ouvAlu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1648px;
+  height: 948px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fbfcfd, #d9dde3 46%, #c8cdd4 54%, #eef0f3);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 0 rgba(0, 0, 0, 0.08),
+    0 30px 60px -30px rgba(var(--encre-rvb), 0.45),
+    0 8px 18px -10px rgba(var(--encre-rvb), 0.25);
+}
+.ouvCoin {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #c4c9d1, #9aa1ab);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.ouvSurface {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 1600px;
+  height: 900px;
+  border-radius: 5px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 95% at 20% 12%, #fff 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(168deg, #f5f7fa, #e4e9ef);
+  box-shadow:
+    inset 0 2px 7px rgba(var(--encre-rvb), 0.2),
+    inset 0 0 0 1px rgba(var(--encre-rvb), 0.08);
+}
+.ouvBrillance {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      108deg,
+      transparent 54%,
+      rgba(255, 255, 255, 0.8) 60%,
+      rgba(255, 255, 255, 0.3) 64%,
+      transparent 71%
+    ),
+    linear-gradient(108deg, transparent 73%, rgba(255, 255, 255, 0.55) 75%, transparent 78%);
+}
+.ouvAuget {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1648px;
+  height: 1000px;
+  pointer-events: none;
+} /* devant le voile et l'écran : la brosse est posée devant le tableau */
+/* l'accroche, au tableau, juste avant que le voile tombe ; deux couches : sous le voile (on la devine à travers), et
+   au-dessus (variante « en deux temps » : « en un Glacis. » arrive quand le voile se pose) */
+.ouvAccroche {
+  position: absolute;
+  left: 24px;
+  top: 24px;
+  width: 1600px;
+  height: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 110px 30px;
+  text-align: center;
+  font-size: 116px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--encre);
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.ouvAccroche span {
+  display: block;
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 0.9s var(--elan),
+    translate 0.9s var(--elan);
+}
+.ouvAccroche .a2 {
+  color: var(--bleu);
+}
+.ouvAccroche.dessus .a1 {
+  visibility: hidden;
+}
+.ouvCadre.a1 .ouvAccroche:not(.dessus) .a1,
+.ouvCadre.a2:not([data-accroche="deux"]) .ouvAccroche:not(.dessus) .a2,
+.ouvCadre.a2[data-accroche="deux"] .ouvAccroche.dessus .a2 {
+  opacity: 1;
+  translate: 0 0;
+}
+.ouvCadre.a3 .ouvAccroche,
+.ouvCadre.fini .ouvAccroche,
+html:not(.js) .ouvAccroche {
+  opacity: 0;
+} /* elle s'efface avant que Glacis s'imprime */
+/* le voile : calculé en direct (WebGL) dans ce canevas, qui déborde au-dessus du tableau pour qu'on le voie arriver */
+.ouvVoile {
+  position: absolute;
+  left: 0;
+  top: -260px;
+  width: 1648px;
+  height: 1260px;
+  pointer-events: none;
+}
+/* sans WebGL : un voile simple, qui descend et se pose */
+.ouvSecours {
+  position: absolute;
+  left: 34px;
+  top: 27px;
+  width: 1580px;
+  height: 894px;
+  border-radius: 10px;
+  display: none;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(236, 243, 255, 0.4));
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 255, 255, 0.7),
+    0 14px 30px -16px rgba(var(--encre-rvb), 0.3);
+}
+.sansGL .ouvSecours {
+  display: block;
+}
+/* l'écran de Glacis, qui s'imprime sur le voile posé */
+.ouvEcran {
+  position: absolute;
+  left: 40px;
+  top: 33px;
+  width: 1568px;
+  height: 882px;
+  border-radius: 12px;
+  overflow: hidden;
+  opacity: 0;
+  background: url(films/ouverture.webp) center/cover no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+}
+.fini .ouvEcran,
+html:not(.js) .ouvEcran {
+  opacity: 1;
+}
+.ouvEcran video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ouvPause {
+  position: absolute;
+  right: 1.6%;
+  bottom: 9.5%;
+  z-index: 2;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  background: rgba(var(--encre-rvb), 0.45);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ouvPause svg {
+  width: 16px;
+  height: 16px;
+}
+.ouvCadre.film .ouvPause,
+.ouvCadre.arret .ouvPause {
+  pointer-events: auto;
+}
+.ouvCadre.film:hover .ouvPause,
+.ouvCadre.film .ouvPause:focus-visible,
+.ouvCadre.arret .ouvPause {
+  opacity: 1;
+}
+@media (hover: none) {
+  .ouvCadre.film .ouvPause {
+    opacity: 0.85;
+  }
+}
+.ouvApres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  margin-top: 22px;
+  max-width: 1000px;
+  text-align: center;
+}
+.ouvLegendes {
+  display: grid;
+}
+.ouvLegendes p {
+  grid-area: 1/1;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  color: var(--doux);
+  text-wrap: balance;
+  transition:
+    opacity 0.7s,
+    translate 0.7s var(--elan);
+}
+.ouvLegendes b {
+  color: var(--encre);
+}
+.js .ouvLegendes .l2 {
+  opacity: 0;
+  translate: 0 8px;
+}
+.ouvCadre.suite ~ .ouvApres .l2,
+.ouvCadre.arret ~ .ouvApres .l2 {
+  opacity: 1;
+  translate: 0 0;
+}
+.ouvRejouer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--trait);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--bleu);
+  background: var(--verre-fort);
+}
+.ouvRejouer svg {
+  width: 18px;
+  height: 18px;
+}
+@keyframes ouvVient {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+@keyframes ouvFondu {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ouvSecours {
+  0% {
+    opacity: 0;
+    transform: translateY(-105%);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* l'écran de Glacis s'imprime sur le voile : d'abord translucide (on devine le tableau), puis toute sa couleur */
+@keyframes ouvPrend {
+  0% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.joue .ouvPlan {
+  animation: ouvVient 0.7s var(--elan) both;
+}
+.joue .ouvSecours {
+  animation: ouvSecours 2.6s var(--debut, 0.8s) cubic-bezier(0.25, 0.7, 0.3, 1) both;
+}
+.joue .ouvEcran {
+  animation: ouvPrend 1.8s var(--prend, 4s) ease-in-out both;
+}
+.joue ~ .ouvApres {
+  animation: ouvFondu 0.8s calc(var(--debut, 0.8s) + 2.8s) ease-out both;
+}
+
+html:not(.js) .ouvCadre {
+  aspect-ratio: auto;
+} /* sans script : le film seul, à la largeur de la page */
+html:not(.js) .ouvPlan {
+  position: static;
+  width: auto;
+  height: auto;
+}
+html:not(.js) .ouvAlu,
+html:not(.js) .ouvSurface,
+html:not(.js) .ouvAuget,
+html:not(.js) .ouvVoile,
+html:not(.js) .ouvAccroche {
+  display: none;
+}
+html:not(.js) .ouvRejouer {
+  display: none;
+}
+html:not(.js) .ouvEcran {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+}
+
+/* ---------- sections ---------- */
+section {
+  padding: clamp(84px, 12vw, 150px) 0 0;
+}
+/* le petit titre écrit à la main, sur une ligne de cahier */
+.ecrit {
+  display: inline-block;
+  position: relative;
+  font-family: "Marelle", cursive;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  line-height: 1.5;
+  color: var(--bleu);
+  padding: 0 0.9em 0 0.75em;
+  border-bottom: 2px solid rgba(var(--regle-rvb), 0.85);
+  margin-bottom: 22px;
+}
+.ecrit::before {
+  content: "";
+  position: absolute;
+  left: 0.3em;
+  top: -0.35em;
+  bottom: -0.6em;
+  width: 2px;
+  background: var(--marge);
+  opacity: 0.8;
+  border-radius: 2px;
+}
+h2 {
+  font-size: clamp(2rem, 4.8vw, 3.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  max-width: 16em;
+  text-wrap: balance;
+}
+h2 + .chapo {
+  margin-left: 0;
+  margin-top: 18px;
+}
+.centre {
+  text-align: center;
+}
+.centre h2,
+.centre .chapo {
+  margin-inline: auto;
+}
+h3 {
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* apparition au défilement (sans script : tout est visible) */
+.js [data-r] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s var(--elan),
+    transform 0.9s var(--elan);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.js [data-r].vu {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- la journée : le texte défile, l'écran reste ---------- */
+.defile {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.5fr);
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: 20px;
+  align-items: start;
+}
+.pas {
+  min-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: opacity 0.5s;
+}
+.pas p {
+  color: var(--doux);
+  margin-top: 12px;
+  max-width: 26em;
+}
+.pas .num {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--bleu);
+  margin-bottom: 10px;
+}
+.js .defile .pas {
+  opacity: 0.28;
+}
+.js .defile .pas.ici {
+  opacity: 1;
+}
+.pas .ecran {
+  display: none;
+  margin-top: 22px;
+}
+.epingle {
+  position: sticky;
+  top: calc(50vh - min(22vw, 270px));
+}
+.pile {
+  aspect-ratio: 16/9;
+}
+.pile > img,
+.pile > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.025);
+  transition:
+    opacity 0.7s var(--elan),
+    transform 1.1s var(--elan);
+}
+.pile > .ici {
+  opacity: 1;
+  transform: none;
+}
+@media (max-width: 900px) {
+  .defile {
+    grid-template-columns: 1fr;
+  }
+  .epingle {
+    display: none;
+  }
+  .pas {
+    min-height: 0;
+    padding: 26px 0;
+  }
+  .js .defile .pas {
+    opacity: 1;
+  }
+  .pas .ecran {
+    display: block;
+  }
+}
+
+html:not(.js) .defile {
+  grid-template-columns: 1fr;
+}
+html:not(.js) .epingle {
+  display: none;
+}
+html:not(.js) .pas {
+  min-height: 0;
+  padding: 26px 0;
+}
+html:not(.js) .pas .ecran {
+  display: block;
+  max-width: 900px;
+}
+
+/* ---------- deux colonnes : texte et écran ---------- */
+.duo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.45fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+  margin-top: 8px;
+}
+.duo.inverse .texte {
+  order: 2;
+}
+@media (max-width: 900px) {
+  .duo {
+    grid-template-columns: 1fr;
+  }
+  .duo.inverse .texte {
+    order: 0;
+  }
+}
+.niveaux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+}
+.niveaux li {
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: var(--verre-fort);
+  border: 1px solid var(--trait);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--bleu);
+}
+.liste {
+  list-style: none;
+  padding: 0;
+  margin-top: 20px;
+  display: grid;
+  gap: 10px;
+  color: var(--doux);
+}
+.liste li {
+  padding-left: 1.5em;
+  position: relative;
+}
+.liste li::before {
+  content: "";
+  position: absolute;
+  left: 0.15em;
+  top: 0.62em;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--bleu);
+  opacity: 0.8;
+}
+
+/* ---------- onglets en pilules : un choix actif qui se remplit, puis passe au suivant ---------- */
+.pilules {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 26px;
+  margin: 30px auto 0;
+  background: rgba(118, 118, 128, 0.13);
+  max-width: 100%;
+}
+.pilules button {
+  position: relative;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--doux);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 9px 18px;
+  border-radius: 999px;
+  transition:
+    color 0.3s,
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.pilules button[aria-selected="true"] {
+  color: var(--encre);
+  background: #fff;
+  box-shadow: 0 4px 12px -4px rgba(var(--encre-rvb), 0.3);
+}
+.pilules button i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--bleu);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0.75;
+}
+.pilules button[aria-selected="true"].tourne i {
+  animation: jauge var(--duree, 6s) linear both;
+}
+@keyframes jauge {
+  to {
+    transform: scaleX(1);
+  }
+}
+.vues {
+  position: relative;
+  margin-top: 30px;
+}
+.vue {
+  margin: 0;
+}
+.js .vue {
+  display: none;
+}
+.js .vue.ici {
+  display: block;
+  animation: vue 0.6s var(--elan) both;
+}
+@keyframes vue {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+.vue figcaption {
+  max-width: 40em;
+  margin: 22px auto 0;
+  text-align: center;
+  color: var(--doux);
+}
+.vue figcaption b {
+  display: block;
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+.chapo.petit {
+  font-size: 1.02rem;
+  margin-top: 14px;
+}
+
+/* ---------- les outils : la grille de tuiles ---------- */
+.tuiles {
+  list-style: none;
+  padding: 0;
+  margin: 54px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px 8px;
+  max-width: 740px;
+}
+.tuiles li {
+  width: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .tuiles li {
+    width: 96px;
+  }
+}
+/* la tuile d'un outil, comme dans le menu Outils de Glacis : fond en dégradé, arrondi à 23 %, liserés, reflets, dessin plein cadre */
+.tuile {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 23%;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, var(--h), var(--g2));
+  box-shadow:
+    inset 0 1.2px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 0.8px rgba(255, 255, 255, 0.4),
+    inset 0 -0.27rem 0.62rem -0.23rem rgba(0, 0, 0, 0.18),
+    0 0.42rem 0.92rem -0.35rem var(--go),
+    0 0.08rem 0.2rem rgba(0, 0, 0, 0.12);
+  transition: transform 0.45s var(--elan);
+}
+.tuile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 28% -8%, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.12) 48%, transparent 62%),
+    radial-gradient(90% 55% at 80% 115%, rgba(255, 255, 255, 0.28), transparent 60%);
+}
+.tuile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: "Glacis Lecture", system-ui, sans-serif;
+}
+.tuiles li:hover .tuile {
+  transform: scale(1.13) translateY(-3px);
+}
+.js .tuiles li {
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 0.5s var(--elan),
+    transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transition-delay: calc(var(--i, 0) * 45ms);
+}
+.js .tuiles.vu li {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- en chiffres : un bandeau de verre sous l'en-tête. Les nombres entre leurs repères « C:nom » sont réécrits
+     à chaque publication (outils/chiffres.py), d'après la version publiée : la version stable dès qu'elle existe. ---------- */
+.chiffres {
+  padding-top: clamp(56px, 8vw, 96px);
+}
+.nombres {
+  list-style: none;
+  padding: 26px 12px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: var(--rxl);
+  background: var(--verre);
+  border: 1px solid var(--bord);
+  box-shadow: var(--ombre);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+.nombres li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 8px 14px;
+}
+.nombres li + li {
+  border-left: 1px solid var(--trait);
+}
+.nombres b {
+  font-size: clamp(2.6rem, 5.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--bleu);
+  font-variant-numeric: tabular-nums;
+}
+.nombres b small {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  margin-left: 0.12em;
+}
+.nombres li > span {
+  color: var(--doux);
+  font-size: 1rem;
+  line-height: 1.3;
+  max-width: 12em;
+}
+.chiffres .note {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--doux);
+}
+@media (max-width: 760px) {
+  .nombres {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 18px;
+  }
+  .nombres li:nth-child(3) {
+    border-left: 0;
+  }
+}
+
+/* ---------- les outils en boucles courtes : un geste par écran, en boucle, avec sa pause ---------- */
+.boucles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 40px;
+  text-align: left;
+}
+.boucle {
+  margin: 0;
+}
+.boucle.large {
+  grid-column: 1 / -1;
+}
+.boucle figcaption {
+  margin-top: 14px;
+  color: var(--doux);
+  font-size: 1rem;
+  padding-inline: 4px;
+}
+.boucle figcaption b {
+  display: block;
+  font-size: 1.15rem;
+  margin-bottom: 2px;
+}
+@media (max-width: 900px) {
+  .boucles {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- les applis : une carte par appli rangée dans Glacis (écrites à chaque publication par outils/chiffres.py) ---------- */
+.applis {
+  list-style: none;
+  padding: 0;
+  margin: 40px auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  max-width: 900px;
+  text-align: left;
+}
+.appli {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 6px 18px;
+  align-items: start;
+  padding: 22px 24px 24px;
+  border-radius: var(--rxl);
+  background: var(--verre);
+  border: 1px solid var(--bord);
+  box-shadow: var(--ombre);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+.appli img {
+  grid-row: span 3;
+  width: 76px;
+  height: 76px;
+  border-radius: 23%;
+  box-shadow: 0 0.5rem 1rem -0.45rem var(--c, var(--bleu));
+}
+.appli h3 {
+  font-size: 1.3rem;
+  margin-top: 2px;
+}
+.appli .cat {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--c, var(--bleu));
+}
+.appli p {
+  color: var(--doux);
+  font-size: 0.98rem;
+  margin-top: 4px;
+}
+
+/* ---------- vos données : cartes de verre ---------- */
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin-top: 44px;
+}
+.carte {
+  grid-column: span 2;
+  padding: 26px 26px 28px;
+  border-radius: var(--rxl);
+  background: var(--verre);
+  border: 1px solid var(--bord);
+  box-shadow: var(--ombre);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+.carte.grande {
+  grid-column: span 3;
+}
+.carte svg {
+  width: 34px;
+  height: 34px;
+  color: var(--bleu);
+  margin-bottom: 14px;
+}
+.carte h3 {
+  font-size: 1.28rem;
+}
+.carte p {
+  color: var(--doux);
+  margin-top: 8px;
+  font-size: 1rem;
+}
+.carte .chiffre {
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--bleu);
+  margin-bottom: 10px;
+}
+.carte .chiffre small {
+  font-size: 0.42em;
+  letter-spacing: 0;
+  margin-left: 0.15em;
+}
+@media (max-width: 900px) {
+  .cartes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .carte,
+  .carte.grande {
+    grid-column: span 1;
+  }
+}
+@media (max-width: 560px) {
+  .cartes {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- télécharger : la feuille de cahier de l'écran d'accueil ---------- */
+.feuille {
+  position: relative;
+  overflow: hidden;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 54px 40px 46px 78px;
+  border-radius: var(--rxl);
+  text-align: center;
+  background-color: #fffdf7;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 52px,
+      rgba(var(--marge-rvb), 0.7) 52px,
+      rgba(var(--marge-rvb), 0.7) 54px,
+      transparent 54px
+    ),
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(var(--regle-rvb), 0.55) 31px 33px),
+    repeating-linear-gradient(to bottom, transparent 0 7px, rgba(var(--regle-rvb), 0.2) 7px 8px);
+  border: 1px solid #fff;
+  box-shadow:
+    0 0 0 1px rgba(var(--bleu-rvb), 0.1),
+    0 50px 90px -46px rgba(var(--bleu-rvb), 0.5),
+    0 16px 36px -22px rgba(var(--encre-rvb), 0.25);
+}
+.feuille::after {
+  content: "";
+  position: absolute;
+  inset: -30% -40%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 44%, rgba(159, 216, 255, 0.22) 50%, transparent 56%);
+}
+.feuille > * {
+  position: relative;
+  z-index: 1;
+}
+.feuille img {
+  width: 92px;
+  height: 92px;
+  margin: 0 auto 14px;
+  filter: drop-shadow(0 12px 18px rgba(var(--bleu-rvb), 0.28));
+}
+.feuille h2 {
+  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
+  margin-inline: auto;
+}
+.feuille .cursive {
+  font-family: "Marelle", cursive;
+  color: var(--bleu);
+  font-size: 1.9rem;
+  line-height: 1.7;
+  margin-top: 0.5em;
+}
+.feuille .bouton {
+  margin-top: 22px;
+}
+.feuille .config {
+  font-size: 0.95rem;
+  color: var(--doux);
+  margin-top: 18px;
+  line-height: 1.6;
+}
+.feuille .config i {
+  font-style: normal;
+  margin: 0 0.5em;
+  opacity: 0.5;
+}
+.feuille .empreinte {
+  font-size: 0.78rem;
+  color: var(--doux);
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.feuille .empreinte:empty {
+  display: none;
+}
+.feuille .empreinte code {
+  font-size: 0.95em;
+}
+.feuille .essai {
+  margin: 14px 0 0 10px;
+}
+.feuille .note {
+  font-size: 0.92rem;
+  color: var(--doux);
+  max-width: 36em;
+  margin: 22px auto 0;
+  background: rgba(255, 253, 247, 0.86);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+@media (max-width: 560px) {
+  .feuille {
+    padding: 44px 20px 36px 44px;
+    background-image:
+      linear-gradient(
+        to right,
+        transparent 26px,
+        rgba(var(--marge-rvb), 0.7) 26px,
+        rgba(var(--marge-rvb), 0.7) 28px,
+        transparent 28px
+      ),
+      repeating-linear-gradient(to bottom, transparent 0 31px, rgba(var(--regle-rvb), 0.55) 31px 33px),
+      repeating-linear-gradient(to bottom, transparent 0 7px, rgba(var(--regle-rvb), 0.2) 7px 8px);
+  }
+}
+details {
+  max-width: 760px;
+  margin: 18px auto 0;
+  border-radius: var(--rl);
+  background: var(--verre);
+  border: 1px solid var(--bord);
+  padding: 4px 22px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 14px 0;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  border-right: 2.5px solid var(--bleu);
+  border-bottom: 2.5px solid var(--bleu);
+  transform: rotate(45deg);
+  transition: transform 0.3s var(--elan);
+  flex: none;
+  margin-right: 6px;
+}
+details[open] summary::after {
+  transform: rotate(-135deg);
+}
+details p,
+details ul {
+  color: var(--doux);
+  padding-bottom: 6px;
+}
+details ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 14px;
+}
+
+/* ---------- questions ---------- */
+.faq {
+  margin-top: 34px;
+  text-align: left;
+}
+.faq details {
+  margin-top: 12px;
+}
+.faq details p {
+  padding-bottom: 16px;
+  max-width: 40em;
+}
+
+/* ---------- auteur, licence ---------- */
+.libre {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.libre p {
+  color: var(--doux);
+  margin-top: 14px;
+}
+footer {
+  margin-top: clamp(70px, 10vw, 120px);
+  padding: 26px 0 40px;
+  text-align: center;
+  font-size: 0.86rem;
+  color: #7c86a3;
+  border-top: 1px solid var(--trait);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js [data-r],
+  .js .tuiles li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .ouvAccroche span {
+    transition: none;
+  }
+  .ouvLegendes p {
+    transition: none;
+  }
+  .ecran.vu::after,
+  .js .vue.ici,
+  .pilules button i {
+    animation: none;
+  }
+  .pile > img,
+  .pile > video {
+    transition: none;
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .barre,
+  .carte,
+  details {
+    background: #fbfaf5;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

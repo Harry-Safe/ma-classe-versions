@@ -14,12 +14,15 @@ Usage (depuis la racine du dépôt) :
     python outils/captures-page.py --prendre avant       prend la série « avant »
     python outils/captures-page.py --prendre apres       prend la série « apres »
     python outils/captures-page.py --comparer avant apres   écart par largeur (code de sortie 1 s'il y en a un)
+    python outils/captures-page.py --politique       politique de contenu appliquée comme en ligne (code 1 si violation)
 """
 
 import argparse
 import functools
 import http.server
+import importlib.util
 import os
+import re
 import sys
 import threading
 from pathlib import Path
@@ -34,16 +37,48 @@ HAUTEUR_ECRAN = 900
 # Deux prises du même dépôt ne diffèrent que de quelques pixels, d'au plus 8 sur 255 (décodage des images) : en dessous
 # de ce seuil c'est du bruit, au-dessus c'est un vrai changement (un texte déplacé ou une couleur changée le dépasse).
 SEUIL_DE_BRUIT = 24
+# Adresses que la page demande et qui peuvent manquer : la fiche de la version stable (le script prend alors l'essai).
+ATTENDUES_ABSENTES = ("/appli/latest.json",)
 
 
-def servir():
-    """Sert le dépôt sur un port libre, en silence ; renvoie le serveur et son adresse."""
+def lire_entetes(fichier):
+    """Règles d'un fichier `_headers` de Cloudflare Pages : liste de (motif d'adresse, [(nom, valeur)])."""
+    regles = []
+    for ligne in fichier.read_text(encoding="utf-8").splitlines():
+        if not ligne.strip() or ligne.lstrip().startswith("#"):
+            continue
+        if not ligne[0].isspace():
+            regles.append((ligne.strip(), []))
+        elif regles:
+            nom, _, valeur = ligne.strip().partition(":")
+            regles[-1][1].append((nom.strip(), valeur.strip()))
+    return regles
+
+
+def entetes_pour(regles, adresse):
+    """En-têtes que Cloudflare Pages joint à une adresse : `/*` vaut pour toutes, les autres motifs pour la leur."""
+    trouves = []
+    for motif, liste in regles:
+        expression = "^" + re.escape(motif).replace(r"\*", ".*") + "$"
+        if re.match(expression, adresse):
+            trouves += liste
+    return trouves
+
+
+def servir(dossier=ICI, regles=None):
+    """Sert un dossier sur un port libre, en silence, avec les en-têtes de `regles` s'il y en a ; renvoie le serveur et
+    l'adresse de la page d'accueil."""
 
     class Silencieux(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *arguments):
             pass
 
-    gestionnaire = functools.partial(Silencieux, directory=str(ICI))
+        def end_headers(self):
+            for nom, valeur in entetes_pour(regles or [], self.path.split("?")[0]):
+                self.send_header(nom, valeur)
+            super().end_headers()
+
+    gestionnaire = functools.partial(Silencieux, directory=str(dossier))
     serveur = http.server.ThreadingHTTPServer(("127.0.0.1", 0), gestionnaire)
     threading.Thread(target=serveur.serve_forever, daemon=True).start()
     return serveur, f"http://127.0.0.1:{serveur.server_address[1]}/index.html"
@@ -62,9 +97,20 @@ def parcourir(page):
 
 
 def charger_images(page):
-    """Charge les images différées et attend qu'elles soient toutes arrivées."""
+    """Charge les images différées et attend qu'elles soient toutes arrivées ; puis montre la première image des films
+    déjà chargés. En mouvements réduits, le film d'ouverture montre, selon le moment où son image arrive, son image
+    d'attente ou sa première image décodée (la page fait de même depuis toujours) : sans ce geste, deux prises de la
+    même page peuvent différer."""
     page.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; })")
     page.wait_for_function("[...document.images].every(i => i.complete)", timeout=20000)
+    page.evaluate("""() => Promise.all([...document.querySelectorAll('video')]
+            .filter(v => v.preload !== 'none')
+            .map(v => new Promise(fini => {
+                const montrer = () => { v.addEventListener('seeked', () => requestAnimationFrame(() =>
+                        requestAnimationFrame(fini)), { once: true }); v.pause(); v.currentTime = 0; };
+                v.readyState >= 2 ? montrer() : v.addEventListener('loadeddata', montrer, { once: true });
+                setTimeout(fini, 5000);
+            })))""")
 
 
 def vues(page, dossier, largeur_nom):
@@ -111,8 +157,83 @@ def prendre(nom):
                 + (f", erreurs de page : {erreurs}" if erreurs else "")
             )
             contexte.close()
+            sans_script(navigateur, adresse, dossier, largeur_nom, largeur)
         navigateur.close()
     serveur.shutdown()
+
+
+def sans_script(navigateur, adresse, dossier, largeur_nom, largeur):
+    """La page entière telle qu'un navigateur sans JavaScript la montre (robots, lecteurs qui coupent les scripts)."""
+    contexte = navigateur.new_context(
+        viewport={"width": largeur, "height": HAUTEUR_ECRAN}, device_scale_factor=1, java_script_enabled=False
+    )
+    page = contexte.new_page()
+    page.goto(adresse, wait_until="networkidle")  # sinon l’image d’un film peut arriver plus ou moins tôt
+    page.wait_for_timeout(800)
+    chemin = dossier / f"{largeur_nom}_sans-script.png"
+    page.screenshot(path=str(chemin), full_page=True, animations="disabled")
+    taille = Image.open(chemin).size
+    print(f"{dossier.name}/{largeur_nom} sans script : {taille[0]} × {taille[1]}")
+    contexte.close()
+
+
+def politique():
+    """Politique de contenu appliquée comme en ligne ; renvoie vrai si aucune violation ni erreur de script."""
+    spec = importlib.util.spec_from_file_location("reference_site", ICI / "outils" / "reference-site.py")
+    reference = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reference)
+    reference.construire()
+    site = ICI / "_site"
+    regles = lire_entetes(site / "_headers")
+    signer = (ICI / "outils" / "signer.py").read_text(encoding="utf-8")
+    pages = re.search(r"^PAGES = \(([^)]*)\)", signer, re.M).group(1)
+    pages = re.findall(r'"([^"]+)"', pages)
+    serveur, adresse = servir(site, regles)
+    racine = adresse.rsplit("/", 1)[0]
+    options = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
+    propre = True
+    with sync_playwright() as p:
+        navigateur = p.chromium.launch(**options)
+        for nom in pages:
+            for mouvement in ("no-preference", "reduce"):
+                contexte = navigateur.new_context(
+                    viewport={"width": 1440, "height": HAUTEUR_ECRAN}, reduced_motion=mouvement
+                )
+                contexte.add_init_script(
+                    "addEventListener('securitypolicyviolation', e => (window.__csp = window.__csp || [])"
+                    ".push(e.violatedDirective + ' ' + e.blockedURI))"
+                )
+                page = contexte.new_page()
+                erreurs = []
+                page.on("pageerror", lambda e: erreurs.append(str(e)))
+                page.on(
+                    "console",
+                    lambda m: m.type == "error"
+                    and not m.text.startswith("Failed to load resource")
+                    and erreurs.append(m.text),
+                )
+                page.on(
+                    "response",
+                    lambda r: r.status >= 400
+                    and not r.url.endswith(ATTENDUES_ABSENTES)
+                    and erreurs.append(f"{r.status} {r.url.replace(racine, '')}"),
+                )
+                reponse = page.goto(f"{racine}/{nom}")
+                csp = (reponse.headers.get("content-security-policy") or "") if reponse else ""
+                page.wait_for_timeout(6000)
+                parcourir(page)
+                violations = page.evaluate("window.__csp || []")
+                if not csp:
+                    erreurs.append("aucune politique de contenu servie")
+                etat = (
+                    "rien à signaler" if not (violations or erreurs) else f"violations {violations}, erreurs {erreurs}"
+                )
+                print(f"{nom} ({'mouvements réduits' if mouvement == 'reduce' else 'animations'}) : {etat}")
+                propre = propre and not (violations or erreurs)
+                contexte.close()
+        navigateur.close()
+    serveur.shutdown()
+    return propre
 
 
 def comparer(avant, apres):
@@ -145,9 +266,12 @@ def main():
     analyse = argparse.ArgumentParser(description="Captures de la page de présentation (voir l'en-tête du fichier).")
     analyse.add_argument("--prendre", metavar="NOM", help="prend une série de captures sous ce nom")
     analyse.add_argument("--comparer", nargs=2, metavar=("AVANT", "APRES"), help="compare deux séries")
+    analyse.add_argument("--politique", action="store_true", help="vérifie la politique de contenu comme en ligne")
     options = analyse.parse_args()
     if options.prendre:
         prendre(options.prendre)
+    elif options.politique:
+        sys.exit(0 if politique() else 1)
     elif options.comparer:
         sys.exit(0 if comparer(*options.comparer) else 1)
     else:

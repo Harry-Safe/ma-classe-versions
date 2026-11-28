@@ -5,7 +5,7 @@ from commun import TRAVAIL, VITRINE as D
 F=D/"films"; I=D/"images"; F.mkdir(parents=True,exist_ok=True); I.mkdir(parents=True,exist_ok=True)
 T=TRAVAIL
 # l'affiche de chaque film : l'image prise à cette fraction de sa durée (0 : début, 1 : fin) ; ouverture : sa première image,
-# car elle sert aussi de fond sous le film quand il se dépose sur le voile (index.html, .ouvAppli)
+# car elle sert aussi de fond sous le film quand il se dépose sur le voile (vitrine/page.css, .ouvAppli)
 AFF={"ouverture":0,"document":.98,"accueil":.98,"appel":.42,"assistant":.98,"problemes":.98,"numeration":.4,"geometrie":.98,"lignages":.45,"operations":.98,
      "minuteur":.5,"balancenb":.78,"droite":.74,"fractions":.78,"reglettes":.82}
 choix=sys.argv[1:]

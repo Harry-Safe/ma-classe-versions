@@ -122,7 +122,7 @@ S1 est le lot qui rapporte le plus pour le moins de crédits.
 5. **Journal** : règle des 15 entrées du dépôt source (dans le lot S1). Non discuté, repris du plan.
 6. **Ordre** : S0 d'abord (« Pars pour S0 »), puis S1, S4, S2, S3, S5, chacun sur sa phrase.
 
-**État des lots** : S0 et S1 faits (28 novembre 2026), les autres à faire.
+**État des lots** : S0 et S1 faits (28 novembre 2026) ; S4 prêt sur la branche (28 novembre 2026), **en attente du dégel ponctuel** pour sa mise en ligne ; les autres à faire.
 
 ## 8. Ce que ce plan ne fait pas
 

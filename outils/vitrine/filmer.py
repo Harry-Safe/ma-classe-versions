@@ -116,7 +116,7 @@ async def ouverture():
     et suivants), « Commencer », puis tout au même endroit, dans l'ordre d'une matinée : l'appel, un problème des rituels,
     le tableau de numération, le minuteur de la boîte à outils lancé puis réduit (il continue de tourner), l'Atelier,
     Préparer, et retour à l'Accueil. La navigation est épinglée (réglage du poste) : le nom de chaque fonction est écrit
-    sous sa tuile. Sur la page, ce film se dépose sur le voile qui recouvre le tableau blanc (index.html, .ouv)."""
+    sous sa tuile. Sur la page, ce film se dépose sur le voile qui recouvre le tableau blanc (index.html et vitrine/page.css, .ouv)."""
     async with Film("ouverture", url=DEMO + "&depart") as f:
         await f.js("(g=>{let x=g;Math.random=()=>(x=(x*1664525+1013904223)%4294967296)/4294967296})(7),"
                    "(Navigation.epinglee()||Navigation.basculerEpingle()),Tableau.regler(t=>t.type='maths'),0")

@@ -1,7 +1,7 @@
 """Assemble et signe versions.json à partir de entrees/*.json, puis prépare le site (dossier _site).
 Assemble et signe aussi applis.json, le catalogue du Store des applis, à partir de applis/entrees/*.json.
 
-Le site est celui de Glacis, https://glacis-classe.fr (Cloudflare Pages) : page de présentation (index.html, icone.svg, vitrine/),
+Le site est celui de Glacis, https://glacis-classe.fr (Cloudflare Pages) : pages de présentation (liste PAGES), icone.svg, vitrine/,
 fiches signées, pages et installateurs. Les formats « ma-classe-versions » et « ma-classe-applis » gardent leur nom.
 Lancé par GitHub Actions à chaque envoi (voir .github/workflows/publier.yml) ; la clé privée Ed25519
 (base64, 32 octets) est lue dans la variable d'environnement MAJ_CLE_PRIVEE (secret du dépôt).
@@ -39,17 +39,40 @@ def essai_suit_stable(canaux, quoi):
     return canaux
 
 
-def entetes():
-    """_headers avec les empreintes des scripts écrits dans index.html à la place de __SCRIPTS_EN_LIGNE__ : la politique de
-    contenu de la page de présentation n'autorise que ces scripts-là, et suit d'elle-même chaque modification de la page."""
-    page = (ICI / "index.html").read_text(encoding="utf-8")
+# Pages de présentation, écrites à la main : la seule liste à compléter pour ajouter une page au site. Chacune est copiée
+# dans _site et reçoit la politique de contenu du bloc __PAGE__ de _headers (DOCUMENTATION.md, « Ajouter une page »).
+PAGES = ("index.html",)
+
+
+def adresses(nom):
+    """Adresses sous lesquelles Cloudflare Pages sert une page : / et /index.html pour l'accueil, /nom et /nom.html sinon."""
+    if nom == "index.html":
+        return ["/", "/index.html"]
+    return ["/" + nom[: -len(".html")], "/" + nom]
+
+
+def scripts_en_ligne(nom):
+    """Empreintes CSP des scripts écrits dans la page (sans attribut) ; arrête tout si la politique de contenu les refuserait."""
+    page = (ICI / nom).read_text(encoding="utf-8")
     scripts = re.findall(r"<script>(.*?)</script>", page, re.S)
-    if re.search(r"<script(?![^>]*\bsrc=)[^>]+>", page): sys.exit("index.html : script en ligne avec attributs, non pris en compte par la politique de contenu")
-    if re.search(r"\son[a-z]+\s*=", re.sub(r"<script>.*?</script>", "", page, flags=re.S)): sys.exit("index.html : gestionnaire d'événement dans une balise, refusé par la politique de contenu")
-    emp = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode() + "'" for x in scripts)
+    if re.search(r"<script(?![^>]*\bsrc=)[^>]+>", page): sys.exit(f"{nom} : script en ligne avec attributs, non pris en compte par la politique de contenu")
+    if re.search(r"\son[a-z]+\s*=", re.sub(r"<script>.*?</script>", "", page, flags=re.S)): sys.exit(f"{nom} : gestionnaire d'événement dans une balise, refusé par la politique de contenu")
+    print(f"_headers : {nom}, {len(scripts)} script(s) en ligne autorisé(s) par empreinte")
+    return " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode() + "'" for x in scripts)
+
+
+def entetes():
+    """_headers où le bloc __PAGE__ est écrit pour chaque page de PAGES, avec les empreintes de ses scripts en ligne à la
+    place de __SCRIPTS_EN_LIGNE__ : la politique de contenu suit d'elle-même chaque modification des pages."""
     texte = (ICI / "_headers").read_text(encoding="utf-8")
-    print(f"_headers : {len(scripts)} script(s) en ligne autorisé(s) par empreinte")
-    return texte.replace("__SCRIPTS_EN_LIGNE__", emp)
+    bloc = re.search(r"^__PAGE__\n((?:[ \t]+.*\n?)+)", texte, re.M)
+    if not bloc: sys.exit("_headers : bloc __PAGE__ absent (politique de contenu des pages de présentation)")
+    regles = bloc.group(1).rstrip("\n")
+    blocs = []
+    for nom in PAGES:
+        empreintes = scripts_en_ligne(nom)
+        blocs += [f"{adresse}\n" + regles.replace("__SCRIPTS_EN_LIGNE__", empreintes) for adresse in adresses(nom)]
+    return texte[: bloc.start()] + "\n\n".join(blocs) + "\n" + texte[bloc.end():]
 
 
 def verifier_fichier(origine, x):
@@ -101,7 +124,7 @@ def main():
              "signature": base64.b64encode(k.sign(contenu.encode("utf-8"))).decode()}
     shutil.rmtree(SITE, ignore_errors=True); SITE.mkdir()
     for c in dossiers: shutil.copytree(ICI / c, SITE / c)
-    for nom in ("index.html", "icone.svg", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "icone-192.png"):   # page de présentation, son icône, page « introuvable », fichiers pour les moteurs de recherche
+    for nom in PAGES + ("icone.svg", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "icone-192.png"):   # pages de présentation, icône, page « introuvable », fichiers pour les moteurs de recherche
         # 404.html : sans elle, Pages renvoie la page d'accueil (code 200) pour toute adresse inconnue ; l'application
         # attend un vrai 404 quand une fiche n'existe pas (appli/latest.json tant qu'aucune version stable n'est publiée)
         if (ICI / nom).is_file(): shutil.copyfile(ICI / nom, SITE / nom)
