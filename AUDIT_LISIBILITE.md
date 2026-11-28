@@ -102,7 +102,7 @@ ligne ; **S4 change ce que le site sert et attend un dégel**.
 | Lot | Contenu | Preuve | Cliquet posé | Modèle et intensité | Taille |
 |---|---|---|---|---|---|
 | **S0. Références** | script qui construit `_site` avec une clé jetable et en garde les empreintes ; captures de la page (largeurs ordinateur, tablette, téléphone) | deux constructions de suite identiques | — | Sonnet 5.5, moyenne | S |
-| **S1. Documentation au présent** | `README.md` avec le tableau des origines ; `DOCUMENTATION.md` réécrite (présent seulement, « ajouter une page », vérification sur glacis-classe.fr) ; § 0 et dates vers `historique/` ; `AGENTS.md` corrigé ; une ligne d'origine dans chaque dossier déposé ; journal ramené à 15 entrées | `_site` identique à l'octet près | tout chemin cité existe | Sonnet 5.5, moyenne | S |
+| **S1. Documentation au présent** | `README.md` avec le tableau des origines ; `DOCUMENTATION.md` réécrite (présent seulement, « ajouter une page », vérification sur glacis-classe.fr) ; § 0 et dates vers `historique/` ; `AGENTS.md` corrigé ; le tableau des origines dans le `README.md` seulement (un fichier ajouté dans un dossier déposé serait copié dans `_site`) ; journal ramené à 15 entrées | `_site` identique à l'octet près | tout chemin cité existe (`outils/verifier-documentation.py`) | Sonnet 5.5, moyenne | S |
 | **S2. Mise en forme des scripts** | `black` sur les 9 scripts, en un seul envoi noté dans `.git-blame-ignore-revs` ; `rustfmt` n'est pas concerné (la coquille est une copie) | `_site` identique ; `filmer.py BROUILLON=1` donne les mêmes images sur un film | `black --check` dans l'action | Haiku 5.5, moyenne | S |
 | **S3. Scripts lisibles** | règles partagées dans `outils/commun.py` ; un `main()` partout ; `filmer.py` : une instruction par ligne, `self`, scénarios dans un fichier à part ; descriptions des 20 fonctions ; tests rapides sans réseau | `_site` identique ; tests verts ; un film refait à l'identique | tests lancés avant la signature | Sonnet 5.5, élevée | M |
 | **S4. La page en trois fichiers** | style et script sortis dans `vitrine/page.css` et `vitrine/page.js` (la politique de contenu autorise déjà `'self'` : les empreintes de script ne servent plus que pour la ligne d'amorce) ; Prettier ; couleurs ramenées aux variables ; liste des pages lue dans un seul endroit par `signer.py` et `_headers` | captures identiques aux trois largeurs ; page sans script toujours lisible ; politique de contenu vérifiée dans le navigateur | `prettier --check` ; compte des couleurs en dur | Opus 5.5, moyenne | M |
@@ -122,7 +122,7 @@ S1 est le lot qui rapporte le plus pour le moins de crédits.
 5. **Journal** : règle des 15 entrées du dépôt source (dans le lot S1). Non discuté, repris du plan.
 6. **Ordre** : S0 d'abord (« Pars pour S0 »), puis S1, S4, S2, S3, S5, chacun sur sa phrase.
 
-**État des lots** : S0 fait (28 novembre 2026), les autres à faire.
+**État des lots** : S0 et S1 faits (28 novembre 2026), les autres à faire.
 
 ## 8. Ce que ce plan ne fait pas
 
