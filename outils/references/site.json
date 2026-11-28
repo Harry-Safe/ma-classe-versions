@@ -1,5 +1,5 @@
 {
- "commit": "d8dd5de",
+ "commit": "bfd6ec5",
  "fichiers": {
   ".nojekyll": {
    "taille": 0,
@@ -10,8 +10,8 @@
    "sha256": "09dea9d10cb2673edfc9eb080548147456e78412d75870f6193f912f6e7bf737"
   },
   "_headers": {
-   "taille": 1896,
-   "sha256": "b83004291610fb086afa5041cc14f76ddf501424cc0f34dab5507d60f98277f7"
+   "taille": 2048,
+   "sha256": "8c4cdc1972acb3f00a8eef3e4421a373f6974b17529db8d2e1a55438806a86ce"
   },
   "appli/essai/latest.json": {
    "taille": 10395,
@@ -42,8 +42,8 @@
    "sha256": "07d710741219496fbc0e61389a6374bcacf9a7fe9e80bccb4ba5241ff48561fc"
   },
   "index.html": {
-   "taille": 100295,
-   "sha256": "989d69ef2cad88341546866baf44fbfdc71a4b2f0ef8286e271cede84a7f3df0"
+   "taille": 53682,
+   "sha256": "466851d0e9ab58fe4bd1e5925266836fd0781801651094f9dea94ed598b2d96f"
   },
   "robots.txt": {
    "taille": 155,
@@ -224,6 +224,14 @@
   "vitrine/images/soir.webp": {
    "taille": 138782,
    "sha256": "fa06b4c85affb79c9a27ce9202b6838b948e5a8f8fa31972113dd1fab6926e67"
+  },
+  "vitrine/page.css": {
+   "taille": 33708,
+   "sha256": "20021329cff3780f7ca219d01625b6692b418db0dde409b61a651852f96cc578"
+  },
+  "vitrine/page.js": {
+   "taille": 19512,
+   "sha256": "a6899a239f46b62ed58065fb0a413315fe0d21824dfea22c642c599e5b777b70"
   },
   "vitrine/polices/FONTLOG-Glacis-Lecture.txt": {
    "taille": 2112,
