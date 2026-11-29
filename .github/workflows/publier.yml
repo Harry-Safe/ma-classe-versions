@@ -13,8 +13,9 @@
 # chaque signature revérifiée avec la clé publique de l'application avant publication.
 # Gel du site (21 novembre 2026) : tant que SITE-GELE.md existe, un envoi sur main échoue avant toute fabrication,
 # signature ou mise en ligne ; glacis-classe.fr reste tel quel. Le dégel = retirer ce fichier, sur une phrase de Franck.
-# Mise en forme et tests (28 novembre 2026) : le travail « forme » vérifie les scripts de outils/ avec black
-# (outils/exigences-forme.txt) et lance leurs tests (outils/tests/) ; « publier » relance les tests avant de signer.
+# Mise en forme et tests (28-29 novembre 2026) : le travail « forme » vérifie les scripts de outils/ avec black
+# (outils/exigences-forme.txt), le style et le script de la page avec Prettier (outils/prettier/package-lock.json) et
+# lance les tests (outils/tests/) ; « publier » relance les tests avant de signer.
 # Mettre à jour une action : son nouveau commit (git ls-remote https://github.com/<action> refs/tags/<étiquette>).
 name: Publier les mises à jour
 on:
@@ -26,9 +27,10 @@ permissions:
 
 jobs:
   forme:
-    # Mise en forme (black, réglages dans pyproject.toml) et tests rapides (outils/tests/, sans réseau) des scripts de
-    # outils/. Ce travail est indépendant : s'il échoue, l'action est rouge mais la publication continue ; les tests
-    # repassent de toute façon dans « publier », avant la signature, où un échec arrête tout.
+    # Mise en forme (black pour les scripts, réglages dans pyproject.toml ; Prettier pour vitrine/page.css et page.js,
+    # réglages dans .prettierrc.json) et tests rapides (outils/tests/, sans réseau) des scripts de outils/. Ce travail
+    # est indépendant : s'il échoue, l'action est rouge mais la publication continue ; les tests repassent de toute
+    # façon dans « publier », avant la signature, où un échec arrête tout.
     name: Mise en forme et tests des scripts
     runs-on: ubuntu-latest
     steps:
@@ -42,6 +44,14 @@ jobs:
           pip install --require-hashes --only-binary=':all:' -r outils/exigences.txt
       - name: black --check
         run: black --check outils
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Prettier (version et empreintes fixées, sans scripts)
+        working-directory: outils/prettier
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: prettier --check (page de présentation)
+        run: outils/prettier/node_modules/.bin/prettier --check vitrine/page.css vitrine/page.js
       - name: Tests des scripts
         run: python -m unittest discover -s outils/tests
 

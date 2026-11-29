@@ -53,7 +53,7 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 | `outils/reference-site.py`, `outils/captures-page.py` | à la main | — | preuves qu'un nettoyage n'a rien changé (§ 5) |
 | `outils/references/site.json` | fabriqué | `outils/reference-site.py --ecrire` | empreintes de référence du site construit |
 | `pyproject.toml`, `.prettierrc.json`, `outils/exigences-forme.txt`, `.git-blame-ignore-revs` | à la main | — | mise en forme : black pour les scripts Python (120 colonnes, Python 3.12), Prettier pour la feuille et le script de la page ; paquets de black à versions et empreintes fixées ; commits de mise en forme seule ignorés par `git blame` |
-| `outils/signature/`, `outils/deploiement/`, `outils/exigences.txt` | à la main | — | outils de la chaîne de signature et de mise en ligne, à versions et empreintes fixées (`npm ci --ignore-scripts`, `pip install --require-hashes`) |
+| `outils/signature/`, `outils/deploiement/`, `outils/prettier/`, `outils/exigences.txt` | à la main | — | outils de la chaîne de signature, de mise en ligne et de contrôle de la page (Prettier), à versions et empreintes fixées (`npm ci --ignore-scripts`, `pip install --require-hashes`) |
 | `.github/workflows/publier.yml` | à la main | — | action « Publier les mises à jour » (§ 3) |
 | `.github/workflows/nettoyer-branches.yml` | à la main | — | action « Nettoyer les branches », **lancée à la main par Franck** (liste d'abord, « oui » pour supprimer) : les assistants n'ont pas le droit de supprimer une branche |
 | `SITE-GELE.md` | à la main | — | garde : tant qu'il existe, l'action échoue sur `main` (§ 4, règle 0) |
@@ -70,8 +70,12 @@ La page tient en trois fichiers : `index.html` (le texte, les dessins SVG, les r
 (le style) et `vitrine/page.js` (le script). Seule la ligne d'amorce, qui marque la page « avec script » avant
 l'affichage, reste écrite dans `index.html`. Les chemins de `page.css` (`url(polices/…)`, `url(films/…)`) partent du
 dossier `vitrine/` ; ceux du script, de la page. Couleurs : la palette est dans `:root` ; une couleur de la palette
-utilisée en transparence s'écrit `rgba(var(--encre-rvb), 0.3)`, jamais avec ses chiffres. Mise en forme :
-`npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js` (réglages du dépôt source).
+utilisée en transparence s'écrit `rgba(var(--encre-rvb), 0.3)`, jamais avec ses chiffres. **Deux cliquets**, tous deux
+dans le travail `forme` de l'action : `prettier --check vitrine/page.css vitrine/page.js` (réglages `.prettierrc.json`,
+Prettier installé depuis `outils/prettier/`), et `outils/tests/test_page.py`, qui refuse une couleur écrite en dur de
+plus dans `page.css` hors de `:root` (plafond : 52, dont 38 différentes), un `!important` de plus, ou une couleur dans
+`page.js`. Après avoir ramené des couleurs aux variables, abaisser les plafonds du test (il le demande lui-même) ; ne
+jamais les relever.
 
 La page n'a aucune dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur, hors la mesure
 d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et respecte
@@ -205,8 +209,9 @@ installateurs du même dossier sont retirés à chaque publication (ils restent 
 
 Déclenchée par **tout envoi sur `main`** (et à la main). Quatre travaux :
 
-**`forme`** (Ubuntu, sans secret) : `black --check outils` avec les paquets de `outils/exigences-forme.txt`, puis les
-tests des scripts. Il est indépendant : s'il échoue, l'action est rouge mais la publication continue (pour la bloquer, ajouter `needs: [forme]` aux travaux `appli` et `publier`).
+**`forme`** (Ubuntu, sans secret) : `black --check outils` avec les paquets de `outils/exigences-forme.txt`, `prettier --check`
+sur la feuille et le script de la page (Prettier installé par `npm ci --ignore-scripts` depuis
+`outils/prettier/package-lock.json`), puis les tests des scripts. Il est indépendant : s'il échoue, l'action est rouge mais la publication continue (pour la bloquer, ajouter `needs: [forme]` aux travaux `appli` et `publier`).
 
 **`appli`** (Windows, un par canal, `outils/fabriquer-appli.py`), sur `main` et sur `claude/fabrication-*` :
 
@@ -310,7 +315,7 @@ Contrôles complets : signature Ed25519 de `contenu` avec la clé publique de l'
 téléchargées ; installateur identique au paquet construit ; signature Minisign de l'installateur. Le déploiement lui-même
 se lit dans Cloudflare (projet `glacis-classe`, déploiements de production : commit et état).
 
-**Tests et mise en forme** : `python -m unittest discover -s outils/tests` (moins d'une seconde ; Python 3.12 et `cryptography`, comme l'action), `black --check outils` (réglages dans `pyproject.toml`) et `npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js`. Après un changement de version de black, relancer `black outils` seul dans un commit et noter son commit dans `.git-blame-ignore-revs`.
+**Tests et mise en forme** : `python -m unittest discover -s outils/tests` (moins d'une seconde ; Python 3.12 et `cryptography`, comme l'action), `black --check outils` (réglages dans `pyproject.toml`) et `npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js` (la version installée par l'action depuis `outils/prettier/`) ; le plafond des couleurs de la page est dans les tests (`outils/tests/test_page.py`). Après un changement de version de black, relancer `black outils` seul dans un commit et noter son commit dans `.git-blame-ignore-revs`.
 
 **Ce que le dépôt construirait** (preuve qu'un nettoyage ne change rien) :
 

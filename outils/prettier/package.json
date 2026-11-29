@@ -1,0 +1,8 @@
+{
+  "name": "glacis-forme-page",
+  "private": true,
+  "description": "Outil de mise en forme de la page (vitrine/page.css et vitrine/page.js), installé par « npm ci --ignore-scripts » pour le travail « forme » de l'action",
+  "dependencies": {
+    "prettier": "3.10.1"
+  }
+}
