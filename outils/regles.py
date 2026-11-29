@@ -1,7 +1,7 @@
 """Règles partagées par les scripts de outils/ : une seule écriture de chaque règle, que plusieurs scripts appliquent.
 
 - l'ordre des versions (le même que Glacis : MiseAJour.comparer, build/numeros.py du dépôt source) ;
-- l'écriture d'un numéro : à trois nombres pour Tauri, courte pour la page (« 6.0 · essai 30 ») ;
+- l'écriture d'un numéro : à trois nombres pour Tauri, courte pour la page (« 6.0 · bêta 30 ») ;
 - le dossier de l'application Windows de chaque canal dans `appli/` ;
 - les pages de présentation du site (liste `PAGES`) et les adresses sous lesquelles Cloudflare Pages les sert ;
 - la lecture d'un fichier `_headers` de Cloudflare Pages et les en-têtes qu'il joint à une adresse.
@@ -54,10 +54,10 @@ def trois_nombres(version):
 def version_courte(version):
     """Le numéro tel que la page et Glacis l'affichent.
 
-    6.0.0 -> 6.0 ; 6.0.0-beta.28 -> 6.0 · essai 28 ; 6.0.0-rc.1 -> 6.0 · version candidate 1.
+    6.0.0 -> 6.0 ; 6.0.0-beta.28 -> 6.0 · bêta 28 ; 6.0.0-rc.1 -> 6.0 · version candidate 1.
     """
     texte = re.sub(r"^(\d+\.\d+)\.0(?=$|-)", r"\1", str(version))
-    texte = re.sub(r"-beta\.(\d+)$", r" · essai \1", texte)
+    texte = re.sub(r"-beta\.(\d+)$", r" · bêta \1", texte)
     return re.sub(r"-rc\.(\d+)$", r" · version candidate \1", texte)
 
 

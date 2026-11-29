@@ -1,5 +1,5 @@
 "use strict";
-/* Lien de téléchargement : la version publiée (appli/latest.json), sinon la version d'essai (appli/essai/latest.json). */
+/* Lien de téléchargement : la version publiée (appli/latest.json), sinon la version bêta (appli/essai/latest.json). */
 (async () => {
   const lire = async u => {
     try {
@@ -13,7 +13,7 @@
   const court = v =>
     String(v)
       .replace(/^(\d+\.\d+)\.0(?=$|-)/, "$1")
-      .replace(/-beta\.(\d+)$/, " · essai $1")
+      .replace(/-beta\.(\d+)$/, " · bêta $1")
       .replace(/-rc\.(\d+)$/, " · version candidate $1");
   let f = await lire("appli/latest.json"),
     essai = false;
@@ -34,7 +34,7 @@
     const s = document.createElement("span");
     s.className = "pastille";
     s.style.margin = "14px 0 0 10px";
-    s.textContent = "Version d'essai";
+    s.textContent = "Version bêta";
     p.append(s);
   }
 })();

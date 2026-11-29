@@ -115,56 +115,64 @@ def applis(page):
     return [appli_lue(a) for a in liste]
 
 
-def compter(page):
-    """Outils, rituels et applis : lus par la page elle-même, ouverte dans Chrome sans fenêtre (une copie, avec quelques
-    lignes ajoutées à la fin qui écrivent ce qu'elles lisent dans la page). Depuis la restructuration du dépôt source
-    (lot 13), ces noms ne sont visibles que dans window.Glacis ; une page plus ancienne les montre directement."""
-    chrome = (
+# Lignes ajoutées à la fin d'une copie de la page : elles lisent ce que Glacis expose (window.Glacis, ou directement les
+# noms pour une page d'avant le lot 13) et l'écrivent dans la page, d'où Chrome le rend avec --dump-dom.
+SONDE = (
+    "<script>(() => {"
+    "const lire = (nom) => (window.Glacis && nom in window.Glacis ? window.Glacis[nom]"
+    " : eval('typeof ' + nom) !== 'undefined' ? eval(nom) : undefined);"
+    "const outils = lire('OUTILS'), rituels = lire('RITUELS'), applis = lire('APPLIS_INTEGREES');"
+    "const sortie = { outils: outils ? outils.length : 0, rituels: rituels ? rituels.length : 0 };"
+    "if (Array.isArray(applis)) sortie.applis = applis;"
+    'document.body.insertAdjacentHTML("beforeend", "<pre id=glacis-chiffres></pre>");'
+    'document.getElementById("glacis-chiffres").textContent = JSON.stringify(sortie);'
+    "})()</script>"
+)
+
+
+def trouver_chrome():
+    """Le Chrome à lancer : CHROME=…, sinon google-chrome, chromium ou chromium-browser ; None s'il n'y en a aucun."""
+    return (
         os.environ.get("CHROME")
         or shutil.which("google-chrome")
         or shutil.which("chromium")
         or shutil.which("chromium-browser")
     )
-    if not chrome:
-        avertir("Chrome introuvable : outils et rituels inchangés")
-        return {}
-    sonde = (
-        "<script>(() => {"
-        "const lire = (nom) => (window.Glacis && nom in window.Glacis ? window.Glacis[nom]"
-        " : eval('typeof ' + nom) !== 'undefined' ? eval(nom) : undefined);"
-        "const outils = lire('OUTILS'), rituels = lire('RITUELS'), applis = lire('APPLIS_INTEGREES');"
-        "const sortie = { outils: outils ? outils.length : 0, rituels: rituels ? rituels.length : 0 };"
-        "if (Array.isArray(applis)) sortie.applis = applis;"
-        'document.body.insertAdjacentHTML("beforeend", "<pre id=glacis-chiffres></pre>");'
-        'document.getElementById("glacis-chiffres").textContent = JSON.stringify(sortie);'
-        "})()</script>"
-    )
-    s = page.read_text(encoding="utf-8")
-    i = s.rfind("</body>")
+
+
+def page_avec_sonde(texte):
+    """La page avec la sonde ajoutée juste avant </body> (à la fin si la page n'en a pas)."""
+    i = texte.rfind("</body>")
+    return texte[:i] + SONDE + texte[i:] if i >= 0 else texte + SONDE
+
+
+def ouvrir_dans_chrome(chrome, texte):
+    """Ouvre `texte` (une page HTML) dans Chrome sans fenêtre et rend le DOM obtenu ; None si Chrome échoue (avertissement)."""
     with tempfile.TemporaryDirectory() as t:
         copie = Path(t) / "page.html"
-        copie.write_text(s[:i] + sonde + s[i:] if i >= 0 else s + sonde, encoding="utf-8")
+        copie.write_text(texte, encoding="utf-8")
+        commande = [
+            chrome,
+            "--headless=new",
+            "--no-sandbox",
+            "--disable-gpu",
+            "--no-first-run",
+            f"--user-data-dir={t}/profil",
+            "--virtual-time-budget=8000",
+            "--dump-dom",
+            copie.as_uri(),
+        ]
         try:
-            r = subprocess.run(
-                [
-                    chrome,
-                    "--headless=new",
-                    "--no-sandbox",
-                    "--disable-gpu",
-                    "--no-first-run",
-                    f"--user-data-dir={t}/profil",
-                    "--virtual-time-budget=8000",
-                    "--dump-dom",
-                    copie.as_uri(),
-                ],
-                capture_output=True,
-                text=True,
-                timeout=120,
-            )
+            return subprocess.run(commande, capture_output=True, text=True, timeout=120).stdout
         except (OSError, subprocess.TimeoutExpired) as e:
             avertir(f"Chrome : {e} ; outils et rituels inchangés")
-            return {}
-    m = re.search(r'<pre id="glacis-chiffres">(.*?)</pre>', r.stdout)
+            return None
+
+
+def lire_comptes(dom):
+    """Les comptes écrits par la sonde dans le DOM rendu : {"outils": "17", "rituels": "6", "applis": [...]}, avec un
+    avertissement pour ce qui manque ({} si la sonde n'a rien écrit)."""
+    m = re.search(r'<pre id="glacis-chiffres">(.*?)</pre>', dom)
     if not m:
         avertir("comptes absents de la page ouverte dans Chrome : outils, rituels et applis lus autrement ou inchangés")
         return {}
@@ -175,6 +183,86 @@ def compter(page):
     if isinstance(d.get("applis"), list):
         lus["applis"] = [appli_lue(a) for a in d["applis"]]
     return lus
+
+
+def compter(page):
+    """Outils, rituels et applis : lus par la page elle-même, ouverte dans Chrome sans fenêtre (une copie, avec la sonde
+    ajoutée à la fin). Depuis la restructuration du dépôt source (lot 13), ces noms ne sont visibles que dans
+    window.Glacis ; une page plus ancienne les montre directement."""
+    chrome = trouver_chrome()
+    if not chrome:
+        avertir("Chrome introuvable : outils et rituels inchangés")
+        return {}
+    dom = ouvrir_dans_chrome(chrome, page_avec_sonde(page.read_text(encoding="utf-8")))
+    return {} if dom is None else lire_comptes(dom)
+
+
+def remplacer_comptes(s, v):
+    """Écrit les valeurs de `v` entre les repères <!--C:nom--> de la page `s` ; un repère sans valeur reste tel quel, un
+    nom inconnu arrête tout."""
+    inconnus = set()
+
+    def remplacer(m):
+        """Écrit la valeur entre un repère <!--C:nom--> et <!--/C--> ; un repère sans valeur reste tel quel."""
+        if m.group(1) not in v:
+            inconnus.add(m.group(1))
+            return m.group(0)
+        return f"<!--C:{m.group(1)}-->{html.escape(v[m.group(1)])}<!--/C-->"
+
+    s = re.sub(r"<!--C:(\w+)-->(.*?)<!--/C-->", remplacer, s, flags=re.S)
+    if inconnus - {"poids", "outils", "rituels"}:
+        sys.exit(f"index.html : repères inconnus {sorted(inconnus)}")
+    return s
+
+
+def remplacer_bloc(s, nom, contenu):
+    """Remplace le contenu entre <!--NOM--> et <!--/NOM--> ; arrête tout si le repère manque ou est en double."""
+    s, n = re.subn(f"<!--{nom}-->.*?<!--/{nom}-->", lambda m: f"<!--{nom}-->{contenu}<!--/{nom}-->", s, flags=re.S)
+    if n != 1:
+        sys.exit(f"index.html : repères <!--{nom}--> absents ou en double")
+    return s
+
+
+def ecrire_telechargement(s, v):
+    """Le lien de téléchargement et l'empreinte écrits dans la page (lisibles sans script), avec la pastille « bêta »."""
+    pastille = '<span class="pastille essai">Version bêta</span>' if v["canal"] == "essai" else ""
+    lien = html.escape(v["lien"], quote=True)
+    version = html.escape(v["version"])
+    s = remplacer_bloc(
+        s, "TELECHARGER", f'<a class="bouton" href="{lien}">Télécharger Glacis {version} pour Windows</a>{pastille}'
+    )
+    empreinte = f'Glacis {version} · {v["poids"]}&nbsp;Mo · empreinte SHA-256&nbsp;: <code>{v["sha256"]}</code>'
+    return remplacer_bloc(s, "EMPREINTE", empreinte)
+
+
+def ecrire_applis(s, applis):
+    """Les cartes des applis écrites entre les repères APPLIS, et la section « les applis » rendue visible."""
+    s, n = re.subn(
+        r"<!--APPLIS-->.*?<!--/APPLIS-->",
+        lambda m: "<!--APPLIS-->" + "".join(map(carte_appli, applis)) + "\n      <!--/APPLIS-->",
+        s,
+        flags=re.S,
+    )
+    if n != 1:
+        sys.exit("index.html : repères <!--APPLIS--> absents ou en double")
+    s, n = re.subn(r'<section id="applis" hidden>', '<section id="applis">', s)
+    if n != 1:
+        sys.exit('index.html : <section id="applis" hidden> absent')
+    return s
+
+
+def ecrire_valeurs(s, v):
+    """La page `s` avec toutes les valeurs de `v` écrites ; arrête tout si un script de la page a changé (la politique de
+    contenu en calcule les empreintes)."""
+    scripts = re.findall(r"<script>(.*?)</script>", s, re.S)
+    s = remplacer_comptes(s, v)
+    if "lien" in v:
+        s = ecrire_telechargement(s, v)
+    if v["applis"]:
+        s = ecrire_applis(s, v["applis"])
+    if re.findall(r"<script>(.*?)</script>", s, re.S) != scripts:
+        sys.exit("chiffres : un script de la page a changé (politique de contenu)")
+    return s
 
 
 def main():
@@ -192,56 +280,9 @@ def main():
     )
     if a.montrer:
         return
-    s = page.read_text(encoding="utf-8")
-    scripts = re.findall(r"<script>(.*?)</script>", s, re.S)
-    inconnus = set()
-
-    def remplacer(m):
-        """Écrit la valeur entre un repère <!--C:nom--> et <!--/C--> ; un repère sans valeur reste tel quel."""
-        if m.group(1) not in v:
-            inconnus.add(m.group(1))
-            return m.group(0)
-        return f"<!--C:{m.group(1)}-->{html.escape(v[m.group(1)])}<!--/C-->"
-
-    s = re.sub(r"<!--C:(\w+)-->(.*?)<!--/C-->", remplacer, s, flags=re.S)
-    if inconnus - {"poids", "outils", "rituels"}:
-        sys.exit(f"index.html : repères inconnus {sorted(inconnus)}")
-
-    def bloc(nom, contenu):
-        """Remplace le contenu entre <!--NOM--> et <!--/NOM--> ; arrête tout si le repère manque ou est en double."""
-        nonlocal s
-        s, n = re.subn(f"<!--{nom}-->.*?<!--/{nom}-->", lambda m: f"<!--{nom}-->{contenu}<!--/{nom}-->", s, flags=re.S)
-        if n != 1:
-            sys.exit(f"index.html : repères <!--{nom}--> absents ou en double")
-
-    if "lien" in v:
-        bloc(
-            "TELECHARGER",
-            f'<a class="bouton" href="{html.escape(v["lien"], quote=True)}">Télécharger Glacis {html.escape(v["version"])} pour Windows</a>'
-            + ('<span class="pastille essai">Version d\'essai</span>' if v["canal"] == "essai" else ""),
-        )
-        bloc(
-            "EMPREINTE",
-            f'Glacis {html.escape(v["version"])} · {v["poids"]}&nbsp;Mo · empreinte SHA-256&nbsp;: <code>{v["sha256"]}</code>',
-        )
-    if v["applis"]:
-        s, n = re.subn(
-            r"<!--APPLIS-->.*?<!--/APPLIS-->",
-            lambda m: "<!--APPLIS-->" + "".join(map(carte_appli, v["applis"])) + "\n      <!--/APPLIS-->",
-            s,
-            flags=re.S,
-        )
-        if n != 1:
-            sys.exit("index.html : repères <!--APPLIS--> absents ou en double")
-        s, n = re.subn(r'<section id="applis" hidden>', '<section id="applis">', s)
-        if n != 1:
-            sys.exit('index.html : <section id="applis" hidden> absent')
-    if re.findall(r"<script>(.*?)</script>", s, re.S) != scripts:
-        sys.exit("chiffres : un script de la page a changé (politique de contenu)")
-    page.write_text(s, encoding="utf-8")
-    print(
-        f"{page.relative_to(ICI) if page.is_relative_to(ICI) else page} : chiffres de la version {v['version']} ({v['canal']}) écrits"
-    )
+    page.write_text(ecrire_valeurs(page.read_text(encoding="utf-8"), v), encoding="utf-8")
+    nom = page.relative_to(ICI) if page.is_relative_to(ICI) else page
+    print(f"{nom} : chiffres de la version {v['version']} ({v['canal']}) écrits")
 
 
 if __name__ == "__main__":

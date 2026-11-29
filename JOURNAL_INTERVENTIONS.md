@@ -1,6 +1,16 @@
-# Journal des interventions — distribution de Ma classe
+# Journal des interventions — site et distribution de Glacis – Ma classe
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
+
+## 2026-11-29 — Claude — Lot A : « bêta » sur le site, `chiffres.py` découpé, restes retirés — branche `claude/menage-site`
+
+- **Demande / Autorisation** : Franck, 29 novembre 2026, 10 h 39 : « Fais le A » (lot A de la réévaluation du dépôt). Pas de demande de réunion ni de publication : poussé sur la branche seulement.
+- **Contrôle préalable** : branche `claude/menage-site` créée depuis `origin/main` (b00ac87) ; site gelé ; état propre.
+- **Périmètre / chevauchements** : `outils/regles.py`, `outils/chiffres.py`, `outils/fabriquer-appli.py`, `outils/signer.py`, tests, `vitrine/page.js`, `index.html` (un repère de chiffres), `.github/workflows/` (les deux), `SITE-GELE.md`, journal, documentation, audit. Rien de déposé par un autre dépôt.
+- **Réalisation** : (1) **« essai » devient « bêta »** comme dans Glacis depuis le 28 novembre : `version_courte` (« 6.0 · bêta 30 »), `page.js`, pastille « Version bêta » écrite par `chiffres.py`, repère de la page, documentation ; les noms techniques (`essai`, `appli/essai/`) ne changent pas. (2) **`chiffres.py` découpé** : la plus longue fonction passe de 65 à 28 lignes ; 12 tests de plus. (3) **Action** : le Python écrit dans l'étape « Ranger et contrôler » est devenu `fabriquer-appli.py --controler` (3 tests) ; la liste d'anciennes branches de l'action de nettoyage, entièrement périmée, est retirée. (4) **`.nojekyll`** (reste de GitHub Pages) n'est plus fabriqué. (5) **404** : `test_page.py` vérifie que sa palette reste celle de `page.css` et qu'elle ne gagne pas de couleur. (6) Titre du journal et en-tête de `SITE-GELE.md` mis à jour.
+- **Non fait, exprès** : la date du `sitemap.xml` (22 novembre) : à écrire au jour du dégel, pas avant.
+- **Validation** : `chiffres.py` ancien et nouveau lancés sur une copie du site avec un faux installateur : page écrite **identique à l'octet près** ; 61 tests ; la palette de la 404 est mise en échec à la main (un bleu changé, un papier changé, une couleur ajoutée : trois échecs au bon endroit) ; script de l'action de nettoyage lancé en mode « non » (liste seulement) ; `reference-site.py` : seuls écarts, `index.html` (un repère), `page.js` (deux textes) et `.nojekyll` retiré, puis nouvelle référence écrite et deux constructions identiques ; `black`, `prettier --check`, `actionlint`, `pyflakes`, `verifier-documentation.py` (160 chemins). Non fait : captures de la page (aucun rendu ne change tant que la bêta est en ligne, le texte du lien vient de `latest.json`) ; le lien « Télécharger … bêta » n'a pas été vu dans un navigateur.
+- **Livraison / état** : poussé sur `claude/menage-site` seulement ; `main` inchangé (b00ac87) ; rien publié. Le texte « bêta » ne sera visible sur glacis-classe.fr qu'au prochain dégel.
 
 ## 2026-11-29 — Claude — Lot S5 bis : `prettier --check` et plafond des couleurs posés, S5 réuni dans `main` (sans dégel)
 
@@ -126,11 +136,3 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Livraison / état** : branche `claude/marque-glacis` poussée, **non envoyée sur `main`** : la mise en ligne attend le dégel ou une phrase de Franck ; glacis-classe.fr inchangé.
 - **Publication** : Franck, 11 h 10 : « Publie la mention de marque ». Dégel ponctuel : `SITE-GELE.md` retiré dans l'envoi sur `main`, puis remis aussitôt après la mise en ligne (aucun nouvel essai : le canal d'essai reste 6.0.0-beta.28).
 - **Résultat** : action 45011178325 réussie sur `9cdf17f` (applications : fabrication réutilisée ; « versions.json signé », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete ») ; `SITE-GELE.md` remis dans l'envoi suivant (`[skip ci]`). La page en ligne n'a pas pu être relue depuis cet environnement.
-
-## 2026-11-21 — Claude — Site gelé : plus aucun essai publié sur glacis-classe.fr
-
-- **Demande / Autorisation** : Franck, 21 novembre, 13 h 43 : « je ne veux plus que les prochains essais apparaissent sur le site internet : on le gèle tel quel. »
-- **Contrôle préalable** : `main` à `c2909dd` (journal de la page publiée `77600f3`) ; dernière action 44902155795 réussie (`77600f3`), aucune action en cours ; aucune pull request ouverte. Dépôt source : essai 6.0.0-beta.29 réuni dans `essai`, pas publié ; il ne le sera pas.
-- **Réalisation** : `SITE-GELE.md` (décision, état figé, règle de dégel) ; `.github/workflows/publier.yml` : étape « Site gelé ? » en tête du travail Windows (sur `main`) et du travail de publication : si `SITE-GELE.md` existe, échec avant toute fabrication, signature ou mise en ligne ; `AGENTS.md` et `DOCUMENTATION.md` § 4 (règle 0).
-- **Validation** : relecture et contrôle du diff ; `publier.yml` relu par un analyseur YAML ; aucun test fonctionnel. Envoi marqué `[skip ci]` : aucune action lancée, le site n'est pas redéployé.
-- **Livraison / état** : envoyé sur `main` par avance rapide ; glacis-classe.fr inchangé (production `77600f3`).

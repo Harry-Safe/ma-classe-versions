@@ -1,10 +1,6 @@
 {
- "commit": "97f4ab4",
+ "commit": "b00ac87",
  "fichiers": {
-  ".nojekyll": {
-   "taille": 0,
-   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-  },
   "404.html": {
    "taille": 1683,
    "sha256": "09dea9d10cb2673edfc9eb080548147456e78412d75870f6193f912f6e7bf737"
@@ -43,7 +39,7 @@
   },
   "index.html": {
    "taille": 53682,
-   "sha256": "466851d0e9ab58fe4bd1e5925266836fd0781801651094f9dea94ed598b2d96f"
+   "sha256": "6843ad9ba5f992704314f6eda576790fe1a3b3d7d723decac8f3db6f502b87ed"
   },
   "robots.txt": {
    "taille": 155,
@@ -230,8 +226,8 @@
    "sha256": "20021329cff3780f7ca219d01625b6692b418db0dde409b61a651852f96cc578"
   },
   "vitrine/page.js": {
-   "taille": 19512,
-   "sha256": "a6899a239f46b62ed58065fb0a413315fe0d21824dfea22c642c599e5b777b70"
+   "taille": 19508,
+   "sha256": "4f2ae2b19fcfc8a0aee185a8d1f999ded9b64d44e2b35e422c860996fdccfbd9"
   },
   "vitrine/polices/FONTLOG-Glacis-Lecture.txt": {
    "taille": 2112,

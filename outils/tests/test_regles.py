@@ -27,7 +27,7 @@ class EcritureDesNumeros(unittest.TestCase):
     def test_version_courte(self):
         """Comme la page (vitrine/page.js) et Glacis l'affichent."""
         self.assertEqual(regles.version_courte("6.0.0"), "6.0")
-        self.assertEqual(regles.version_courte("6.0.0-beta.28"), "6.0 · essai 28")
+        self.assertEqual(regles.version_courte("6.0.0-beta.28"), "6.0 · bêta 28")
         self.assertEqual(regles.version_courte("6.0.0-rc.1"), "6.0 · version candidate 1")
         self.assertEqual(regles.version_courte("6.1.2"), "6.1.2")
 

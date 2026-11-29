@@ -146,14 +146,7 @@ jobs:
       - name: Ranger et contrôler
         run: |
           python3 outils/fabriquer-appli.py --placer paquets
-          python3 - <<'PY'
-          import json, pathlib, sys
-          for f in pathlib.Path("_site/appli").rglob("latest.json"):
-              d = json.loads(f.read_text(encoding="utf-8"))
-              exe = f.parent / d["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
-              if not exe.is_file(): sys.exit(f"{exe} manquant")
-              print(f"{f.parent} : {d['version']} -> {exe.name} ({exe.stat().st_size} octets)")
-          PY
+          python3 outils/fabriquer-appli.py --controler
       - name: Chaîne de signature à blanc (clé jetable)
         run: python3 outils/signer-appli.py --a-blanc
 

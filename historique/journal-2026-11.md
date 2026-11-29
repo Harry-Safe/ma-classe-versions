@@ -11,6 +11,14 @@ Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 
 - **Validation** : `outils/chiffres.py` sur une copie du site avec le Chromium de Playwright (17 et 6 comptés dans la page, 2 applis, lien et empreinte écrits ; Chrome absent ou en échec : avertissement, valeurs gardées) ; page servie avec la politique de contenu de `_headers` : 1440 × 900 et 1366 × 768 (accroche en deux temps, voile, film), mouvements réduits, sans script (vrai lien de téléchargement) ; aucune erreur hors le 404 attendu de `appli/latest.json`.
 - **Livraison / état** : publiée sur `main` (`77600f3`) ; action 44902155795 réussie ; étape des chiffres sans avertissement (« canal = essai, version = 6.0 · essai 28, poids = 3,7, applis = 2, outils = 17, rituels = 6 », comptés dans la page par le Chrome de la machine de GitHub) ; « _headers : 2 script(s) en ligne autorisé(s) », « Deployment complete » ; Cloudflare Pages : déploiement de production `77600f3`, succès. La page en ligne n'a pas pu être relue d'ici (adresse hors d'atteinte des outils de lecture).
 
+## 2026-11-21 — Claude — Site gelé : plus aucun essai publié sur glacis-classe.fr
+
+- **Demande / Autorisation** : Franck, 21 novembre, 13 h 43 : « je ne veux plus que les prochains essais apparaissent sur le site internet : on le gèle tel quel. »
+- **Contrôle préalable** : `main` à `c2909dd` (journal de la page publiée `77600f3`) ; dernière action 44902155795 réussie (`77600f3`), aucune action en cours ; aucune pull request ouverte. Dépôt source : essai 6.0.0-beta.29 réuni dans `essai`, pas publié ; il ne le sera pas.
+- **Réalisation** : `SITE-GELE.md` (décision, état figé, règle de dégel) ; `.github/workflows/publier.yml` : étape « Site gelé ? » en tête du travail Windows (sur `main`) et du travail de publication : si `SITE-GELE.md` existe, échec avant toute fabrication, signature ou mise en ligne ; `AGENTS.md` et `DOCUMENTATION.md` § 4 (règle 0).
+- **Validation** : relecture et contrôle du diff ; `publier.yml` relu par un analyseur YAML ; aucun test fonctionnel. Envoi marqué `[skip ci]` : aucune action lancée, le site n'est pas redéployé.
+- **Livraison / état** : envoyé sur `main` par avance rapide ; glacis-classe.fr inchangé (production `77600f3`).
+
 ## 2026-11-21 — Claude — Maquette du site : accroche au tableau, chiffres, boucles des outils, applis (non publiée)
 
 - **Demande / Autorisation** : Franck, 21 novembre, 12 h 33 : maquette inspirée de la page de l'iPad Air, sans comparaison des éditions ; « lors de la sortie de la version stable on ne parle que d'elle et de son poids et […] toutes les données soient mises à jour avec la publication » ; « le voile recouvre le dessus de la brosse » ; 12 h 35 : voir l'accroche « juste avant l'animation du voile qui tombe ». Aucune publication demandée.

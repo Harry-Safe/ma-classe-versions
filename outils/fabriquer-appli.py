@@ -9,6 +9,7 @@ La fabrication se fait ici, sur un dépôt public, pour ne pas consommer les min
     python outils/fabriquer-appli.py <stable|essai> --preparer   # construction/ : coquille, page, numéro de version
     python outils/fabriquer-appli.py <stable|essai> --compiler   # Tauri : paquet/<nom de l'installateur annoncé>
     python outils/fabriquer-appli.py --placer <dossier>          # range les installateurs fabriqués dans _site/appli/
+    python outils/fabriquer-appli.py --controler                 # chaque fiche de _site/appli/ a son installateur
 
 Ancien fonctionnement conservé : si l'installateur annoncé par appli/<…>/latest.json est déjà dans le dépôt, rien n'est
 fabriqué (outils/signer.py le copie avec appli/). La signature reste faite par outils/signer-appli.py, sur _site/.
@@ -171,11 +172,23 @@ def placer(dossier):
         print(f"{canal} : {nom} placé dans _site/appli/{SOUS[canal]}")
 
 
+def controler_installateurs(site=None):
+    """Chaque fiche latest.json de _site/appli/ a son installateur à côté d'elle ; sinon arrêt avec le fichier manquant."""
+    for f in sorted(((site or ICI / "_site") / "appli").rglob("latest.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        exe = f.parent / d["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
+        if not exe.is_file():
+            sys.exit(f"{exe} manquant")
+        print(f"{f.parent} : {d['version']} -> {exe.name} ({exe.stat().st_size} octets)")
+
+
 def main():
     """Lit la commande (voir l'en-tête) et lance l'étape demandée."""
     a = sys.argv[1:]
     if a[:1] == ["--placer"] and len(a) == 2:
         return placer(a[1])
+    if a == ["--controler"]:
+        return controler_installateurs()
     if len(a) != 2 or a[0] not in SOUS or a[1] not in ("--plan", "--preparer", "--compiler"):
         sys.exit(__doc__)
     {"--plan": plan, "--preparer": preparer, "--compiler": compiler}[a[1]](a[0])

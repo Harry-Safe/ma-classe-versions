@@ -151,7 +151,6 @@ def main():
     if (ICI / "appli").is_dir():
         shutil.copytree(ICI / "appli", SITE / "appli")  # application Windows (latest.json + installateur signé)
     (SITE / "versions.json").write_text(json.dumps(fiche, ensure_ascii=False), encoding="utf-8")
-    (SITE / ".nojekyll").write_text("")
     print("versions.json signé :", ", ".join(f"{c} {e['version']}" for c, e in canaux.items()))
     catalogue_applis(k)
 

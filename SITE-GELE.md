@@ -3,8 +3,9 @@
 **Décision de Franck du 21 novembre 2026, 13 h 43** : « je ne veux plus que les prochains essais apparaissent sur le
 site internet : on le gèle tel quel. »
 
-- **glacis-classe.fr reste tel qu'il est** : page de présentation publiée le 21 novembre 2026 (commit `77600f3`), essai
-  6.0.0-beta.28 en téléchargement, `versions.json` et `applis.json` inchangés.
+- **glacis-classe.fr reste tel qu'il est** : la page de présentation du 21 novembre 2026 (commit `77600f3`), avec les
+  retouches ponctuelles datées plus bas ; la bêta 6.0.0-beta.30 en téléchargement ; `versions.json` et `applis.json`
+  inchangés depuis. L'état exact en ligne est celui du dernier déploiement de Cloudflare Pages (projet `glacis-classe`).
 - **Dégel ponctuel du 22 novembre 2026** (Franck, 11 h 10 : « Publie la mention de marque ») : seule la mention de la
   marque Glacis™ a été ajoutée à la page (commit `9cdf17f`, action 45011178325) ; aucun nouvel essai ; site regelé aussitôt.
 - **Dégel ponctuel du 22 novembre 2026, 16 h 41** (« Publie les fichiers pour les moteurs de recherche ») : `robots.txt`, `sitemap.xml` et adresse canonique (commit `a341866`, action 45039713776) ; aucun nouvel essai ; site regelé aussitôt.

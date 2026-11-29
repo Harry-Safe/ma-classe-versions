@@ -13,7 +13,7 @@ qui travaillent avec lui, sur son autorisation) le modifient.
 > « Ma classe » à « Glacis » (18 novembre 2026) est archivée dans [`historique/PASSAGE_A_GLACIS.md`](historique/PASSAGE_A_GLACIS.md).
 >
 > **Numéros** (versionnage sémantique) : une version publiée s'écrit `6.0.0` ; les essais qui la préparent,
-> `6.0.0-beta.1`, `6.0.0-beta.2`… (affichés « 6.0 · essai 1, 2… »), éventuellement `6.0.0-rc.1`. Ordre :
+> `6.0.0-beta.1`, `6.0.0-beta.2`… (affichés « 6.0 · bêta 1, 2… », comme dans Glacis depuis le 28 novembre 2026), éventuellement `6.0.0-rc.1`. Ordre :
 > `5.2.51 < 6.0.0-beta.2 < 6.0.0-beta.10 < 6.0.0-rc.1 < 6.0.0`. Les outils de ce dépôt acceptent ce suffixe dans les
 > fiches et dans les noms d'installateurs (`Glacis_6.0.0-beta.30_x64-setup-essai.exe`).
 >
@@ -81,7 +81,8 @@ La page n'a aucune dépendance extérieure (aucun script, police ou image d'un a
 d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et respecte
 « réduire les animations » (rien ne bouge, les films attendent un clic sur leur bouton lecture). Sur un téléphone, la
 barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie les pages de la liste `PAGES` (`outils/regles.py`),
-`icone.svg`, `404.html` (qui garde son petit style à elle), `robots.txt`, `sitemap.xml`, `favicon.ico`, `icone-192.png`,
+`icone.svg`, `404.html` (qui garde son petit style à elle ; `outils/tests/test_page.py` vérifie que sa palette reste celle de
+`page.css`), `robots.txt`, `sitemap.xml`, `favicon.ico`, `icone-192.png`,
 `_headers` (réécrit, voir plus bas) et le dossier `vitrine/` dans `_site/`.
 
 **L'ouverture** : un tableau blanc de classe, un voile de tissu très fin (le glacis) qui tombe en ondulant et s'y dépose
@@ -107,8 +108,9 @@ poids. `outils/chiffres.py`, lancé par l'action après le rangement des install
 - le lien de téléchargement (repères `TELECHARGER` : visible même sans script, par les robots et les assistants qui lisent
   la page) et l'empreinte SHA-256 de l'installateur (repères `EMPREINTE`).
 
-Le canal est la version stable dès que `entrees/stable.json` existe, sinon l'essai. Version, poids et lien viennent de
-`entrees/<canal>.json` et de l'installateur rangé ; les applis sont lues dans la page publiée (`APPLIS_INTEGREES`) ;
+Le canal est la version stable dès que `entrees/stable.json` existe, sinon l'essai (affiché « bêta » : « 6.0 · bêta 30 »,
+pastille « Version bêta »). Version, poids et lien viennent de
+`entrees/<canal>.json` et de l'installateur rangé ; les applis sont lues dans la page publiée (`APPLIS_INTEGREES`, dans `window.Glacis`) ;
 outils et rituels sont comptés en ouvrant une copie de la page publiée dans Chrome sans fenêtre (`google-chrome` des
 machines de GitHub, ou `CHROME=…`). Une source illisible : la valeur écrite dans `index.html` reste, et l'action l'écrit
 en avertissement (**à relire après chaque publication**). Les repères sont hors des scripts : les empreintes de la
@@ -237,7 +239,8 @@ publier. Toute autre branche ne déclenche **rien**.
    **l'essai suit la stable** : quand la version stable est au moins aussi récente que la version d'essai, le canal
    `essai` de `versions.json` (et celui de chaque appli de `applis.json`) annonce la version stable, pour que les essais
    installés jusqu'à la 6.0.0-beta.13, qui ne lisent que le canal d'essai, reçoivent la stable dès sa sortie ;
-4. `fabriquer-appli.py --placer` range les installateurs fabriqués à côté de leur `latest.json` ;
+4. `fabriquer-appli.py --placer` range les installateurs fabriqués à côté de leur `latest.json` ; dans le travail
+   `verifier` des branches de fabrication, `--controler` vérifie que chaque fiche a son installateur ;
 5. `outils/chiffres.py` réécrit les chiffres de la page (§ 1 bis) ;
 6. Node 24, `npm ci --ignore-scripts` dans `outils/signature/` (la clé n'est pas encore dans l'environnement), puis
    `outils/signer-appli.py` (si une fiche `latest.json` existe) : signe chaque installateur avec le secret
