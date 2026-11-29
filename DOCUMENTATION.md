@@ -73,9 +73,9 @@ dossier `vitrine/` ; ceux du script, de la page. Couleurs : la palette est dans 
 utilisée en transparence s'écrit `rgba(var(--encre-rvb), 0.3)`, jamais avec ses chiffres. **Deux cliquets**, tous deux
 dans le travail `forme` de l'action : `prettier --check vitrine/page.css vitrine/page.js` (réglages `.prettierrc.json`,
 Prettier installé depuis `outils/prettier/`), et `outils/tests/test_page.py`, qui refuse une couleur écrite en dur de
-plus dans `page.css` hors de `:root` (plafond : 52, dont 38 différentes), un `!important` de plus, ou une couleur dans
-`page.js`. Après avoir ramené des couleurs aux variables, abaisser les plafonds du test (il le demande lui-même) ; ne
-jamais les relever.
+plus dans `page.css` hors de `:root` (plafond : 0, toutes sont des variables de `:root`), un `!important` de plus, ou une couleur dans
+`page.js`. Une nouvelle couleur s'écrit donc d'abord dans `:root` (ou `rgba(var(--blanc-rvb), 0.5)` pour une transparence) ; ne
+jamais relever les plafonds.
 
 La page n'a aucune dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur, hors la mesure
 d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et respecte

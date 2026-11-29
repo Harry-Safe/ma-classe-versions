@@ -12,8 +12,8 @@ PAGE_404 = aide.RACINE / "404.html"
 # Plafonds du 29 novembre 2026 (lot S5 de l'audit de lisibilité). Ils ne font que baisser : après avoir ramené des
 # couleurs aux variables de `:root`, abaisser ces nombres au compte réel ; jamais les relever, ajouter plutôt une
 # variable à `:root` (ou écrire `rgba(var(--encre-rvb), 0.3)` pour une transparence).
-COULEURS_EN_DUR_MAX = 52
-COULEURS_DIFFERENTES_MAX = 38
+COULEURS_EN_DUR_MAX = 0
+COULEURS_DIFFERENTES_MAX = 0
 IMPORTANT_MAX = 1
 
 # Une couleur « en dur » : un code hexadécimal ou rgb/rgba/hsl/hsla écrit avec des chiffres.

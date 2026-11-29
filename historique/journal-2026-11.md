@@ -2,6 +2,16 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-22 — Claude — Marque Glacis : mention sur la page de présentation et dans le README (non publiée)
+
+- **Demande / Autorisation** : Franck a déposé la marque GLACIS à l'INPI (22 novembre 2026, n° 5323435), puis, 10 h 55 : « procède aux changements utiles sur mon site, à ma licence GPL et au depot ». Pas de phrase de dégel : le site reste gelé.
+- **Contrôle préalable** : `main` à `2f53589` (garde du site gelé) ; aucune autre branche active observée.
+- **Réalisation** : `index.html`, section « Un logiciel libre » : paragraphe sur la marque ; pied de page : « Glacis™ – Ma classe, marque déposée » ; `README.md` : ligne « Marque ». Aucun script de la page touché (empreintes de la politique de contenu inchangées).
+- **Validation** : relecture et contrôle du diff ; aucun test fonctionnel.
+- **Livraison / état** : branche `claude/marque-glacis` poussée, **non envoyée sur `main`** : la mise en ligne attend le dégel ou une phrase de Franck ; glacis-classe.fr inchangé.
+- **Publication** : Franck, 11 h 10 : « Publie la mention de marque ». Dégel ponctuel : `SITE-GELE.md` retiré dans l'envoi sur `main`, puis remis aussitôt après la mise en ligne (aucun nouvel essai : le canal d'essai reste 6.0.0-beta.28).
+- **Résultat** : action 45011178325 réussie sur `9cdf17f` (applications : fabrication réutilisée ; « versions.json signé », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete ») ; `SITE-GELE.md` remis dans l'envoi suivant (`[skip ci]`). La page en ligne n'a pas pu être relue depuis cet environnement.
+
 ## 2026-11-21 — Claude — Page de présentation publiée : accroche en deux temps, chiffres vérifiés, boucles, applis, questions
 
 - **Demande / Autorisation** : Franck, 21 novembre, 13 h 01 : « on choisit l'accroche en deux temps. Vérifie les chiffres, et mets en ligne ».

@@ -1,5 +1,5 @@
 {
- "commit": "b00ac87",
+ "commit": "4d043f2",
  "fichiers": {
   "404.html": {
    "taille": 1683,
@@ -222,8 +222,8 @@
    "sha256": "fa06b4c85affb79c9a27ce9202b6838b948e5a8f8fa31972113dd1fab6926e67"
   },
   "vitrine/page.css": {
-   "taille": 33708,
-   "sha256": "20021329cff3780f7ca219d01625b6692b418db0dde409b61a651852f96cc578"
+   "taille": 34786,
+   "sha256": "152ed2a3d701d38e9cbcdc6e450cdeca955566449a27dfc410d41b2cc6c9a6f5"
   },
   "vitrine/page.js": {
    "taille": 19508,

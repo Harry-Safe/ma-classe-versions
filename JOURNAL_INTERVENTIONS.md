@@ -2,6 +2,15 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-11-29 — Claude — Lot B : toutes les couleurs de `page.css` ramenées aux variables — branche `claude/couleurs-page`
+
+- **Demande / Autorisation** : Franck, 29 novembre 2026, 10 h 57 : « Réunis et fais le lot B ». Le lot A est réuni dans `main` (avance rapide, 4d043f2, sans dégel) ; le lot B n'est pas réuni : la branche est seulement poussée.
+- **Contrôle préalable** : branche `claude/couleurs-page` créée depuis `origin/main` (4d043f2) ; site gelé. Action du lot A relue : `forme` réussie, jobs « Application Windows » arrêtés à « Site gelé ? », `publier` ignoré, comme prévu.
+- **Périmètre / chevauchements** : `vitrine/page.css`, `outils/tests/test_page.py`, `outils/references/site.json`, `DOCUMENTATION.md`, `AUDIT_LISIBILITE.md`, journal. Aucun autre fichier servi.
+- **Réalisation** : les 52 couleurs écrites en dur hors de `:root` (38 différentes) sont remplacées valeur pour valeur par 24 variables ajoutées à `:root` : blanc, noir, crème, givre, brume et gris d'appoint (en composantes `--…-rvb` quand une transparence en a besoin), quelques bleus, et les huit gris du cadre d'écran (`--alu-1` à `--alu-8`). Aucune couleur n'a changé de valeur. Plafonds du test abaissés à 0 (couleurs et couleurs différentes) ; un `!important` reste permis.
+- **Validation** : captures de la page à trois largeurs avant et après (`outils/captures-page.py`) : 54 images comparées, toutes identiques (au bruit près) ; `prettier --check` sur `page.css` et `page.js` ; `black --check outils` ; 61 tests ; `reference-site.py` : seul `page.css` différait, référence réécrite puis « 63 fichiers identiques » ; `verifier-documentation.py` repassé. Plus aucune couleur écrite avec des chiffres hors de `:root` (recomptée avec la règle du test).
+- **Livraison / état** : branche poussée, non réunie dans `main`. Visible en ligne au prochain dégel seulement (la feuille servie change, pas le rendu).
+
 ## 2026-11-29 — Claude — Lot A : « bêta » sur le site, `chiffres.py` découpé, restes retirés — branche `claude/menage-site`
 
 - **Demande / Autorisation** : Franck, 29 novembre 2026, 10 h 39 : « Fais le A » (lot A de la réévaluation du dépôt). Pas de demande de réunion ni de publication : poussé sur la branche seulement.
@@ -126,13 +135,3 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Validation** : relecture du diff ; `sitemap.xml` relu par un analyseur XML ; aucun script de la page touché.
 - **Livraison / état** : dégel ponctuel (`SITE-GELE.md` retiré dans cet envoi sur `main`, remis aussitôt après la mise en ligne) ; aucun nouvel essai.
 - **Résultat** : action 45039713776 réussie sur `a341866` (« versions.json signé », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete ») ; `SITE-GELE.md` remis (`[skip ci]`). Fichiers en ligne non relus depuis cet environnement.
-
-## 2026-11-22 — Claude — Marque Glacis : mention sur la page de présentation et dans le README (non publiée)
-
-- **Demande / Autorisation** : Franck a déposé la marque GLACIS à l'INPI (22 novembre 2026, n° 5323435), puis, 10 h 55 : « procède aux changements utiles sur mon site, à ma licence GPL et au depot ». Pas de phrase de dégel : le site reste gelé.
-- **Contrôle préalable** : `main` à `2f53589` (garde du site gelé) ; aucune autre branche active observée.
-- **Réalisation** : `index.html`, section « Un logiciel libre » : paragraphe sur la marque ; pied de page : « Glacis™ – Ma classe, marque déposée » ; `README.md` : ligne « Marque ». Aucun script de la page touché (empreintes de la politique de contenu inchangées).
-- **Validation** : relecture et contrôle du diff ; aucun test fonctionnel.
-- **Livraison / état** : branche `claude/marque-glacis` poussée, **non envoyée sur `main`** : la mise en ligne attend le dégel ou une phrase de Franck ; glacis-classe.fr inchangé.
-- **Publication** : Franck, 11 h 10 : « Publie la mention de marque ». Dégel ponctuel : `SITE-GELE.md` retiré dans l'envoi sur `main`, puis remis aussitôt après la mise en ligne (aucun nouvel essai : le canal d'essai reste 6.0.0-beta.28).
-- **Résultat** : action 45011178325 réussie sur `9cdf17f` (applications : fabrication réutilisée ; « versions.json signé », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete ») ; `SITE-GELE.md` remis dans l'envoi suivant (`[skip ci]`). La page en ligne n'a pas pu être relue depuis cet environnement.
