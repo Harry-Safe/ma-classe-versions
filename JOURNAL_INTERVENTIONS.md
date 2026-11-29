@@ -9,7 +9,7 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Périmètre / chevauchements** : `DOCUMENTATION.md` (§ 7 nouveau, renvoi dans l'en-tête, ligne de l'outil au tableau du § 1), `outils/ranger-journal.py` (nouveau, même outil que dans le dépôt source), `outils/tests/test_documentation.py` (test du journal à 15 entrées), ce journal et `historique/journal-2026-11.md`. Aucun fichier servi.
 - **Réalisation** : § 7 « Vocabulaire » (14 mots du site : action, déploiement, wrangler, secret, signature, fiche, empreinte, canal, coquille, gel et dégel, référence du site, captures, cliquet, avance rapide), les mots de Git renvoyés au glossaire du dépôt source ; journal rangé par l'outil (15 entrées gardées).
 - **Validation** : `python -m unittest discover -s outils/tests` : 62 tests (61 avant), OK ; `black --check outils` ; `outils/verifier-documentation.py` : 163 chemins cités, 0 introuvable ; `outils/reference-site.py` (rien de servi ne change).
-- **Livraison / état** : branche poussée, non réunie dans `main`.
+- **Livraison / état** : branche poussée, puis **réunie dans `main` par avance rapide, sans dégel** (Franck, 21 h 15 : « Réunis puis lot B ») ; rien n'est mis en ligne (site gelé).
 
 ## 2026-11-29 — Claude — Lot B : toutes les couleurs de `page.css` ramenées aux variables — branche `claude/couleurs-page`
 
