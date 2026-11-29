@@ -6,7 +6,7 @@ qu'on ne peut pas trouver ici sont de trois sortes, déclarés plus bas :
 
 - **fabriqués** : produits par l'action ou par un outil, jamais dans le dépôt (`_site/`, `versions.json`, l'installateur) ;
 - **d'un autre dépôt** : le dépôt source `Ma-classe` (`build/`, `docs/`, `src/`…) et le dépôt `Applis-classe` ;
-- **à créer** : cités comme une procédure (`outils/cle-precedente.txt`, créé le temps d'un changement de clé) ou qui
+- **à créer** : absents pendant un dégel du site (`SITE-GELE.md`), cités comme une procédure (`outils/cle-precedente.txt`, créé le temps d'un changement de clé) ou qui
   n'apparaîtront qu'avec la première version stable (`entrees/stable.json`, `appli/latest.json`).
 
 Ne sont pas des fichiers et sont écartés : les adresses web et les chemins d'URL (`/index.html`), les paquets `npm`
@@ -54,7 +54,8 @@ AUTRE_DEPOT = (
     "claude/",
     "MARQUE.md",
 )
-A_CREER = ("outils/cle-precedente.txt", "coulisses.html", "entrees/stable.json", "appli/latest.json")
+# SITE-GELE.md : absent le temps d'un dégel ponctuel (DOCUMENTATION.md, § 4, règle 0).
+A_CREER = ("SITE-GELE.md", "outils/cle-precedente.txt", "coulisses.html", "entrees/stable.json", "appli/latest.json")
 ADRESSES = ("harry-safe.github.io", "glacis-classe.fr")
 EXTENSIONS = r"\.(py|md|json|yml|html|txt|svg|ico|png|js|rs|xlsx|pdf|mp4|webp|zip|exe|woff2?)$"
 OUTILS_VITRINE = ("boucles.py", "captures.py", "commun.py", "filmer.py", "ranger.py", "fiche.html", "exemples/")
