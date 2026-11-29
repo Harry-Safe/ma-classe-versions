@@ -94,6 +94,8 @@ def main():
     total = 0
     for nom in DOCUMENTS:
         chemin = ICI / nom
+        if not chemin.is_file() and nom in A_CREER:
+            continue  # SITE-GELE.md pendant un dégel
         if not chemin.is_file():
             absents.append((nom, "(le document lui-même est absent)"))
             continue
