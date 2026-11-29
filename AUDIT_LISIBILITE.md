@@ -122,7 +122,7 @@ S1 est le lot qui rapporte le plus pour le moins de crédits.
 5. **Journal** : règle des 15 entrées du dépôt source (dans le lot S1). Non discuté, repris du plan.
 6. **Ordre** : S0 d'abord (« Pars pour S0 »), puis S1, S4, S2, S3, S5, chacun sur sa phrase.
 
-**État des lots** : S0 et S1 faits (28 novembre 2026) ; S4 fait et publié (28 novembre 2026, dégel ponctuel) ; S2 fait et publié sans dégel (28 novembre 2026) ; S3 fait (28 novembre 2026, règles partagées dans `outils/regles.py` plutôt que `outils/commun.py`, pour ne pas les confondre avec `outils/vitrine/commun.py`) ; S5 à faire.
+**État des lots** : S0 et S1 faits (28 novembre 2026) ; S4 fait et publié (28 novembre 2026, dégel ponctuel) ; S2 fait et publié sans dégel (28 novembre 2026) ; S3 fait (28 novembre 2026, règles partagées dans `outils/regles.py` plutôt que `outils/commun.py`, pour ne pas les confondre avec `outils/vitrine/commun.py`), publié le 29 novembre 2026 (dégel ponctuel) avec la correction des chiffres de la page ; S5 à faire.
 
 ## 8. Ce que ce plan ne fait pas
 
