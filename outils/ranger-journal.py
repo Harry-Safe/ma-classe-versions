@@ -65,7 +65,7 @@ def ranger(voir=False):
         an, mois = ENTREE.match(e).groups()
         par_mois.setdefault(f"{an}-{mois}", []).append(corriger_liens(e))
     for mois, liste in sorted(par_mois.items()):
-        print(f"  {len(liste)} entrée(s) vers docs/historique/journal-{mois}.md")
+        print(f"  {len(liste)} entrée(s) vers historique/journal-{mois}.md")
     if voir:
         return 0
     for mois, liste in par_mois.items():
