@@ -18,6 +18,8 @@ qui travaillent avec lui, sur son autorisation) le modifient.
 > fiches et dans les noms d'installateurs (`Glacis_6.0.0-beta.30_x64-setup-essai.exe`).
 >
 > **État** : seul le canal `essai` existe ; il n'y a pas encore de version stable. Le site est **gelé** (§ 4, règle 0).
+>
+> **Un mot vous arrête ?** Le vocabulaire du site (action, déploiement, signature, dégel…) est au [§ 7](#7-vocabulaire).
 
 ---
 
@@ -44,6 +46,7 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 | `coquille/<canal>/` | déposé | idem | coquille Tauri du canal, avec les chemins du dépôt source : `tauri/package.json`, `tauri/src-tauri/` sans `target/`, et les fichiers de la page que le code Rust intègre (`src/applis/pont-applis.js`) ; l'action en fait l'installateur |
 | `applis/entrees/<id>.json`, `applis/paquets/<id>-<version>.zip` | déposé | `outils/publier.py` du dépôt privé `Applis-classe` (ou `build/publier-applis.py` du dépôt source) | catalogue d'applis (aujourd'hui seulement Échecs) ; **plus de Store dans l'application depuis le 20 novembre 2026**, le catalogue reste servi pour les installations d'avant |
 | `outils/regles.py` | à la main | — | règles partagées par les scripts : ordre des versions, écriture des numéros, dossiers de l'application par canal, liste `PAGES` des pages de présentation, lecture de `_headers` |
+| `outils/ranger-journal.py` | à la main | — | garde les 15 dernières entrées de `JOURNAL_INTERVENTIONS.md` et range les autres dans `historique/` (`outils/tests/test_documentation.py` refuse au-delà) |
 | `outils/tests/` | à la main | — | tests rapides des scripts, sans réseau ni navigateur (`python -m unittest discover -s outils/tests`) : lancés par l'action avant la signature |
 | `outils/signer.py` | à la main | — | vérifie les fichiers annoncés, signe `versions.json` et `applis.json` (Ed25519, même clé), prépare `_site/` |
 | `outils/fabriquer-appli.py` | à la main | — | fabrique l'installateur d'un canal (coquille + page publiée) et le range dans `_site/appli/` |
@@ -347,6 +350,28 @@ n'existe pas et n'est pas déclaré « fabriqué » ou « d'un autre dépôt »)
 
 Changer une clé est une décision de Franck : publier d'abord une version de l'application qui accepte la nouvelle clé,
 attendre qu'elle soit installée, puis seulement remplacer le secret (voir § 3, changement de la clé des installateurs).
+
+## 7. Vocabulaire
+
+Les mots de ce dépôt, pour qui débute (29 novembre 2026). Ceux de Git et de la programmation en général (commit,
+branche, fusion, module…) sont expliqués dans le glossaire du dépôt source, `docs/GLOSSAIRE.md`, § « Mots du métier ».
+
+| Mot | Sens ici |
+|---|---|
+| **Action** (GitHub Actions), **job** | le programme que GitHub lance tout seul après un envoi sur `main` (`.github/workflows/publier.yml`) ; un job en est une partie (« forme », « Application Windows », « publier ») |
+| **Déploiement** | la mise en ligne du site construit (`_site/`) sur Cloudflare Pages ; s'il échoue, le site garde le dernier réussi |
+| **Cloudflare Pages**, **wrangler** | le service qui sert `glacis-classe.fr` ; l'outil par lequel l'action y dépose le site (jamais à la main) |
+| **Secret** | une valeur gardée par GitHub et donnée à l'action seulement (clés privées, accès à Cloudflare) ; jamais écrite dans un fichier du dépôt |
+| **Signature**, **Ed25519**, **Minisign** | une marque calculée avec une clé privée, que l'application vérifie avec la clé publique : elle prouve qu'une mise à jour vient de l'auteur. Ed25519 signe les fiches (`versions.json`, `applis.json`), Minisign l'installateur |
+| **Fiche** | un petit fichier qui décrit ce qui est publié (version, adresse, taille, empreinte) : `entrees/essai.json`, `appli/essai/latest.json` |
+| **Empreinte** (SHA-256) | un code calculé à partir d'un fichier : il change dès qu'un seul octet change ; sert à vérifier qu'un fichier téléchargé est le bon |
+| **Canal** | une ligne de versions : `essai` (les bêtas) et, à partir de la 6.0, `stable` |
+| **Coquille** | le code de l'application Windows (Tauri), déposé ici pour que l'action fabrique l'installateur (§ 3 bis) |
+| **Gel**, **dégel** | `SITE-GELE.md` présent : l'action s'arrête à « Site gelé ? » et rien n'est mis en ligne ; un dégel ponctuel retire ce fichier le temps d'un envoi, sur une phrase de Franck, puis le remet (§ 4, règle 0) |
+| **Référence du site** | l'empreinte de chaque fichier du site construit (`outils/references/site.json`) : un nettoyage qui ne doit rien changer se prouve en la comparant (`outils/reference-site.py`) |
+| **Captures** | des images de la page à trois largeurs, prises avant et après un changement de style, comparées par `outils/captures-page.py` |
+| **Cliquet** | un plafond qui ne peut que baisser : nombre de couleurs écrites en dur (0), de `!important` (1), contrôlés par `outils/tests/test_page.py` |
+| **Avance rapide** | réunir une branche dans `main` sans rien mélanger : `main` avance jusqu'au dernier commit de la branche |
 
 © 2026 Franck VARAULT. Glacis – Ma classe : licence GNU GPL version 3 ou ultérieure (`LICENSE`) ; documentation :
 CC BY-SA 4.0 ; applis intégrées : licence propre à chacune.

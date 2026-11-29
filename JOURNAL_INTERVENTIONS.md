@@ -2,6 +2,15 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-11-29 — Claude — Lisible par un débutant (groupe A) : vocabulaire du site et rangement du journal — branche `claude/vocabulaire-site`
+
+- **Demande / Autorisation** : Franck, 20 h 36 : « Fais le lot a » (lots D1, D2 et D5 du plan « lisible par un débutant », `docs/LISIBILITE_DEBUTANT.md` du dépôt source ; le lot D1 prévoit un vocabulaire partagé avec le site, le lot D2 le cliquet du journal). Aucune réunion dans `main`, aucun dégel.
+- **Contrôle préalable** : branche créée depuis `origin/main` (`b39bf6d`) ; site gelé.
+- **Périmètre / chevauchements** : `DOCUMENTATION.md` (§ 7 nouveau, renvoi dans l'en-tête, ligne de l'outil au tableau du § 1), `outils/ranger-journal.py` (nouveau, même outil que dans le dépôt source), `outils/tests/test_documentation.py` (test du journal à 15 entrées), ce journal et `historique/journal-2026-11.md`. Aucun fichier servi.
+- **Réalisation** : § 7 « Vocabulaire » (14 mots du site : action, déploiement, wrangler, secret, signature, fiche, empreinte, canal, coquille, gel et dégel, référence du site, captures, cliquet, avance rapide), les mots de Git renvoyés au glossaire du dépôt source ; journal rangé par l'outil (15 entrées gardées).
+- **Validation** : `python -m unittest discover -s outils/tests` : 62 tests (61 avant), OK ; `black --check outils` ; `outils/verifier-documentation.py` : 163 chemins cités, 0 introuvable ; `outils/reference-site.py` (rien de servi ne change).
+- **Livraison / état** : branche poussée, non réunie dans `main`.
+
 ## 2026-11-29 — Claude — Lot B : toutes les couleurs de `page.css` ramenées aux variables — branche `claude/couleurs-page`
 
 - **Demande / Autorisation** : Franck, 29 novembre 2026, 10 h 57 : « Réunis et fais le lot B ». Le lot A est réuni dans `main` (avance rapide, 4d043f2, sans dégel) ; le lot B n'est pas réuni : la branche est seulement poussée.
@@ -126,12 +135,3 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Réalisation** : questions : « Combien ça coûte ? » devient « Glacis est-il gratuit ? » (oui, sans achat, abonnement, publicité ni version payante) ; nouvelle question « Et si Glacis s'arrêtait un jour ? » ; réponse sur les données complétée (fichiers ouverts lisibles sans Glacis, sauvegarde par copie du dossier) ; « Le code source sera publié avec la version 6.0 » ; section « Mentions légales et données personnelles » (éditeur, hébergeur, propriété intellectuelle, mesure d'audience sans cookie de suivi, contact) et lien dans le pied de page. Aucun script touché.
 - **Validation** : relecture du diff ; page relue par un analyseur HTML ; aucun test fonctionnel.
 - **Livraison / état** : dégel ponctuel (`SITE-GELE.md` retiré dans cet envoi sur `main`, remis aussitôt après la mise en ligne) ; aucun nouvel essai.
-
-## 2026-11-22 — Claude — Fichiers pour les moteurs de recherche (dégel ponctuel)
-
-- **Demande / Autorisation** : Franck, 16 h 41 : « Publie les fichiers pour les moteurs de recherche ».
-- **Contrôle préalable** : `main` à `8eb45a5` (site regelé après la mention de marque) ; aucune autre branche active observée.
-- **Réalisation** : `robots.txt` (tout autorisé sauf `/appli/`, adresse du plan du site) ; `sitemap.xml` (page d'accueil) ; balise `canonical` dans `index.html` (adresse officielle, contre les doublons des prévisualisations `pages.dev`) ; `outils/signer.py` copie ces deux fichiers dans le site. Les aperçus de partage (Open Graph) existaient déjà.
-- **Validation** : relecture du diff ; `sitemap.xml` relu par un analyseur XML ; aucun script de la page touché.
-- **Livraison / état** : dégel ponctuel (`SITE-GELE.md` retiré dans cet envoi sur `main`, remis aussitôt après la mise en ligne) ; aucun nouvel essai.
-- **Résultat** : action 45039713776 réussie sur `a341866` (« versions.json signé », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete ») ; `SITE-GELE.md` remis (`[skip ci]`). Fichiers en ligne non relus depuis cet environnement.

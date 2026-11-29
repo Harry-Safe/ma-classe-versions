@@ -26,6 +26,17 @@ class Documentation(unittest.TestCase):
             verifier.main()
         self.assertEqual(fin.exception.code, 0, sortie.getvalue())
 
+    def test_journal_court(self):
+        """Le journal garde 15 entrées au plus ; au-delà : python3 outils/ranger-journal.py."""
+        import re
+
+        n = len(
+            re.findall(
+                r"^## \d{4}-\d{2}-\d{2} ", (verifier.ICI / "JOURNAL_INTERVENTIONS.md").read_text(encoding="utf-8"), re.M
+            )
+        )
+        self.assertLessEqual(n, 15, f"{n} entrées : lancer « python3 outils/ranger-journal.py »")
+
 
 if __name__ == "__main__":
     unittest.main()

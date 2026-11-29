@@ -2,6 +2,15 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-22 — Claude — Fichiers pour les moteurs de recherche (dégel ponctuel)
+
+- **Demande / Autorisation** : Franck, 16 h 41 : « Publie les fichiers pour les moteurs de recherche ».
+- **Contrôle préalable** : `main` à `8eb45a5` (site regelé après la mention de marque) ; aucune autre branche active observée.
+- **Réalisation** : `robots.txt` (tout autorisé sauf `/appli/`, adresse du plan du site) ; `sitemap.xml` (page d'accueil) ; balise `canonical` dans `index.html` (adresse officielle, contre les doublons des prévisualisations `pages.dev`) ; `outils/signer.py` copie ces deux fichiers dans le site. Les aperçus de partage (Open Graph) existaient déjà.
+- **Validation** : relecture du diff ; `sitemap.xml` relu par un analyseur XML ; aucun script de la page touché.
+- **Livraison / état** : dégel ponctuel (`SITE-GELE.md` retiré dans cet envoi sur `main`, remis aussitôt après la mise en ligne) ; aucun nouvel essai.
+- **Résultat** : action 45039713776 réussie sur `a341866` (« versions.json signé », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete ») ; `SITE-GELE.md` remis (`[skip ci]`). Fichiers en ligne non relus depuis cet environnement.
+
 ## 2026-11-22 — Claude — Marque Glacis : mention sur la page de présentation et dans le README (non publiée)
 
 - **Demande / Autorisation** : Franck a déposé la marque GLACIS à l'INPI (22 novembre 2026, n° 5323435), puis, 10 h 55 : « procède aux changements utiles sur mon site, à ma licence GPL et au depot ». Pas de phrase de dégel : le site reste gelé.
@@ -223,6 +232,7 @@ Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 
 - **Images** : pris sur la page construite de l'essai 6.0.0-beta.13 (même source que `essai/Glacis.html` publié), classe de démonstration, prénoms fictifs ; aucune image retouchée ni générée. `vitrine/` : 7,5 Mo (films de 94 à 853 Ko, chargés seulement quand ils arrivent à l'écran).
 - **Validation** : page servie en local et pilotée dans Chromium, 25 contrôles verts deux fois (dont : film de l'appel joué puis arrêté dans l'écran épinglé, passage automatique des onglets, clavier, bouton pause, 17 tuiles, mouvements réduits, barre non flottante à 390 px et partie avec la page) ; aucune erreur JavaScript ; seule réponse en erreur `appli/latest.json` (pas de version stable) ; pas de défilement horizontal à 390, 1366, 1440 et 1920 px ; chaque film relu sur planche d'images. **Non vérifié** : Safari, Firefox, un vrai téléphone.
 - **Livraison / état** : poussé sur `claude/vitrine-2` ; aperçu privé mis à jour ; publication du site sur une phrase de Franck.
+
 ## 2026-11-19 — Claude — Essai 6.0.0-beta.13 publié (pages et application)
 
 - **Demande / Autorisation** : Franck, 8 h 16 : quatre retouches du logiciel (Piano de lecture retiré, soustraction par dégroupement, piles lisibles dans l'illustration des opérations, erreur d'enregistrement dans les rituels) ; publication sur le canal d'essai : règle permanente.
