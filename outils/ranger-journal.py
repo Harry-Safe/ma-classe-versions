@@ -33,7 +33,7 @@ def decouper(texte):
 
 
 def corriger_liens(entree):
-    """Les liens relatifs écrits depuis docs/ réécrits depuis docs/historique/ (adresses et ancres inchangées)."""
+    """Les liens relatifs écrits depuis la racine réécrits depuis historique/ (adresses et ancres inchangées)."""
 
     def un(m):
         cible = m.group(1)
