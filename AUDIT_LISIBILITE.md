@@ -1,8 +1,8 @@
 # Audit de lisibilité du dépôt du site (`ma-classe-versions`)
 
-Audit du 28 novembre 2026 sur `main` (commit `d8dd5de`, site gelé, bêta 6.0.0-beta.30 en ligne).
-**Rien n'a été publié.** Les décisions du § 7 ont été prises par Franck le 28 novembre 2026 à 19 h 01 ; le lot S0 est
-fait sur la branche `claude/audit-lisibilite-site`, les autres attendent sa phrase. Il suit la méthode de `docs/AUDIT_LISIBILITE.md` du dépôt source (24 novembre 2026), dont
+Audit du 28 novembre 2026 sur `main` (commit `d8dd5de`, site gelé, bêta 6.0.0-beta.30 en ligne). Les décisions du § 7
+ont été prises par Franck le 28 novembre 2026 à 19 h 01 ; les six lots sont faits, **le bilan est au § 9** (29 novembre
+2026). Les § 1 à 8 restent tels qu'ils étaient à l'audit : ils décrivent l'état *avant*. Il suit la méthode de `docs/AUDIT_LISIBILITE.md` du dépôt source (24 novembre 2026), dont
 le lot 14 (« hors de la page ») s'était arrêté aux tests, à `build/`, aux thèmes et à l'application : ce dépôt-ci
 n'avait pas encore été regardé.
 
@@ -122,7 +122,7 @@ S1 est le lot qui rapporte le plus pour le moins de crédits.
 5. **Journal** : règle des 15 entrées du dépôt source (dans le lot S1). Non discuté, repris du plan.
 6. **Ordre** : S0 d'abord (« Pars pour S0 »), puis S1, S4, S2, S3, S5, chacun sur sa phrase.
 
-**État des lots** : S0 et S1 faits (28 novembre 2026) ; S4 fait et publié (28 novembre 2026, dégel ponctuel) ; S2 fait et publié sans dégel (28 novembre 2026) ; S3 fait (28 novembre 2026, règles partagées dans `outils/regles.py` plutôt que `outils/commun.py`, pour ne pas les confondre avec `outils/vitrine/commun.py`), publié le 29 novembre 2026 (dégel ponctuel) avec la correction des chiffres de la page ; S5 à faire.
+**État des lots** : S0 et S1 faits (28 novembre 2026) ; S4 fait et publié (28 novembre 2026, dégel ponctuel) ; S2 fait et publié sans dégel (28 novembre 2026) ; S3 fait (28 novembre 2026, règles partagées dans `outils/regles.py` plutôt que `outils/commun.py`, pour ne pas les confondre avec `outils/vitrine/commun.py`), publié le 29 novembre 2026 (dégel ponctuel) avec la correction des chiffres de la page ; S5 fait le 29 novembre 2026 (§ 9), sur la branche seulement.
 
 ## 8. Ce que ce plan ne fait pas
 
@@ -132,3 +132,79 @@ S1 est le lot qui rapporte le plus pour le moins de crédits.
 - Pas de générateur de site ni de cadre d'interface : trois fichiers suffisent pour une ou deux pages.
 - `coquille/`, `essai/`, `entrees/`, `appli/` et `applis/` ne sont pas touchés : ce sont des copies déposées par les
   scripts de publication, leur lisibilité se joue dans le dépôt source.
+
+## 9. Bilan (29 novembre 2026, lot S5)
+
+Mesuré le 29 novembre 2026 sur `claude/audit-lisibilite-site` (`9783a64`), **avec les mêmes scripts jetables que le
+28 novembre, repassés sur `d8dd5de`** : les colonnes « avant » et « après » sont comparables ligne à ligne. Trois
+chiffres de l'audit (§ 3) venaient d'un comptage plus large et sont remplacés ici (notés « recompté »).
+
+### Résultat en bref
+
+- **9 critères sur 12 atteints**, 2 atteints en partie, 1 non chiffré par une personne extérieure (le 10).
+- **Rien n'a changé pour les visiteurs**, sauf une correction : la section « les applis » de la page, cachée sans
+  avertissement depuis la restructuration de Glacis (lot 13), est de nouveau visible (§ 9.3).
+- **Deux cliquets prévus au § 6 n'existent pas** : `prettier --check` et le compte des couleurs en dur ne sont pas
+  dans l'action (§ 9.2). C'est le principal reste à faire.
+
+### 9.1 Avant / après, critère par critère
+
+| # | Critère | Avant (28 nov.) | Après (29 nov.) | Verdict | Cliquet |
+|---|---|---|---|---|---|
+| 1 | Origine de chaque fichier | aucun tableau | tableau dans `README.md` et en tête de `DOCUMENTATION.md` | atteint, autrement : pas de « ligne déposée par » dans les dossiers déposés (un fichier ajouté serait copié dans `_site`) | — |
+| 2 | Documentation au présent | ancien site, 20 dates, § 5 vers `harry-safe.github.io` | présent seulement, 10 dates « jour mois 2026 » contre 20 (histoire dans `historique/`), § 5 vers glacis-classe.fr ; l'ancienne adresse n'apparaît qu'une fois, pour dire qu'elle n'est plus à jour | atteint | `verifier-documentation.py` (157 chemins, 0 introuvable), lancé par les tests |
+| 3 | Consignes sans contradiction | `AGENTS.md` mentionnait l'IA dans Réglages › À propos | une seule formulation (décision du 15 novembre) | atteint | — |
+| 4 | Mise en forme | `black` : 9 fichiers sur 9 à refaire ; `index.html` : 235 lignes > 120, 9 > 1 000 | `black` : 22 fichiers conformes ; `page.css` et `page.js` conformes à Prettier ; `index.html` : 127 lignes > 120, **9 > 1 000 restent** | atteint pour les scripts, en partie pour la page | `black --check` dans l'action ; **Prettier : aucun** |
+| 5 | Fonctions courtes, une instruction par ligne | `filmer.py` : 367 lignes, 93 lignes à plusieurs instructions ; 17 à 23 dans 5 autres scripts ; `captures.py` et `ranger.py` sans fonction | **0 ligne à plusieurs instructions** dans les 15 scripts ; un `main()` dans chacun des 11 scripts qui se lancent (les 4 autres sont des modules) ; `filmer.py` en trois fichiers (36 + 289 + 428 lignes) | atteint, sauf `chiffres.py` (voir ci-dessous) | — |
+| 6 | Description de chaque fonction | 63 sur 100 sans description (20 sur 38 dans les 4 outils de publication) | 0 sur 164 hors tests ; 27 fonctions de test sans description (leurs noms se lisent comme des phrases) | atteint | — |
+| 7 | Une règle écrite une fois | « l'essai suit la stable », ordre des versions, numéro court : écrits 2 à 3 fois | `outils/regles.py` | atteint pour les règles Python ; **la condition « faut-il fabriquer » reste écrite 8 fois dans l'action** | tests de `regles.py` |
+| 8 | Style rangé | style dans la page (359 lignes, 28,5 Ko), 25 attributs `style=` | `vitrine/page.css` ; mêmes 25 attributs `style=` (des tuiles fabriquées) ; couleurs en dur dans la feuille : **100 → 100** (recompté), couleurs différentes **75 → 56**, `var(--…)` utilisés **105 → 143**, variables 21 → 25 | en partie | **aucun** |
+| 9 | Tests rapides | aucun | 41 tests, sans réseau, 0,02 s | atteint | action : travail `forme` et avant la signature de `publier` (un échec arrête tout) |
+| 10 | Prise en main | non mesurée | « que se passe-t-il quand j'envoie sur `main` ? » : `README.md` (« Qui écrit quoi ») puis `DOCUMENTATION.md` § 3 répondent en deux lectures | **non chronométré par une personne extérieure** | — |
+| 11 | Rien ne change | références à prendre | `reference-site.py` : 64 fichiers identiques ; seuls changements voulus : `_headers` (S4) et le bloc des chiffres de la page (§ 9.3) ; captures identiques aux trois largeurs après S4 | atteint | `reference-site.py`, `captures-page.py --comparer` (à la main) |
+| 12 | Journal | 116 entrées, 174 Ko | 15 entrées, 33 Ko ; le reste dans `historique/journal-2026-11.md` | atteint | règle des 15 entrées (à la main) |
+
+Autres mesures : la page se lit en trois fichiers (`index.html` 100 → 54 Ko ; script en ligne 18 Ko → 44 octets, l'amorce) ;
+elle passe de 1 112 à 2 599 lignes en tout, parce que Prettier met une instruction par ligne : **plus de lignes, mais
+courtes** (aucune ligne > 160 dans `page.css`, 6 dans `page.js`). Scripts : 9 → 15 fichiers, 1 118 → 2 622 lignes, plus
+435 lignes de tests.
+
+### 9.2 Ce qui reste
+
+| | Reste | Pourquoi | Suite proposée |
+|---|---|---|---|
+| 🟠 | **Pas de `prettier --check` dans l'action.** `DOCUMENTATION.md` donne la commande, mais rien ne l'impose : la page peut redevenir illisible sans que personne le voie. | prévu au § 6 (lot S4), non posé | ajouter un contrôle à `forme` avec Prettier à version et empreintes fixées (dossier `outils/` à `package-lock.json`, comme `signature/`) ; ne change pas le site, pas de dégel |
+| 🟠 | **Pas de compte des couleurs en dur.** La feuille garde 80 couleurs hors de `:root` (42 différentes) : la cible « ramenées aux variables » n'est atteinte qu'à moitié. | prévu au § 6, non posé ; les couleurs qui ne reprennent aucune variable sont des teintes propres à un endroit | un test qui refuse une couleur de plus que le compte actuel (comme les cliquets du dépôt source), puis ramener les doublons |
+| 🟠 | **`chiffres.py` : `compter` (60 lignes) et `main` (65 lignes)** sont les plus longues fonctions des scripts (32 lignes avant). `compter` mêle la sonde injectée dans la page, le lancement de Chrome et la lecture du résultat. | grossi par la correction du 29 novembre, qui n'a pas été refaite après coup | couper en `sonde()`, `lancer_chrome()`, `lire_comptes()` |
+| 🟢 | 9 lignes de `index.html` dépassent 1 000 caractères (jusqu'à 1 885). | ce sont les tuiles des outils, **écrites par `ranger.py`** entre les repères : du contenu fabriqué, pas du code à la main | rien (ne pas les reformater à la main : `ranger.py` les réécrit) |
+| 🟢 | La condition « faut-il fabriquer » est répétée 8 fois dans l'action. | gain faible, et l'action ne se teste pas sans la lancer | rien tant que l'action ne change pas pour une autre raison |
+| 🟢 | Le travail `forme` ne bloque pas la publication. | choix du 28 novembre (le site ne doit pas dépendre d'un contrôle de forme) | décision de Franck : `needs: [forme]` si l'on veut qu'il bloque |
+| 🟢 | `assistant` et `balancenb` : deux films ont des écarts d'au plus un quart de pixel d'un tournage à l'autre. | page filmée, non déterministe au pixel | films à refaire à la sortie de la version stable (décision du 28 novembre) |
+| 🟢 | Poids de l'historique (62 Mo pour 241 commits). | règle 5 : pas de réécriture | futur dépôt « propre » de la 6.0, comme prévu |
+| ⚪ | `signer-appli.py` n'a pas été exécuté avec l'outil Tauri réel hors de l'action ; seulement 8 tests avec des signatures fabriquées. L'action du 29 novembre l'a exécuté en vrai (« signature vérifiée comme dans l'application »). | — | rien |
+
+### 9.3 Deux découvertes faites pendant les lots
+
+1. **Les films étaient impossibles** depuis la restructuration de Glacis (lot 13) : les scénarios visaient des noms qui
+   ne sont plus visibles que par `window.Glacis`. Corrigé par `outils/vitrine/vitrine.js` (lot S3).
+2. **La page affichait des chiffres figés et cachait la section « les applis »** pour la même raison : `chiffres.py`
+   ne retrouvait plus rien et ne le disait pas. Corrigé le 29 novembre (dégel ponctuel) ; il avertit maintenant quand
+   un nom manque. Visible en ligne : Échecs et Labo des signes, 17 outils, 6 rituels.
+
+Les deux venaient d'un changement du dépôt source que ce dépôt ne pouvait pas voir. **Garde à retenir** : un script ici
+qui lit la page du dépôt source doit échouer ou avertir quand il ne trouve plus ce qu'il cherche, jamais se taire
+(déjà vrai du contrôle des repères, désormais aussi de `chiffres.py`).
+
+### 9.4 Déroulé réel des lots
+
+| Lot | Fait le | Publié | Dégel |
+|---|---|---|---|
+| S0 références | 28 nov. | non (branche) | — |
+| S1 documentation | 28 nov. | oui (sans effet sur le site) | non |
+| S4 page en trois fichiers | 28 nov. | oui | ponctuel |
+| S2 `black` et travail `forme` | 28 nov. | oui | non |
+| S3 scripts lisibles, tests, films, chiffres | 28–29 nov. | oui | ponctuel |
+| S5 bilan | 29 nov. | non (branche) | — |
+
+Deux envois intermédiaires du dégel du 29 novembre ont été arrêtés par les tests **avant toute signature** : rien de
+faux n'a été mis en ligne (voir le journal).
