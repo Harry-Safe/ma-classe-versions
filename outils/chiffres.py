@@ -82,13 +82,27 @@ def valeurs(site):
     else:
         avertir(f"aucun installateur dans {site.name}/appli/{SOUS[canal]} : poids et lien inchangés")
     page = ICI / entree["fichiers"]["classe"]["url"]
-    v["applis"] = applis(page)
-    v.update(compter(page))
+    lus = compter(page)
+    v["applis"] = lus.pop("applis", None)
+    if v["applis"] is None:  # Chrome absent ou page illisible : lecture du texte de la page (pages d'avant le lot 13)
+        v["applis"] = applis(page)
+    v.update(lus)
     return v
 
 
+def appli_lue(a):
+    """Ce que la carte d'une appli montre, tiré de son entrée dans APPLIS_INTEGREES (catégorie : dans sa fiche)."""
+    try:
+        cat = json.loads(a.get("fiche") or "{}").get("categorie", "")
+    except ValueError:
+        cat = ""
+    champs = ("id", "nom", "version", "description", "couleur")
+    return {**{k: a.get(k) for k in champs}, "categorie": cat, "icone": a.get("icone", "")}
+
+
 def applis(page):
-    """Les applis rangées dans la page : le tableau APPLIS_INTEGREES (écrit par build/construire.py du dépôt source)."""
+    """Secours sans Chrome : le tableau APPLIS_INTEGREES écrit en JSON dans le texte de la page (pages construites
+    avant la restructuration du dépôt source, lot 13 ; les pages suivantes le rangent dans window.Glacis)."""
     s = page.read_text(encoding="utf-8")
     m = re.search(r"const APPLIS_INTEGREES = (?:/\*.*?\*/)?", s)
     if not m:
@@ -98,29 +112,13 @@ def applis(page):
     except ValueError:
         avertir("APPLIS_INTEGREES illisible : applis inchangées")
         return []
-    sortie = []
-    for a in liste:
-        try:
-            cat = json.loads(a.get("fiche") or "{}").get("categorie", "")
-        except ValueError:
-            cat = ""
-        sortie.append(
-            {
-                "id": a.get("id"),
-                "nom": a.get("nom"),
-                "version": a.get("version"),
-                "description": a.get("description"),
-                "couleur": a.get("couleur"),
-                "categorie": cat,
-                "icone": a.get("icone", ""),
-            }
-        )
-    return sortie
+    return [appli_lue(a) for a in liste]
 
 
 def compter(page):
-    """Outils et rituels : comptés par la page elle-même, ouverte dans Chrome sans fenêtre (une copie, avec quelques lignes
-    ajoutées à la fin qui écrivent les comptes dans la page)."""
+    """Outils, rituels et applis : lus par la page elle-même, ouverte dans Chrome sans fenêtre (une copie, avec quelques
+    lignes ajoutées à la fin qui écrivent ce qu'elles lisent dans la page). Depuis la restructuration du dépôt source
+    (lot 13), ces noms ne sont visibles que dans window.Glacis ; une page plus ancienne les montre directement."""
     chrome = (
         os.environ.get("CHROME")
         or shutil.which("google-chrome")
@@ -131,9 +129,15 @@ def compter(page):
         avertir("Chrome introuvable : outils et rituels inchangés")
         return {}
     sonde = (
-        '<script>document.body.insertAdjacentHTML("beforeend", "<pre id=glacis-chiffres>" + JSON.stringify({'
-        'outils: typeof OUTILS !== "undefined" ? OUTILS.length : 0, rituels: typeof RITUELS !== "undefined" ? RITUELS.length : 0'
-        '}) + "</pre>")</script>'
+        "<script>(() => {"
+        "const lire = (nom) => (window.Glacis && nom in window.Glacis ? window.Glacis[nom]"
+        " : eval('typeof ' + nom) !== 'undefined' ? eval(nom) : undefined);"
+        "const outils = lire('OUTILS'), rituels = lire('RITUELS'), applis = lire('APPLIS_INTEGREES');"
+        "const sortie = { outils: outils ? outils.length : 0, rituels: rituels ? rituels.length : 0 };"
+        "if (Array.isArray(applis)) sortie.applis = applis;"
+        'document.body.insertAdjacentHTML("beforeend", "<pre id=glacis-chiffres></pre>");'
+        'document.getElementById("glacis-chiffres").textContent = JSON.stringify(sortie);'
+        "})()</script>"
     )
     s = page.read_text(encoding="utf-8")
     i = s.rfind("</body>")
@@ -162,10 +166,15 @@ def compter(page):
             return {}
     m = re.search(r'<pre id="glacis-chiffres">(.*?)</pre>', r.stdout)
     if not m:
-        avertir("comptes absents de la page ouverte dans Chrome : outils et rituels inchangés")
+        avertir("comptes absents de la page ouverte dans Chrome : outils, rituels et applis lus autrement ou inchangés")
         return {}
     d = json.loads(html.unescape(m.group(1)))
-    return {k: str(d[k]) for k in ("outils", "rituels") if isinstance(d.get(k), int) and d[k] > 0}
+    lus = {k: str(d[k]) for k in ("outils", "rituels") if isinstance(d.get(k), int) and d[k] > 0}
+    if len(lus) < 2:
+        avertir("outils ou rituels introuvables dans la page : valeurs inchangées")
+    if isinstance(d.get("applis"), list):
+        lus["applis"] = [appli_lue(a) for a in d["applis"]]
+    return lus
 
 
 def main():

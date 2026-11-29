@@ -11,7 +11,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), usb=(), payment=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
 
-# Politique de contenu des pages de presentation (liste PAGES de outils/signer.py) : signer.py ecrit ce bloc pour chaque
+# Politique de contenu des pages de presentation (liste PAGES de outils/regles.py) : signer.py ecrit ce bloc pour chaque
 # page et chacune de ses adresses (/ et /index.html pour l accueil), avec les empreintes de ses scripts en ligne.
 # Le style et le script de la page sont des fichiers (vitrine/page.css, vitrine/page.js), autorises par 'self'.
 __PAGE__
