@@ -2,6 +2,14 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-11-30 — Claude — Audit d'interface : corrections de la page de présentation (dégel ponctuel)
+
+- **Demande / Autorisation** : Franck, 22 h 08 : « Fais un dégel ponctuel et corrige » (après l'audit d'interface de la page, rendu réel à 1920, 1366, iPad et téléphone).
+- **Contrôle préalable** : `main` à `e352969`, site gelé ; branche `claude/audit-interface-site` créée depuis `origin/main`.
+- **Réalisation** : `vitrine/page.css` seul (aucun changement de texte ni de structure) : pied de page en `--doux` (contraste 3,3:1 → 5,6:1) ; boutons pause des vidéos, bouton de l'ouverture, boutons, onglets des tableaux, lien « Glacis » de la barre, liens du pied de page et adresses de contact portés à 44 px ; bloc « Windows 10 ou 11… » de la carte d'installation sur papier opaque (les lignes Seyès ne le traversent plus) ; pas estompés de « La journée » de 28 % à 50 % d'opacité.
+- **Validation** : `python -m unittest discover -s outils/tests` : 62 tests, OK ; captures à 390 et 1366 px relues ; aucun débordement horizontal ; contrôle de contraste et de zones tactiles refait.
+- **Livraison / état** : `SITE-GELE.md` retiré dans cet envoi sur `main` ; site regelé aussitôt après la mise en ligne (voir `SITE-GELE.md`).
+
 ## 2026-11-29 — Claude — Lisible par un débutant (groupe A) : vocabulaire du site et rangement du journal — branche `claude/vocabulaire-site`
 
 - **Demande / Autorisation** : Franck, 20 h 36 : « Fais le lot a » (lots D1, D2 et D5 du plan « lisible par un débutant », `docs/LISIBILITE_DEBUTANT.md` du dépôt source ; le lot D1 prévoit un vocabulaire partagé avec le site, le lot D2 le cliquet du journal). Aucune réunion dans `main`, aucun dégel.
