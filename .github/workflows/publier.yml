@@ -153,6 +153,11 @@ jobs:
   publier:
     needs: appli
     if: github.ref == 'refs/heads/main'
+    # Environnement protégé (1er décembre 2026) : les secrets de signature et de mise en ligne n'existent que dans
+    # l'environnement « publication » (Settings › Environments) : branche main seule, validation de Franck avant chaque
+    # exécution. Sans lui, tout envoi sur le dépôt pouvait lire ces secrets. MAJ_CLE_PRIVEE reste, en attendant le
+    # changement de clé, parmi les secrets du dépôt (DOCUMENTATION.md § 6).
+    environment: publication
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -210,6 +215,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID absents : rien n'est mis en ligne (Settings › Secrets and variables › Actions)"; exit 1
+            echo "::error::secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID absents : rien n'est mis en ligne (Settings › Environments › publication)"; exit 1
           fi
           npx wrangler pages deploy ../../_site --project-name=glacis-classe --branch=main --commit-hash="$GITHUB_SHA" --commit-message="Publication $GITHUB_SHA" --commit-dirty=true

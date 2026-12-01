@@ -5,7 +5,7 @@ projet `glacis-classe`) : la page de présentation de **Glacis – Ma classe** (
 pages construites du logiciel, la « coquille » de l'application Windows, les fiches signées que l'application lit pour se
 mettre à jour. À chaque envoi sur `main`, une action fabrique l'installateur, vérifie, signe et met le site en ligne.
 Il ne contient **aucune donnée d'élève**, aucun code source du logiciel hors cette coquille (§ 3 bis) et **aucune clé
-privée** : les clés de signature vivent seulement dans les secrets GitHub du dépôt. Seuls Franck (et les assistants
+privée** : les clés de signature vivent seulement dans les secrets GitHub du dépôt (§ 6). Seuls Franck (et les assistants
 qui travaillent avec lui, sur son autorisation) le modifient.
 
 > Le code source et la procédure complète (numéros de version, CHANGELOG, essais, publication pas à pas) sont dans le
@@ -343,13 +343,22 @@ n'existe pas et n'est pas déclaré « fabriqué » ou « d'un autre dépôt »)
 
 ## 6. Clés
 
-| Usage | Privée (secret de ce dépôt) | Publique (dans l'application) |
+| Usage | Privée (secret GitHub) | Publique (dans l'application) |
 |---|---|---|
 | Fiche des pages | `MAJ_CLE_PRIVEE` (Ed25519) | liste `MiseAJour.CLES` de la page (plusieurs clés possibles) |
 | Installateur Windows | `TAURI_SIGNING_PRIVATE_KEY` (Minisign) | `CLE_MAJ` de l'application (une seule) |
 
 Changer une clé est une décision de Franck : publier d'abord une version de l'application qui accepte la nouvelle clé,
 attendre qu'elle soit installée, puis seulement remplacer le secret (voir § 3, changement de la clé des installateurs).
+
+**Où sont les secrets** (1er décembre 2026, audit de sécurité) : le travail « publier » s'exécute dans l'**environnement
+protégé `publication`** (Settings › Environments) : branche `main` seule et validation de Franck (« Required reviewers »)
+avant chaque exécution. Y vivent `TAURI_SIGNING_PRIVATE_KEY`, `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`.
+`MAJ_CLE_PRIVEE` reste **provisoirement parmi les secrets du dépôt** : sa valeur ne peut pas être relue dans GitHub et
+n'a pas de sauvegarde. Elle ne doit être ni supprimée ni écrasée avant d'avoir été remplacée : le passage à une nouvelle
+clé se fait en deux temps (publier d'abord une page qui accepte les deux clés publiques dans `MiseAJour.CLES`, encore
+signée avec l'ancienne, puis signer avec la nouvelle) ; ce changement est le lot C de `docs/AUDIT_SECURITE.md` du dépôt
+source. Un envoi sur `main` demande donc maintenant un clic « Approve » dans l'action avant de démarrer.
 
 ## 7. Vocabulaire
 

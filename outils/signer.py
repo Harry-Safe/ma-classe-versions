@@ -121,7 +121,9 @@ def main():
     """Vérifie les fiches entrees/*.json, signe versions.json, prépare _site/ (pages, médias, en-têtes), signe applis.json."""
     cle = os.environ.get("MAJ_CLE_PRIVEE", "").strip()
     if not cle:
-        sys.exit("Secret MAJ_CLE_PRIVEE absent : Settings › Secrets and variables › Actions")
+        sys.exit(
+            "Secret MAJ_CLE_PRIVEE absent : Settings › Environments › publication, ou Secrets and variables › Actions"
+        )
     k = Ed25519PrivateKey.from_private_bytes(base64.b64decode(cle))
     canaux = {}
     for f in sorted((ICI / "entrees").glob("*.json")):
