@@ -36,7 +36,7 @@ def construire():
     """Lance `outils/signer.py` avec la clé de test ; arrête tout si la construction échoue."""
     environnement = dict(os.environ, MAJ_CLE_PRIVEE=CLE_DE_TEST)
     resultat = subprocess.run(
-        [sys.executable, str(ICI / "outils" / "signer.py")],
+        [sys.executable, str(ICI / "outils" / "signer.py"), "--cle-de-test"],
         cwd=ICI,
         env=environnement,
         capture_output=True,

@@ -2,6 +2,7 @@
 
 import base64
 import json
+import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -78,6 +79,53 @@ class Fiches(unittest.TestCase):
         plus_recent = {"version": "6.1.0-beta.1"}
         self.assertEqual(signer.essai_suit_stable({"stable": stable, "essai": plus_recent}, "t")["essai"], plus_recent)
         self.assertEqual(signer.essai_suit_stable({"essai": essai}, "t"), {"essai": essai})
+
+
+class ControleDeLaCle(unittest.TestCase):
+    """Lot C de l'audit : rien n'est signé avec une clé que les pages (du dépôt ou en ligne) n'acceptent pas."""
+
+    def setUp(self):
+        self.cle = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        self.publique = signer.cle_publique(self.cle)
+        dossier = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, dossier)
+        (dossier / "essai").mkdir()
+        self.page = dossier / "essai" / "Glacis.html"
+        ancien = signer.ICI
+        signer.ICI = dossier
+        self.addCleanup(setattr, signer, "ICI", ancien)
+
+    def html(self, *cles):
+        liste = ", ".join(f'"{c}"' for c in cles)
+        return f'const MiseAJour = {{ ADRESSE: "https://glacis-classe.fr/versions.json", CLES: [{liste}], }}; TexteRiche = {{ CLES: ["g"] }}'
+
+    def controler(self, en_ligne):
+        with redirect_stdout(StringIO()):
+            signer.controler_cle(self.cle, ["essai"], lambda chemin: en_ligne)
+
+    def test_lecture_des_cles(self):
+        self.assertEqual(signer.cles_de_la_page(self.html("A=", "B=")), ["A=", "B="])
+        self.assertIsNone(signer.cles_de_la_page("<html></html>"))
+
+    def test_cle_acceptee_partout(self):
+        self.page.write_text(self.html("ancienne=", self.publique), encoding="utf-8")
+        self.controler(self.html(self.publique))
+
+    def test_page_en_ligne_qui_refuse(self):
+        """Nouvelle clé mise dans GitHub avant la page de transition : les applications installées la refuseraient."""
+        self.page.write_text(self.html("ancienne=", self.publique), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            self.controler(self.html("ancienne="))
+
+    def test_page_du_depot_qui_refuse(self):
+        self.page.write_text(self.html("ancienne="), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            self.controler(None)
+
+    def test_aucune_page_lisible(self):
+        self.page.write_text("<html></html>", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            self.controler(None)
 
 
 if __name__ == "__main__":

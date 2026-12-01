@@ -2,6 +2,15 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-12-01 — Claude — Audit de sécurité, lot C : changement de la clé des fiches — branche `claude/lot-c-cles`
+
+- **Demande / Autorisation** : Franck, 22 h 44 : « Fais le lot C ». Aucune réunion dans `main`, aucun dégel, aucune publication.
+- **Contrôle préalable** : branche créée depuis `origin/main` (`57be558`) ; site gelé. `MAJ_CLE_PRIVEE` n'a aucune copie hors du secret du dépôt ; la clé de l'installateur (`TAURI_SIGNING_PRIVATE_KEY`) est connue de Franck.
+- **Périmètre / chevauchements** : `outils/generer-cle.html` (nouveau), `outils/signer.py`, `outils/reference-site.py` (option `--cle-de-test`), `outils/tests/test_signer.py`, `DOCUMENTATION.md` (§ 6), ce journal. Aucun fichier servi.
+- **Réalisation** : page de création de clé (Ed25519, dans le navigateur, politique de contenu sans aucune connexion, contrôle de signature avant affichage, sauvegarde en .txt) ; garde de `signer.py` : rien n'est signé si la clé n'est pas dans `MiseAJour.CLES` de la page du dépôt et de la page en ligne ; procédure en 4 étapes (§ 6).
+- **Validation** : `python -m unittest discover -s outils/tests` : 67 tests (62 avant), OK ; page essayée dans Chromium (clé créée, sauvegarde téléchargée, clé publique recalculée en Python à partir de la clé privée : identique) ; `outils/reference-site.py` : écart sur `vitrine/page.css` déjà présent avant ce lot (référence antérieure au dégel du 30 novembre). La lecture de la page en ligne n'est pas essayée ici (proxy) : elle le sera par l'action.
+- **Livraison / état** : branche poussée seulement.
+
 ## 2026-12-01 — Claude — Audit de sécurité, lot B : secrets dans un environnement protégé — branche `claude/environnement-publication`
 
 - **Demande / Autorisation** : Franck, 1er décembre 2026 : « Guide moi » puis « C'est fait » (environnement `publication` créé dans les réglages du dépôt, secrets saisis par lui). Aucune réunion dans `main`, aucun dégel, aucune publication.
@@ -130,10 +139,3 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Réalisation** : `AUDIT_LISIBILITE.md` (audit du dépôt, avec les décisions de Franck) ; `outils/reference-site.py` (construit `_site` comme l'action avec une clé de test, note l'empreinte de chacun des 62 fichiers dans `outils/references/site.json`, compare, vérifie la stabilité) ; `outils/captures-page.py` (page entière et vues d'écran par section et par étape de la journée, à 1 440, 820 et 390 px, en mouvements réduits, comparaison au bruit de décodage près) ; `.gitignore` : `outils/references/_travail/`. Les deux scripts suivent les règles visées par l'audit (un `main()`, une instruction par ligne, en-tête, `black -l 120`).
 - **Validation** : `reference-site.py --stabilite` : 62 fichiers, deux constructions identiques ; un changement de titre de `index.html` est bien signalé (code 1), puis page restaurée. `captures-page.py` : deux séries de 51 images identiques au bruit près (écart maximal de 8 sur 255) ; un rectangle de 60 × 30 pixels ajouté à une copie est détecté (code 1). Vue d'une étape de la journée relue à l'œil. Non couvert : fabrication et signature de l'installateur Windows, `outils/chiffres.py`.
 - **Livraison / état** : local, puis poussé sur `claude/audit-lisibilite-site` ; non réuni dans `main`. Les images de captures ne sont pas livrées (`_travail/` ignoré) : reprendre une série « avant » au début de chaque lot. Lots suivants (S1, S4, S2, S3, S5) : chacun sur une phrase de Franck ; S4 demande un dégel ponctuel du site.
-
-## 2026-11-27 — Claude — Bêta 6.0.0-beta.30 sur le canal d'essai de l'application (dégel ponctuel)
-
-- **Demande / Autorisation** : Franck, 17 h 25 : « Je veux avoir la maj sur le canal d'essai de l'application (je n'y ai actuellement pas accès depuis mon appli). Laisse le site gelé tel qu'il est. » ; choix confirmé : dégel ponctuel, page de présentation inchangée, regel aussitôt.
-- **Réalisation** : pages d'essai, `versions.json`, `latest.json` et installateur d'essai de la bêta 6.0.0-beta.30 (fenêtres harmonisées) ; `index.html` et tout ce qui sert à la présentation du site : inchangés. Source : dépôt privé, `essai` au commit `53ae9ac`.
-- **Validation** : suite complète du dépôt source (127 scénarios, « Tout est bon. », un scénario réussi à la relance).
-- **Livraison / état** : `SITE-GELE.md` retiré dans l'envoi `d524d00` ; action 46039609143 réussie (installateur `Glacis_6.0.0-beta.30_x64-setup-essai.exe` fabriqué, `versions.json` signé : essai 6.0.0-beta.30) ; site regelé aussitôt.

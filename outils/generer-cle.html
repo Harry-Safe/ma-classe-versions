@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- Aucune connexion possible : la page ne peut rien envoyer, ni la clé ni quoi que ce soit d'autre. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glacis — nouvelle clé de signature des mises à jour</title>
+<!--
+  Fabrique, sur l'ordinateur de Franck et sans réseau, une paire de clés Ed25519 pour signer versions.json et
+  applis.json (lot C de l'audit de sécurité, 1er décembre 2026 ; DOCUMENTATION.md § 6).
+  - Clé privée : 32 octets en base64, le format qu'attend outils/signer.py (secret MAJ_CLE_PRIVEE).
+  - Clé publique : 32 octets en base64, le format de la liste MiseAJour.CLES de la page.
+  La page relit la clé privée dans ce format et vérifie une signature avant d'afficher quoi que ce soit.
+-->
+<style>
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1d2a44; background: #fbfaf6; }
+  h1 { font-size: 1.5rem; }
+  button { font: inherit; padding: .6rem 1.1rem; border-radius: .7rem; border: 1px solid #2d4f8f; background: #2d4f8f; color: #fff; cursor: pointer; }
+  button.second { background: #fff; color: #2d4f8f; }
+  .bloc { border: 1px solid #c9d2e3; border-radius: .8rem; padding: 1rem; margin: 1rem 0; background: #fff; }
+  .prive { border-color: #b3261e; }
+  code { display: block; word-break: break-all; font-size: 1rem; background: #f1f3f8; padding: .6rem; border-radius: .5rem; margin: .5rem 0; }
+  .ok { color: #1b6b3a; font-weight: 600; }
+  .erreur { color: #b3261e; font-weight: 600; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1>Nouvelle clé de signature des mises à jour de Glacis</h1>
+<p>Cette page fonctionne <strong>sans Internet</strong> et n'envoie rien. La clé est fabriquée dans ce navigateur, puis
+disparaît dès que la page est fermée.</p>
+<p><button id="creer">Créer la clé</button></p>
+<p id="etat" role="status"></p>
+
+<div id="resultat" hidden>
+  <div class="bloc">
+    <h2>1. Clé publique : à donner à Claude</h2>
+    <p>Elle n'est pas secrète. Elle sera écrite dans Glacis pour reconnaître tes mises à jour.</p>
+    <code id="publique"></code>
+    <button class="second" data-copier="publique">Copier la clé publique</button>
+  </div>
+  <div class="bloc prive">
+    <h2>2. Clé privée : SECRÈTE</h2>
+    <p>Ne la donne à personne, ni à Claude ni à ChatGPT. Ne la mets <strong>pas encore</strong> dans GitHub : Claude
+    te dira quand.</p>
+    <code id="privee"></code>
+    <button class="second" data-copier="privee">Copier la clé privée</button>
+    <button class="second" id="sauver">Télécharger la sauvegarde (.txt)</button>
+    <p>Range-la à <strong>deux</strong> endroits : ton gestionnaire de mots de passe, et une clé USB gardée à la maison.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+const b64 = octets => btoa(String.fromCharCode(...new Uint8Array(octets)));
+const etat = document.getElementById("etat");
+// En-tête PKCS#8 d'une clé privée Ed25519 : il suffit d'y coller les 32 octets de la clé.
+const ENTETE = new Uint8Array([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]);
+
+async function creer() {
+  etat.textContent = "";
+  etat.className = "";
+  try {
+    const paire = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
+    const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", paire.privateKey));
+    const brute = pkcs8.slice(-32);
+    const publique = await crypto.subtle.exportKey("raw", paire.publicKey);
+    // Contrôle : la clé privée, relue dans le format de signer.py, signe ce que la clé publique vérifie.
+    const relue = await crypto.subtle.importKey("pkcs8", new Uint8Array([...ENTETE, ...brute]), { name: "Ed25519" }, false, ["sign"]);
+    const essai = new TextEncoder().encode("contrôle Glacis " + Date.now());
+    const sig = await crypto.subtle.sign({ name: "Ed25519" }, relue, essai);
+    if (!(await crypto.subtle.verify({ name: "Ed25519" }, paire.publicKey, sig, essai)))
+      throw new Error("la vérification de contrôle a échoué");
+    document.getElementById("publique").textContent = b64(publique);
+    document.getElementById("privee").textContent = b64(brute);
+    document.getElementById("resultat").hidden = false;
+    document.getElementById("creer").hidden = true;
+    etat.textContent = "Clé créée et vérifiée.";
+    etat.className = "ok";
+  } catch (e) {
+    etat.textContent = "Impossible de créer la clé : " + e.message + ". Essaie avec Safari ou Chrome à jour.";
+    etat.className = "erreur";
+  }
+}
+
+document.getElementById("creer").addEventListener("click", creer);
+for (const b of document.querySelectorAll("[data-copier]"))
+  b.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(document.getElementById(b.dataset.copier).textContent);
+    b.textContent = "Copié ✓";
+  });
+document.getElementById("sauver").addEventListener("click", () => {
+  const texte = [
+    "Glacis — clé de signature des mises à jour (versions.json et applis.json)",
+    "Créée le " + new Date().toLocaleString("fr-FR"),
+    "",
+    "Clé publique (MiseAJour.CLES) :",
+    document.getElementById("publique").textContent,
+    "",
+    "Clé privée — SECRET MAJ_CLE_PRIVEE, environnement « publication » de ma-classe-versions :",
+    document.getElementById("privee").textContent,
+    "",
+  ].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([texte], { type: "text/plain" }));
+  a.download = "glacis-cle-mises-a-jour.txt";
+  a.click();
+});
+</script>
+</body>
+</html>

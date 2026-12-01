@@ -360,6 +360,19 @@ clé se fait en deux temps (publier d'abord une page qui accepte les deux clés 
 signée avec l'ancienne, puis signer avec la nouvelle) ; ce changement est le lot C de `docs/AUDIT_SECURITE.md` du dépôt
 source. Un envoi sur `main` demande donc maintenant un clic « Approve » dans l'action avant de démarrer.
 
+**Changer la clé des fiches** (`MAJ_CLE_PRIVEE`, lot C, 1er décembre 2026) :
+1. Franck ouvre `outils/generer-cle.html` sur son ordinateur (sans réseau : la page ne peut rien envoyer), garde la
+   clé privée dans son gestionnaire de mots de passe et sur une clé USB, et donne seulement la clé publique.
+2. La clé publique s'ajoute à `MiseAJour.CLES` dans le dépôt source (l'ancienne reste) ; on publie un essai, encore
+   signé avec l'ancienne clé. Les applications l'installent.
+3. Franck écrit la nouvelle clé privée dans le secret `MAJ_CLE_PRIVEE` de l'**environnement** `publication` (il
+   l'emporte sur le secret du dépôt du même nom), puis supprime le secret du dépôt.
+4. Plus tard, l'ancienne clé publique est retirée de `MiseAJour.CLES`.
+
+Garde : avant de signer, `outils/signer.py` exige que la clé publique de `MAJ_CLE_PRIVEE` figure dans `MiseAJour.CLES`
+de chaque page publiée, celle du dépôt **et** celle qui est en ligne sur glacis-classe.fr. Faire l'étape 3 avant que
+l'étape 2 soit en ligne arrête donc la publication au lieu de couper les mises à jour.
+
 ## 7. Vocabulaire
 
 Les mots de ce dépôt, pour qui débute (29 novembre 2026). Ceux de Git et de la programmation en général (commit,

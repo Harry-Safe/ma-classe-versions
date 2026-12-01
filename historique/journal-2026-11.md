@@ -2,6 +2,13 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-27 — Claude — Bêta 6.0.0-beta.30 sur le canal d'essai de l'application (dégel ponctuel)
+
+- **Demande / Autorisation** : Franck, 17 h 25 : « Je veux avoir la maj sur le canal d'essai de l'application (je n'y ai actuellement pas accès depuis mon appli). Laisse le site gelé tel qu'il est. » ; choix confirmé : dégel ponctuel, page de présentation inchangée, regel aussitôt.
+- **Réalisation** : pages d'essai, `versions.json`, `latest.json` et installateur d'essai de la bêta 6.0.0-beta.30 (fenêtres harmonisées) ; `index.html` et tout ce qui sert à la présentation du site : inchangés. Source : dépôt privé, `essai` au commit `53ae9ac`.
+- **Validation** : suite complète du dépôt source (127 scénarios, « Tout est bon. », un scénario réussi à la relance).
+- **Livraison / état** : `SITE-GELE.md` retiré dans l'envoi `d524d00` ; action 46039609143 réussie (installateur `Glacis_6.0.0-beta.30_x64-setup-essai.exe` fabriqué, `versions.json` signé : essai 6.0.0-beta.30) ; site regelé aussitôt.
+
 ## 2026-11-22 — Claude — Icônes PNG et ICO pour les moteurs de recherche (dégel ponctuel)
 
 - **Demande / Autorisation** : Franck, 22 h 23 : « Publie l'icone » (icône absente du résultat Google).

@@ -4,8 +4,14 @@ Assemble et signe aussi applis.json, le catalogue du Store des applis, à partir
 Le site est celui de Glacis, https://glacis-classe.fr (Cloudflare Pages) : pages de présentation (liste PAGES), icone.svg, vitrine/,
 fiches signées, pages et installateurs. Les formats « ma-classe-versions » et « ma-classe-applis » gardent leur nom.
 Lancé par GitHub Actions à chaque envoi (voir .github/workflows/publier.yml) ; la clé privée Ed25519
-(base64, 32 octets) est lue dans la variable d'environnement MAJ_CLE_PRIVEE (secret du dépôt).
+(base64, 32 octets) est lue dans la variable d'environnement MAJ_CLE_PRIVEE (secret de l'environnement « publication »).
 Vérifie que chaque fichier annoncé existe et a bien l'empreinte annoncée avant de signer.
+
+Contrôle de la clé (lot C de l'audit de sécurité, 1er décembre 2026) : avant de signer, la clé publique de MAJ_CLE_PRIVEE
+doit figurer dans la liste MiseAJour.CLES de chaque page publiée (celle du dépôt ET celle qui est en ligne, donc celle des
+applications déjà à jour) ; sinon rien n'est signé. Cela empêche de signer avec une nouvelle clé avant d'avoir publié une
+page qui l'accepte (changement de clé en deux temps, DOCUMENTATION.md § 6). --cle-de-test (outils/reference-site.py)
+saute ce contrôle : la clé de test ne signe rien de réel.
 
 L'essai suit la stable (19 novembre 2026) : quand la version stable est au moins aussi récente que la version d'essai,
 le canal « essai » de la fiche annonce la version stable (pages comme applis du Store ; pour l'application Windows :
@@ -13,9 +19,10 @@ outils/signer-appli.py). Les essais installés jusqu'à la 6.0.0-beta.13 ne lise
 ainsi la version stable dès sa sortie, et personne ne reste sur une ancienne version d'essai.
 """
 
-import base64, hashlib, json, os, re, shutil, sys
+import base64, hashlib, json, os, re, shutil, sys, urllib.error, urllib.request
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from regles import PAGES, adresses, ordre_version
 
 ICI = Path(__file__).resolve().parent.parent
@@ -25,6 +32,55 @@ SITE = ICI / "_site"
 # quand une fiche n'existe pas, comme appli/latest.json tant qu'aucune version stable n'est publiée), fichiers pour les
 # moteurs de recherche.
 FICHIERS_DU_SITE = ("icone.svg", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "icone-192.png")
+EN_LIGNE = "https://glacis-classe.fr"
+# Liste des clés publiques dans la page construite : « ADRESSE: "…/versions.json", CLES: ["…", "…"] » (MiseAJour).
+MOTIF_CLES = re.compile(r'versions\.json",\s*CLES:\s*\[([^\]]*)\]')
+
+
+def cles_de_la_page(html):
+    """Clés publiques (base64) acceptées par une page de Glacis, ou None si la page n'a pas de module de mise à jour."""
+    m = MOTIF_CLES.search(html)
+    return None if m is None else re.findall(r'"([A-Za-z0-9+/=]+)"', m.group(1))
+
+
+def cle_publique(k):
+    """Clé publique (base64 de ses 32 octets) d'une clé privée Ed25519."""
+    return base64.b64encode(k.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)).decode()
+
+
+def page_en_ligne(chemin):
+    """Texte de la page publiée sous ce chemin sur glacis-classe.fr ; None si elle n'existe pas encore (404)."""
+    try:
+        with urllib.request.urlopen(f"{EN_LIGNE}/{chemin}", timeout=30) as r:
+            return r.read().decode("utf-8")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None
+        raise
+
+
+def controler_cle(k, dossiers, lire_en_ligne=page_en_ligne):
+    """Arrête tout si une page (du dépôt ou en ligne) n'accepterait pas les fiches signées avec cette clé."""
+    publique = cle_publique(k)
+    vues = 0
+    for c in dossiers:
+        for page in sorted((ICI / c).glob("*.html")):
+            chemin = f"{c}/{page.name}"
+            for origine, html in (("dépôt", page.read_text(encoding="utf-8")), ("en ligne", lire_en_ligne(chemin))):
+                cles = None if html is None else cles_de_la_page(html)
+                if cles is None:
+                    continue
+                vues += 1
+                if publique not in cles:
+                    sys.exit(
+                        f"{chemin} ({origine}) n'accepte pas la clé {publique} (MAJ_CLE_PRIVEE) : rien n'est signé. "
+                        "Publier d'abord une page dont MiseAJour.CLES contient cette clé (DOCUMENTATION.md § 6)."
+                    )
+    if not vues:
+        sys.exit(
+            "aucune page publiée ne porte la liste MiseAJour.CLES : contrôle de la clé impossible, rien n'est signé"
+        )
+    print(f"clé de signature acceptée par les pages du dépôt et en ligne : {publique}")
 
 
 def fiche_signee(format_, contenu, cle):
@@ -136,6 +192,8 @@ def main():
     if "stable" not in canaux:
         print("::warning::pas encore de version stable (entrees/stable.json) : seuls les essais sont publiés")
     dossiers = list(canaux)  # dossiers à mettre en ligne : ceux des fiches entrees/
+    if "--cle-de-test" not in sys.argv:
+        controler_cle(k, dossiers)
     canaux = essai_suit_stable(dict(canaux), "versions.json")
     contenu = json.dumps({"canaux": canaux}, ensure_ascii=False, separators=(",", ":"))
     fiche = fiche_signee("ma-classe-versions", contenu, k)
