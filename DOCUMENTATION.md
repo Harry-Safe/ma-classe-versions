@@ -346,7 +346,7 @@ n'existe pas et n'est pas déclaré « fabriqué » ou « d'un autre dépôt »)
 | Usage | Privée (secret GitHub) | Publique (dans l'application) |
 |---|---|---|
 | Fiche des pages | `MAJ_CLE_PRIVEE` (Ed25519) | liste `MiseAJour.CLES` de la page (plusieurs clés possibles) |
-| Installateur Windows | `TAURI_SIGNING_PRIVATE_KEY` (Minisign) | `CLE_MAJ` de l'application (une seule) |
+| Installateur Windows | `TAURI_SIGNING_PRIVATE_KEY` (Minisign) et son mot de passe `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | `CLE_MAJ` de l'application (une seule) |
 
 Changer une clé est une décision de Franck : publier d'abord une version de l'application qui accepte la nouvelle clé,
 attendre qu'elle soit installée, puis seulement remplacer le secret (voir § 3, changement de la clé des installateurs).

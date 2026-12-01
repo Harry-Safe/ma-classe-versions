@@ -203,6 +203,7 @@ jobs:
         if: hashFiles('appli/latest.json', 'appli/essai/latest.json') != ''
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: python outils/signer-appli.py
       - name: Outil de mise en ligne (versions et empreintes fixées, sans scripts ; le jeton n'est pas encore là)
         working-directory: outils/deploiement

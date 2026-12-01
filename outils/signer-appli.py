@@ -1,7 +1,9 @@
 """Signe l'installateur de l'application Windows pour le module de mise à jour de Tauri (action « Publier les
 mises à jour », après outils/signer.py qui a copié appli/ dans _site/appli/).
 
-La clé privée vient seulement du secret TAURI_SIGNING_PRIVATE_KEY (sans mot de passe) : jamais dans un fichier.
+La clé privée vient seulement du secret TAURI_SIGNING_PRIVATE_KEY, son mot de passe du secret
+TAURI_SIGNING_PRIVATE_KEY_PASSWORD (vide pour une clé sans mot de passe ; lot C de l'audit, 1er décembre 2026) : jamais
+dans un fichier.
 La signature est écrite dans _site/appli/latest.json (versions publiées) et _site/appli/essai/latest.json (versions
 d'essai, lues par l'application réglée sur « d'essai ») ; l'application refuse un installateur dont la signature
 ne correspond pas à sa clé publique.
@@ -189,7 +191,7 @@ def main():
         return print("pas d'application à signer")
     if not os.environ.get("TAURI_SIGNING_PRIVATE_KEY"):
         sys.exit("secret TAURI_SIGNING_PRIVATE_KEY absent : l'application ne peut pas être publiée")
-    env = {**os.environ, "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": ""}
+    env = {**os.environ, "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": os.environ.get("TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "")}
     for fiche, canal in fiches():
         signer(fiche, tauri, env, cles_acceptees(canal))
     essai_suit_stable()
