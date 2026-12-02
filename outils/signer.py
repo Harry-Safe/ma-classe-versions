@@ -33,6 +33,7 @@ SITE = ICI / "_site"
 # moteurs de recherche.
 FICHIERS_DU_SITE = ("icone.svg", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "icone-192.png")
 EN_LIGNE = "https://glacis-classe.fr"
+IDENTIFIANT_LECTEUR = "Mozilla/5.0 (compatible; Glacis-publication/1.0; +https://glacis-classe.fr)"
 # Liste des clés publiques dans la page construite : « ADRESSE: "…/versions.json", CLES: ["…", "…"] » (MiseAJour).
 MOTIF_CLES = re.compile(r'versions\.json",\s*CLES:\s*\[([^\]]*)\]')
 
@@ -50,13 +51,17 @@ def cle_publique(k):
 
 def page_en_ligne(chemin):
     """Texte de la page publiée sous ce chemin sur glacis-classe.fr ; None si elle n'existe pas encore (404)."""
+    # Cloudflare refuse (403) l'identifiant par défaut de Python : on se présente comme un navigateur, avec notre nom.
+    demande = urllib.request.Request(f"{EN_LIGNE}/{chemin}", headers={"User-Agent": IDENTIFIANT_LECTEUR})
     try:
-        with urllib.request.urlopen(f"{EN_LIGNE}/{chemin}", timeout=30) as r:
+        with urllib.request.urlopen(demande, timeout=30) as r:
             return r.read().decode("utf-8")
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
-        raise
+        sys.exit(
+            f"lecture de {EN_LIGNE}/{chemin} refusée (HTTP {e.code}) : contrôle de la clé impossible, rien n'est signé"
+        )
 
 
 def controler_cle(k, dossiers, lire_en_ligne=page_en_ligne):

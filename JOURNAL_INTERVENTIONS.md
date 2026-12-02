@@ -9,7 +9,8 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Périmètre / chevauchements** : fichiers produits par `publier-version.py` et `publier-appli.py` (`essai/`, `entrees/`, `coquille/essai/`, `appli/essai/latest.json`), page de présentation (repère `#appli` et aide « signature refusée »), `SITE-GELE.md` retiré dans cet envoi, ce journal.
 - **Réalisation** : branche réunie dans `main` par avance rapide ; l'action signe `versions.json`, `applis.json` et l'installateur, puis met en ligne sur glacis-classe.fr. Les fiches restent signées avec l'ancienne clé : la nouvelle clé privée n'est pas encore en service (`MiseAJour.CLES` accepte déjà les deux).
 - **Validation** : voir « Livraison / état » (action et déploiement).
-- **Livraison / état** : en cours ; `SITE-GELE.md` à remettre dès la fin de l'action.
+- **Incident** : première action (46956792289, commit `80ca5b4`) : tests des scripts, Application Windows (essai et stable) réussis ; `publier` approuvé par Franck mais **arrêté à « Signer versions.json et applis.json »** : le contrôle de la clé lit glacis-classe.fr et Cloudflare a répondu **HTTP 403** à l'identifiant par défaut de Python. Rien signé, rien mis en ligne : le site n'a pas bougé. Correction : `outils/signer.py` se présente avec un identifiant de navigateur (`IDENTIFIANT_LECTEUR`) et refuse proprement (« lecture refusée (HTTP n) ») ; test ajouté (68 tests, OK). Non vérifié depuis ici : le bac à sable n'atteint pas glacis-classe.fr ; la nouvelle action le dira.
+- **Livraison / état** : second envoi sur `main` après correction ; `SITE-GELE.md` reste retiré jusqu'à la réussite de la publication, puis est remis.
 
 ## 2026-12-01 — Claude — Audit de sécurité, lot C : changement de la clé des fiches — branche `claude/lot-c-cles`
 

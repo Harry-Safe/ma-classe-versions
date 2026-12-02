@@ -127,6 +127,33 @@ class ControleDeLaCle(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.controler(None)
 
+    def test_lecture_en_ligne_avec_identifiant(self):
+        """Cloudflare refuse l'identifiant par défaut de Python (403 vu le 2 décembre 2026) : la demande en porte un."""
+        vues = []
+
+        class Reponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                return False
+
+            def read(self):
+                return b"<html></html>"
+
+        def ouvrir(demande, timeout):
+            vues.append(demande.get_header("User-agent"))
+            return Reponse()
+
+        avant = signer.urllib.request.urlopen
+        signer.urllib.request.urlopen = ouvrir
+        try:
+            self.assertEqual(signer.page_en_ligne("essai/Glacis.html"), "<html></html>")
+        finally:
+            signer.urllib.request.urlopen = avant
+        self.assertEqual(vues, [signer.IDENTIFIANT_LECTEUR])
+        self.assertTrue(vues[0].startswith("Mozilla/5.0"))
+
 
 if __name__ == "__main__":
     unittest.main()
