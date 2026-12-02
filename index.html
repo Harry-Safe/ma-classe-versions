@@ -419,6 +419,8 @@
 
   <!-- ============ Télécharger ============ -->
   <section id="telecharger">
+    <!-- repère visé par le bouton « Ouvrir » des anciennes applications (…/#appli) -->
+    <span id="appli"></span>
     <div class="contenu">
       <div class="feuille" data-r>
         <img src="icone.svg" alt="" width="92" height="92">
@@ -429,6 +431,15 @@
         <p class="note">Windows peut afficher «&nbsp;Windows a protégé votre ordinateur&nbsp;»&nbsp;: c'est l'avertissement habituel pour un logiciel qui n'a pas de certificat payant de Microsoft. Choisissez «&nbsp;Informations complémentaires&nbsp;» puis «&nbsp;Exécuter quand même&nbsp;». Ensuite, Glacis se met à jour de lui-même (Réglages › Mises à jour), et chaque mise à jour est signée&nbsp;: Glacis refuse un fichier dont la signature ne correspond pas.</p>
         <p class="empreinte"><!--EMPREINTE--><!--/EMPREINTE--></p>
       </div>
+      <details data-r>
+        <summary>Une mise à jour a affiché «&nbsp;signature refusée&nbsp;»&nbsp;?</summary>
+        <p>C'est normal et sans danger&nbsp;: la clé qui signe les installateurs de Glacis a été renouvelée, et les anciennes versions ne peuvent pas encore la reconnaître. Vous êtes au bon endroit si l'adresse en haut est bien <b>glacis-classe.fr</b>.</p>
+        <ul>
+          <li>Téléchargez l'installateur ci-dessus et lancez-le <b>par-dessus l'ancienne version</b>, sans la désinstaller&nbsp;: votre dossier Glacis est conservé.</li>
+          <li>Si Windows affiche «&nbsp;Windows a protégé votre ordinateur&nbsp;», choisissez «&nbsp;Informations complémentaires&nbsp;» puis «&nbsp;Exécuter quand même&nbsp;».</li>
+          <li>Cette opération n'est à faire qu'une fois&nbsp;: ensuite, Glacis se met à jour tout seul.</li>
+        </ul>
+      </details>
       <details data-r>
         <summary>Vous utilisiez «&nbsp;Ma classe&nbsp;»&nbsp;?</summary>
         <p>Glacis en est la suite, sous un nouveau nom. C'est une <b>nouvelle application</b>&nbsp;: elle s'installe à côté de l'ancienne.</p>
