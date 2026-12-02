@@ -2,6 +2,16 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-28 — Claude — Lot S1 : documentation au présent — branche `claude/audit-lisibilite-site`
+
+- **Demande / Autorisation** : Franck (28 novembre 2026, 19 h 01 puis « Continue ») : documentation réécrite maintenant ; lots un par un, sans publication.
+- **Contrôle préalable** : branche `claude/audit-lisibilite-site` à partir de `main` (d8dd5de) ; `main` inchangé ; site toujours gelé (`SITE-GELE.md` présent).
+- **Périmètre / chevauchements** : seulement documentation, archives et un script de contrôle ; aucun fichier servi par le site, aucun fichier déposé par un autre dépôt.
+- **Réalisation** : `DOCUMENTATION.md` réécrite au présent (Cloudflare Pages, Node 24, canal stable non obligatoire, Store retiré mais `applis.json` encore servi, Remplaçant hors 6.0, adresses de l'installateur d'essai, section « Ajouter une page au site », vérification sur glacis-classe.fr, règle 10) ; son § 0 déplacé dans `historique/PASSAGE_A_GLACIS.md` ; `README.md` : tableau « Qui écrit quoi » ; `AGENTS.md` : mention de l'IA corrigée (décision du 15 novembre 2026), consigne sur les fichiers déposés ; journal ramené à 15 entrées (102 anciennes dans `historique/journal-2026-11.md`, texte inchangé) ; nouveau `outils/verifier-documentation.py` (chemins cités = chemins existants, ou déclarés fabriqués, d'un autre dépôt ou à créer) ; `AUDIT_LISIBILITE.md` : lot S1 marqué fait.
+- **Fichiers** : `DOCUMENTATION.md`, `README.md`, `AGENTS.md`, `AUDIT_LISIBILITE.md`, `JOURNAL_INTERVENTIONS.md`, `historique/PASSAGE_A_GLACIS.md`, `historique/journal-2026-11.md`, `outils/verifier-documentation.py`.
+- **Validation** : `python outils/reference-site.py` : 62 fichiers identiques à la référence (d8dd5de) ; `python outils/verifier-documentation.py` : 140 chemins cités, 0 introuvable, et un chemin faux ajouté à titre d'essai est bien refusé ; `black -l 120` sur le nouveau script. Faits relus dans le dépôt source (retrait du Store, Remplaçant, écriture des `entrees/`) ; les mentions `outils/icones-illustrees.js` et `vendor/polices/` des anciennes versions ne sont pas vérifiées ici (dépôt source) : `vendor/polices/` est conservée comme origine des polices.
+- **Livraison / état** : poussé sur `claude/audit-lisibilite-site` seulement ; rien publié, rien sur `main`.
+
 ## 2026-11-28 — Claude — Audit de lisibilité du dépôt et lot S0 (références) — branche `claude/audit-lisibilite-site`
 
 - **Demande / Autorisation** : Franck, 19 h 01 : « 1. Oui 2. Oui 3. Maintenant 4. Je vais refaire les films au moment de la sortie de la version stable. Donc choisis en conséquence. Pars pour S0 » (déposer l'audit sur une branche, sortir le style et le script de la page avant « Dans les coulisses », réécrire la documentation maintenant, remise en forme complète de `filmer.py`). **Aucune publication demandée** ; le site reste gelé.
