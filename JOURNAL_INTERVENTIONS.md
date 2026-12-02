@@ -2,6 +2,15 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-12-02 — Claude — Publication de l'essai 6.0.0-beta.31 (nouvelles clés de sécurité), dégel ponctuel — branche `claude/lot-c-cles`
+
+- **Demande / Autorisation** : Franck, 18 h 54 : « Alors vas-y », après l'explication du plan et de la phrase attendue (« Fais un dégel ponctuel et publie le lot C ») ; notes de version validées par lui (« Notes validées »). Il clique lui-même sur « Approve and deploy » (environnement `publication`).
+- **Contrôle préalable** : `origin/main` `c8aa2c1` (ancêtre de la branche) ; `origin/essai` du dépôt source `2f81afc1` ; suite complète du dépôt source verte (132 scénarios, 130 du premier coup, 2 à la relance).
+- **Périmètre / chevauchements** : fichiers produits par `publier-version.py` et `publier-appli.py` (`essai/`, `entrees/`, `coquille/essai/`, `appli/essai/latest.json`), page de présentation (repère `#appli` et aide « signature refusée »), `SITE-GELE.md` retiré dans cet envoi, ce journal.
+- **Réalisation** : branche réunie dans `main` par avance rapide ; l'action signe `versions.json`, `applis.json` et l'installateur, puis met en ligne sur glacis-classe.fr. Les fiches restent signées avec l'ancienne clé : la nouvelle clé privée n'est pas encore en service (`MiseAJour.CLES` accepte déjà les deux).
+- **Validation** : voir « Livraison / état » (action et déploiement).
+- **Livraison / état** : en cours ; `SITE-GELE.md` à remettre dès la fin de l'action.
+
 ## 2026-12-01 — Claude — Audit de sécurité, lot C : changement de la clé des fiches — branche `claude/lot-c-cles`
 
 - **Demande / Autorisation** : Franck, 22 h 44 : « Fais le lot C ». Aucune réunion dans `main`, aucun dégel, aucune publication.
@@ -130,12 +139,3 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Fichiers** : `DOCUMENTATION.md`, `README.md`, `AGENTS.md`, `AUDIT_LISIBILITE.md`, `JOURNAL_INTERVENTIONS.md`, `historique/PASSAGE_A_GLACIS.md`, `historique/journal-2026-11.md`, `outils/verifier-documentation.py`.
 - **Validation** : `python outils/reference-site.py` : 62 fichiers identiques à la référence (d8dd5de) ; `python outils/verifier-documentation.py` : 140 chemins cités, 0 introuvable, et un chemin faux ajouté à titre d'essai est bien refusé ; `black -l 120` sur le nouveau script. Faits relus dans le dépôt source (retrait du Store, Remplaçant, écriture des `entrees/`) ; les mentions `outils/icones-illustrees.js` et `vendor/polices/` des anciennes versions ne sont pas vérifiées ici (dépôt source) : `vendor/polices/` est conservée comme origine des polices.
 - **Livraison / état** : poussé sur `claude/audit-lisibilite-site` seulement ; rien publié, rien sur `main`.
-
-## 2026-11-28 — Claude — Audit de lisibilité du dépôt et lot S0 (références) — branche `claude/audit-lisibilite-site`
-
-- **Demande / Autorisation** : Franck, 19 h 01 : « 1. Oui 2. Oui 3. Maintenant 4. Je vais refaire les films au moment de la sortie de la version stable. Donc choisis en conséquence. Pars pour S0 » (déposer l'audit sur une branche, sortir le style et le script de la page avant « Dans les coulisses », réécrire la documentation maintenant, remise en forme complète de `filmer.py`). **Aucune publication demandée** ; le site reste gelé.
-- **Contrôle préalable** : `main` public à `d8dd5de` (site regelé après la bêta 6.0.0-beta.30), aucune autre branche ni demande de fusion ; `SITE-GELE.md` présent. L'action ne se lance que sur `main` et `claude/fabrication-*` : cette branche ne déclenche rien. Ce qui n'est pas observable : l'état de glacis-classe.fr en ligne (non consulté).
-- **Périmètre / chevauchements** : fichiers ajoutés seulement, aucun fichier existant modifié hormis `.gitignore` (une ligne) et ce journal ; pages, fiches, coquille, `_headers` et scripts de publication intacts.
-- **Réalisation** : `AUDIT_LISIBILITE.md` (audit du dépôt, avec les décisions de Franck) ; `outils/reference-site.py` (construit `_site` comme l'action avec une clé de test, note l'empreinte de chacun des 62 fichiers dans `outils/references/site.json`, compare, vérifie la stabilité) ; `outils/captures-page.py` (page entière et vues d'écran par section et par étape de la journée, à 1 440, 820 et 390 px, en mouvements réduits, comparaison au bruit de décodage près) ; `.gitignore` : `outils/references/_travail/`. Les deux scripts suivent les règles visées par l'audit (un `main()`, une instruction par ligne, en-tête, `black -l 120`).
-- **Validation** : `reference-site.py --stabilite` : 62 fichiers, deux constructions identiques ; un changement de titre de `index.html` est bien signalé (code 1), puis page restaurée. `captures-page.py` : deux séries de 51 images identiques au bruit près (écart maximal de 8 sur 255) ; un rectangle de 60 × 30 pixels ajouté à une copie est détecté (code 1). Vue d'une étape de la journée relue à l'œil. Non couvert : fabrication et signature de l'installateur Windows, `outils/chiffres.py`.
-- **Livraison / état** : local, puis poussé sur `claude/audit-lisibilite-site` ; non réuni dans `main`. Les images de captures ne sont pas livrées (`_travail/` ignoré) : reprendre une série « avant » au début de chaque lot. Lots suivants (S1, S4, S2, S3, S5) : chacun sur une phrase de Franck ; S4 demande un dégel ponctuel du site.

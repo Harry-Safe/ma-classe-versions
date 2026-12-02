@@ -24,36 +24,37 @@
     attente = new Map(),
     ecoutes = new Map();
   let n = 0;
-  addEventListener("message", ev => {
-    const m = ev.data;
-    if (ev.source !== window.parent || !m || m.pont !== "ma-classe") return;
+  addEventListener("message", evenement => {
+    const message = evenement.data;
+    if (evenement.source !== window.parent || !message || message.pont !== "ma-classe") return;
     /* un événement de Glacis (clic dans sa barre de menus) : à ceux qui l'écoutent */
-    if (typeof m.evenement === "string") {
-      (ecoutes.get(m.evenement) || []).forEach(f => {
+    if (typeof message.evenement === "string") {
+      (ecoutes.get(message.evenement) || []).forEach(ecouteur => {
         try {
-          f(m.donnees || {});
+          ecouteur(message.donnees || {});
         } catch (e) {
           console.error(e);
         }
       });
       return;
     }
-    if (!attente.has(m.reponse)) return;
-    const a = attente.get(m.reponse);
-    attente.delete(m.reponse);
-    clearTimeout(a.t);
-    m.ok ? a.ok(m.resultat) : a.ko(new Error(m.resultat));
+    if (!attente.has(message.reponse)) return;
+    const attendu = attente.get(message.reponse);
+    attente.delete(message.reponse);
+    clearTimeout(attendu.t);
+    message.ok ? attendu.ok(message.resultat) : attendu.ko(new Error(message.resultat));
   });
-  const appeler = (op, donnees = {}, delai = 60000) =>
-    new Promise((ok, ko) => {
-      if (!dansCadre) return ko(new Error("Cette appli n'est pas ouverte dans Glacis."));
+  /** Envoie une demande à Glacis (par le cadre parent) et attend sa réponse, au plus « delai » millisecondes. */
+  const appeler = (operation, donnees = {}, delai = 60000) =>
+    new Promise((resoudre, rejeter) => {
+      if (!dansCadre) return rejeter(new Error("Cette appli n'est pas ouverte dans Glacis."));
       const id = ++n,
-        t = setTimeout(() => {
+        minuterie = setTimeout(() => {
           attente.delete(id);
-          ko(new Error("Glacis ne répond pas."));
+          rejeter(new Error("Glacis ne répond pas."));
         }, delai);
-      attente.set(id, { ok, ko, t });
-      window.parent.postMessage({ pont: "ma-classe", n: id, op, ...donnees }, "*");
+      attente.set(id, { ok: resoudre, ko: rejeter, t: minuterie });
+      window.parent.postMessage({ pont: "ma-classe", n: id, op: operation, ...donnees }, "*");
     });
   const api = (window.MaClasse = {
     version: 2,
@@ -61,10 +62,10 @@
     /* vrai quand Glacis répond et que son dossier est connecté */
     pret: dansCadre
       ? appeler("bonjour", {}, 3000).then(
-          r => {
-            api.appli = r.appli;
-            api.maClasse = r.maClasse;
-            return !!r.dossier;
+          reponse => {
+            api.appli = reponse.appli;
+            api.maClasse = reponse.maClasse;
+            return !!reponse.dossier;
           },
           () => false
         )
@@ -72,10 +73,10 @@
     lire: chemin => appeler("lire", { chemin }), // texte, ou null si absent
     lireOctets: chemin => appeler("lireOctets", { chemin }), // ArrayBuffer, ou null
     async lireJSON(chemin, defaut = null) {
-      const t = await appeler("lire", { chemin });
-      if (t == null) return defaut;
+      const texte = await appeler("lire", { chemin });
+      if (texte == null) return defaut;
       try {
-        return JSON.parse(t);
+        return JSON.parse(texte);
       } catch {
         return defaut;
       }
@@ -85,9 +86,9 @@
     lister: (chemin = "") => appeler("lister", { chemin }), // [{nom, dossier}]
     supprimer: chemin => appeler("supprimer", { chemin }), // vrai si supprimé, faux si absent
     fermer: () => appeler("fermer"), // revient au panneau des applis
-    barre: d => appeler("barre", { barre: d }), // en-tête : modes, mode, réglages, aide
-    sur(nom, f) {
-      if (typeof f === "function") ecoutes.set(nom, [...(ecoutes.get(nom) || []), f]);
+    barre: donneesBarre => appeler("barre", { barre: donneesBarre }), // en-tête : modes, mode, réglages, aide
+    sur(nom, ecouteur) {
+      if (typeof ecouteur === "function") ecoutes.set(nom, [...(ecoutes.get(nom) || []), ecouteur]);
     }, // « mode », « reglages », « aide »
   });
 })();

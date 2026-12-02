@@ -267,6 +267,9 @@ fn ouvrir_url(app: AppHandle, url: String) -> Result<(), String> {
 #[tauri::command]
 async fn ouvrir_site(app: AppHandle, url: String, titre: String) -> Result<(), String> {
     let u = adresse_web(&url)?;
+    if !appli::site_web_permis(u.scheme(), u.host_str()) {
+        return Err("adresse refusée : une fenêtre de site n'ouvre que des sites du web".into());
+    }
     let label = appli::etiquette_fenetre_site(u.host_str());
     if let Some(w) = app.get_webview_window(&label) {
         let _ = w.unminimize();
@@ -276,6 +279,10 @@ async fn ouvrir_site(app: AppHandle, url: String, titre: String) -> Result<(), S
         .title(format!("{titre} — Glacis"))
         .inner_size(1280.0, 800.0)
         .maximized(true)
+        // le site peut aller de page en page sur le web, jamais vers une adresse de l'application (appli.rs)
+        .on_navigation(|adresse| {
+            adresse.as_str() == "about:blank" || appli::site_web_permis(adresse.scheme(), adresse.host_str())
+        })
         .build()
         .map_err(texte)?;
     Ok(())
@@ -305,8 +312,8 @@ fn reponse_appli(statut: u16, type_: &str, corps: Vec<u8>) -> tauri::http::Respo
 }
 
 /// Adresse appli://localhost/<appli>/<fichier> : un fichier du dossier « Glacis/Applis ».
-/// Refusés : « . » et « .. », lecteurs (« C: »), fichiers cachés, le dossier « donnees » d'une appli, et tout
-/// ce qui sortirait du dossier « Applis » (vérifié sur le chemin réel, liens compris).
+/// Refusés : « . » et « .. », lecteurs (« C: »), fichiers cachés, le dossier « donnees » d'une appli (dans
+/// l'adresse et sur le chemin réel), et tout ce qui sortirait du dossier « Applis » (chemin réel, liens compris).
 fn servir_appli(app: &AppHandle, uri_chemin: &str) -> tauri::http::Response<Vec<u8>> {
     const TEXTE: &str = "text/plain; charset=utf-8";
     let chemin = percent_decode_str(uri_chemin).decode_utf8_lossy().into_owned();
@@ -332,16 +339,30 @@ fn servir_appli(app: &AppHandle, uri_chemin: &str) -> tauri::http::Response<Vec<
         p.push("index.html");
     }
     match (fs::canonicalize(&racine), fs::canonicalize(&p)) {
-        (Ok(r), Ok(c)) if c.starts_with(&r) && c.is_file() => match fs::read(&c) {
-            Ok(o) => reponse_appli(200, appli::type_fichier(&c), o),
-            Err(_) => reponse_appli(404, TEXTE, "Fichier illisible".into()),
-        },
+        (Ok(r), Ok(c)) if c.starts_with(&r) && c.is_file() => {
+            // même règle sur le chemin réel : noms courts de Windows (« DONNEE~1 ») et liens ne mènent pas
+            // au dossier « donnees » d'une appli (appli.rs, acces_refuse)
+            let reel: Vec<String> = c
+                .strip_prefix(&r)
+                .map(|x| x.iter().map(|m| m.to_string_lossy().into_owned()).collect())
+                .unwrap_or_default();
+            if reel.is_empty() || appli::acces_refuse(&reel) {
+                return reponse_appli(403, TEXTE, "Accès refusé".into());
+            }
+            match fs::read(&c) {
+                Ok(o) => reponse_appli(200, appli::type_fichier(&c), o),
+                Err(_) => reponse_appli(404, TEXTE, "Fichier illisible".into()),
+            }
+        }
         _ => reponse_appli(404, TEXTE, "Fichier introuvable".into()),
     }
 }
 
 /// Clé publique des mises à jour (la clé privée n'est que dans le secret TAURI_SIGNING_PRIVATE_KEY de ma-classe-versions).
-const CLE_MAJ: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJBMUYyOUYwQTU4RUMwNDMKUldSRHdJNmw4Q2tmdWw0SkQ5VEx4Z3MrRnQ1SXJET3pOejhQbjNTVCs2YUpTQzJ3VzFWNTk4a04K";
+// Clé FB0BF1610ED78537 (lot C de l'audit de sécurité, 1er décembre 2026, clé privée protégée par un mot de passe) ; elle
+// remplace BA1F29F0A58EC043, dont la clé privée est perdue : une version plus ancienne ne peut pas installer celle-ci
+// d'elle-même, elle se réinstalle à la main une fois (docs/AUDIT_SECURITE.md).
+const CLE_MAJ: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEZCMEJGMTYxMEVENzg1MzcKUldRM2hkY09ZZkVMKy84NUJtUFhsdW1VRHArNTJyS2xkUFV6VTlwQ3pjR1NqMXdEcStSenlnNkkK";
 
 fn texte_b64(s: &str) -> Result<String, String> {
     String::from_utf8(STANDARD.decode(s.trim()).map_err(texte)?).map_err(texte)

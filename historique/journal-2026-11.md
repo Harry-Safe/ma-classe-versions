@@ -2,6 +2,15 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-28 — Claude — Audit de lisibilité du dépôt et lot S0 (références) — branche `claude/audit-lisibilite-site`
+
+- **Demande / Autorisation** : Franck, 19 h 01 : « 1. Oui 2. Oui 3. Maintenant 4. Je vais refaire les films au moment de la sortie de la version stable. Donc choisis en conséquence. Pars pour S0 » (déposer l'audit sur une branche, sortir le style et le script de la page avant « Dans les coulisses », réécrire la documentation maintenant, remise en forme complète de `filmer.py`). **Aucune publication demandée** ; le site reste gelé.
+- **Contrôle préalable** : `main` public à `d8dd5de` (site regelé après la bêta 6.0.0-beta.30), aucune autre branche ni demande de fusion ; `SITE-GELE.md` présent. L'action ne se lance que sur `main` et `claude/fabrication-*` : cette branche ne déclenche rien. Ce qui n'est pas observable : l'état de glacis-classe.fr en ligne (non consulté).
+- **Périmètre / chevauchements** : fichiers ajoutés seulement, aucun fichier existant modifié hormis `.gitignore` (une ligne) et ce journal ; pages, fiches, coquille, `_headers` et scripts de publication intacts.
+- **Réalisation** : `AUDIT_LISIBILITE.md` (audit du dépôt, avec les décisions de Franck) ; `outils/reference-site.py` (construit `_site` comme l'action avec une clé de test, note l'empreinte de chacun des 62 fichiers dans `outils/references/site.json`, compare, vérifie la stabilité) ; `outils/captures-page.py` (page entière et vues d'écran par section et par étape de la journée, à 1 440, 820 et 390 px, en mouvements réduits, comparaison au bruit de décodage près) ; `.gitignore` : `outils/references/_travail/`. Les deux scripts suivent les règles visées par l'audit (un `main()`, une instruction par ligne, en-tête, `black -l 120`).
+- **Validation** : `reference-site.py --stabilite` : 62 fichiers, deux constructions identiques ; un changement de titre de `index.html` est bien signalé (code 1), puis page restaurée. `captures-page.py` : deux séries de 51 images identiques au bruit près (écart maximal de 8 sur 255) ; un rectangle de 60 × 30 pixels ajouté à une copie est détecté (code 1). Vue d'une étape de la journée relue à l'œil. Non couvert : fabrication et signature de l'installateur Windows, `outils/chiffres.py`.
+- **Livraison / état** : local, puis poussé sur `claude/audit-lisibilite-site` ; non réuni dans `main`. Les images de captures ne sont pas livrées (`_travail/` ignoré) : reprendre une série « avant » au début de chaque lot. Lots suivants (S1, S4, S2, S3, S5) : chacun sur une phrase de Franck ; S4 demande un dégel ponctuel du site.
+
 ## 2026-11-27 — Claude — Bêta 6.0.0-beta.30 sur le canal d'essai de l'application (dégel ponctuel)
 
 - **Demande / Autorisation** : Franck, 17 h 25 : « Je veux avoir la maj sur le canal d'essai de l'application (je n'y ai actuellement pas accès depuis mon appli). Laisse le site gelé tel qu'il est. » ; choix confirmé : dégel ponctuel, page de présentation inchangée, regel aussitôt.
