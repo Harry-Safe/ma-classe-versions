@@ -118,25 +118,63 @@ def scripts_en_ligne(nom):
     if re.search(r"\son[a-z]+\s*=", re.sub(r"<script>.*?</script>", "", page, flags=re.S)):
         sys.exit(f"{nom} : gestionnaire d'événement dans une balise, refusé par la politique de contenu")
     print(f"_headers : {nom}, {len(scripts)} script(s) en ligne autorisé(s) par empreinte")
-    return " ".join(
-        "'sha256-" + base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode() + "'" for x in scripts
-    )
+    return " ".join(empreinte(x) for x in scripts)
 
 
-def entetes():
-    """_headers où le bloc __PAGE__ est écrit pour chaque page de PAGES, avec les empreintes de ses scripts en ligne à la
-    place de __SCRIPTS_EN_LIGNE__ : la politique de contenu suit d'elle-même chaque modification des pages."""
-    texte = (ICI / "_headers").read_text(encoding="utf-8")
-    bloc = re.search(r"^__PAGE__\n((?:[ \t]+.*\n?)+)", texte, re.M)
+def empreinte(script):
+    """L'empreinte d'un script en ligne, écrite comme la politique de contenu l'attend (« 'sha256-…' »)."""
+    return "'sha256-" + base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode() + "'"
+
+
+SCRIPT_EXECUTE = re.compile(r"<script>(.*?)</script>", re.S)  # script en ligne sans attribut : celui qui s'exécute
+SCRIPT_QUELCONQUE = re.compile(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S)  # tout script écrit dans la page
+PONT_PAR_ADRESSE = re.compile(r"<script\b[^>]*\bsrc=[\"']/_ma-classe/pont\.js[\"'][^>]*>\s*</script>", re.I)
+PAGE_D_APPLI = re.compile(r'"html":\s*"([A-Za-z0-9+/=]+)"')  # page d'une appli intégrée, en base64 dans la page
+
+
+def scripts_de_glacis(nom):
+    """Empreintes de tout ce que la page Glacis exécute en ligne (audit de sécurité du 3 décembre 2026, lot G) : ses
+    propres scripts, et ceux des applis intégrées, qui s'ouvrent dans un cadre « blob: » et héritent de la politique de
+    la page. Une appli est composée comme le fait Applis.pageIntegree (applis/applis-lancement.js de Glacis) : sa page,
+    où la balise du pont (« /_ma-classe/pont.js ») est remplacée par le texte du pont (#pontApplis) en ligne."""
+    page = (ICI / nom).read_text(encoding="utf-8")
+    pont = re.search(r'<script type="text/plain" id="pontApplis">(.*?)</script>', page, re.S)
+    # tous les scripts non vides, comme l'application (Tauri) : Glacis recrée pdf.js en ligne à partir du texte de
+    # #pdfLib, qui doit donc être autorisé lui aussi
+    scripts = [texte for texte in SCRIPT_QUELCONQUE.findall(page) if texte]
+    applis = PAGE_D_APPLI.findall(page)
+    for code in applis:
+        page_appli = base64.b64decode(code).decode("utf-8")
+        if pont:
+            page_appli = PONT_PAR_ADRESSE.sub(lambda _: "<script>" + pont.group(1) + "</" + "script>", page_appli, 1)
+        scripts += SCRIPT_EXECUTE.findall(page_appli)
+    uniques = list(dict.fromkeys(scripts))
+    print(f"_headers : {nom}, {len(uniques)} script(s) en ligne autorisé(s) par empreinte ({len(applis)} appli(s))")
+    return " ".join(empreinte(script) for script in uniques)
+
+
+def ecrire_bloc(texte, marque, pages, empreintes_de):
+    """Remplace le bloc modèle « marque » de _headers par un bloc par adresse de chaque page, avec ses empreintes à la
+    place de __SCRIPTS_EN_LIGNE__ (aucun bloc si aucune page : le modèle disparaît)."""
+    bloc = re.search(rf"^{marque}\n((?:[ \t]+.*\n?)+)", texte, re.M)
     if not bloc:
-        sys.exit("_headers : bloc __PAGE__ absent (politique de contenu des pages de présentation)")
+        sys.exit(f"_headers : bloc {marque} absent (politique de contenu)")
     modele = bloc.group(1).rstrip("\n")
     blocs = []
-    for nom in PAGES:
-        empreintes = scripts_en_ligne(nom)
+    for nom in pages:
+        empreintes = empreintes_de(nom)
         for adresse in adresses(nom):
             blocs.append(f"{adresse}\n" + modele.replace("__SCRIPTS_EN_LIGNE__", empreintes))
     return texte[: bloc.start()] + "\n\n".join(blocs) + "\n" + texte[bloc.end() :]
+
+
+def entetes(pages_glacis=()):
+    """_headers où le bloc __PAGE__ est écrit pour chaque page de PAGES et le bloc __GLACIS__ pour chaque page Glacis
+    publiée (pages_glacis), avec les empreintes de leurs scripts en ligne : la politique de contenu suit d'elle-même
+    chaque modification des pages."""
+    texte = (ICI / "_headers").read_text(encoding="utf-8")
+    texte = ecrire_bloc(texte, "__PAGE__", PAGES, scripts_en_ligne)
+    return ecrire_bloc(texte, "__GLACIS__", pages_glacis, scripts_de_glacis)
 
 
 def verifier_fichier(origine, x):
@@ -210,7 +248,10 @@ def main():
         if (ICI / nom).is_file():
             shutil.copyfile(ICI / nom, SITE / nom)
     if (ICI / "_headers").is_file():  # en-têtes de Cloudflare Pages, avec la politique de contenu
-        (SITE / "_headers").write_text(entetes(), encoding="utf-8")
+        pages_glacis = sorted(
+            {x["url"] for e in canaux.values() for x in e["fichiers"].values() if x["url"].endswith(".html")}
+        )
+        (SITE / "_headers").write_text(entetes(pages_glacis), encoding="utf-8")
     if (ICI / "vitrine").is_dir():
         shutil.copytree(ICI / "vitrine", SITE / "vitrine")  # images, films et polices de la page de présentation
     if (ICI / "appli").is_dir():

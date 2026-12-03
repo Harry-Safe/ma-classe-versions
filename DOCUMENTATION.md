@@ -150,6 +150,16 @@ Une nouvelle page (par exemple « Dans les coulisses ») :
    et `_headers` reçoit pour chacune de ses adresses (`/coulisses` et `/coulisses.html`) la politique de contenu écrite
    une fois sous `__PAGE__`, avec les empreintes de ses scripts en ligne s'il y en a. Le bloc `/*` (`nosniff`,
    `X-Frame-Options`…) vaut déjà pour toutes les adresses.
+
+**Page Glacis en ligne** (lot G de l'audit de sécurité du 3 décembre 2026). Chaque page publiée par une fiche
+`entrees/*.json` (`essai/Glacis.html`, puis la stable) reçoit la politique écrite sous `__GLACIS__` dans `_headers` :
+la même que l'application Windows (`tauri.conf.json` du dépôt source), sans ce qui est propre à l'application. `signer.py`
+(`scripts_de_glacis`) y met l'empreinte de chaque script écrit dans la page (pdf.js compris, que Glacis recrée en ligne)
+et de chaque script des applis intégrées, composées comme le fait Glacis (le pont à la place de sa balise) : elles
+s'ouvrent dans un cadre `blob:`, qui hérite de cette politique. `frame-ancestors 'self'` laisse la classe de démonstration
+s'afficher dans son cadre (il prime sur `X-Frame-Options`). Essai fait le 3 décembre 2026 : le scénario `csp_application`
+de Glacis, rejoué avec cette politique, passe (PDF, Word, impression, démonstration, injection bloquée), et les applis
+s'ouvrent et tournent.
 3. **Moteurs de recherche** : une ligne dans `sitemap.xml`, une adresse canonique dans la page.
 4. **Vérifier** : `python outils/reference-site.py` (la liste des fichiers change : c'est attendu, réécrire la référence
    avec `--ecrire` après relecture), `python outils/captures-page.py` pour que `index.html` reste identique, et

@@ -63,6 +63,48 @@ class PolitiqueDeContenu(unittest.TestCase):
             signer.scripts_en_ligne("essai.html")
 
 
+class PolitiqueDeGlacis(unittest.TestCase):
+    """Page Glacis en ligne (lot G de l'audit de sécurité du 3 décembre 2026) : ses scripts et ceux des applis intégrées."""
+
+    def empreintes(self, contenu):
+        """Les empreintes que signer.py donne à une page Glacis factice."""
+        dossier = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, dossier)
+        (dossier / "Glacis.html").write_text(contenu, encoding="utf-8")
+        ancien = signer.ICI
+        signer.ICI = dossier
+        self.addCleanup(setattr, signer, "ICI", ancien)
+        with redirect_stdout(StringIO()):
+            return signer.scripts_de_glacis("Glacis.html")
+
+    def test_scripts_de_la_page_et_des_applis(self):
+        """Le script de la page, pdf.js en texte, et dans chaque appli son script et le pont mis à la place de sa balise."""
+        appli = '<script src="/_ma-classe/pont.js"></script><script>jouer()</script>'
+        code = base64.b64encode(appli.encode("utf-8")).decode()
+        page = (
+            '<script>demarrer()</script><script type="text/plain" id="pdfLib">pdf()</script>'
+            '<script type="text/plain" id="pontApplis">pont()</script>'
+            f'<script>const APPLIS = [{{"id": "jeu", "html": "{code}"}}];</script>'
+        )
+        empreintes = self.empreintes(page)
+        for script in ("demarrer()", "pdf()", "pont()", "jouer()"):
+            self.assertIn(signer.empreinte(script), empreintes, script)
+
+    def test_bloc_pour_chaque_adresse(self):
+        """Le bloc __GLACIS__ du _headers du dépôt devient une politique pour /essai/Glacis et /essai/Glacis.html."""
+        with redirect_stdout(StringIO()):
+            texte = signer.entetes(["essai/Glacis.html"])
+        from regles import entetes_pour, lire_entetes
+
+        regles_lues = lire_entetes(texte)
+        self.assertNotIn("__GLACIS__", "\n".join(l for l in texte.splitlines() if not l.startswith("#")))
+        for adresse in ("/essai/Glacis", "/essai/Glacis.html"):
+            csp = [v for n, v in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
+            self.assertEqual(len(csp), 1, adresse)
+            self.assertIn("'sha256-", csp[0])
+            self.assertIn("frame-ancestors 'self'", csp[0])
+
+
 class Fiches(unittest.TestCase):
     def test_fiche_signee_verifiable(self):
         """La signature porte sur le texte exact de « contenu », comme l'application la vérifie."""

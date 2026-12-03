@@ -2,6 +2,14 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-12-03 — Claude — Politique de contenu de la page Glacis en ligne (`claude/csp-page-glacis`)
+
+- **Demande / Autorisation** : Franck, 3 décembre, 23 h 33 : « Fais les deux petits lots puis réunis » (lots F et G de l'audit de sécurité de contrôle, `docs/AUDIT_SECURITE.md` de Ma-classe). Aucune autorisation de publication : site gelé, rien n'est envoyé sur `main`.
+- **Contrôle préalable** : `main` à `386f6b2` ; `SITE-GELE.md` présent ; `outils/reference-site.py` montrait déjà des écarts avant ce lot (référence du commit `4d043f2`, non réécrite).
+- **Réalisation** : bloc `__GLACIS__` de `_headers` (politique de l'application Windows adaptée au site, `frame-ancestors 'self'`) ; `outils/signer.py` : `scripts_de_glacis` (empreintes des scripts de la page et des applis intégrées), `ecrire_bloc`, `entetes(pages_glacis)` ; pages prises dans les fiches `entrees/*.json` ; deux tests (`PolitiqueDeGlacis`) ; `DOCUMENTATION.md`.
+- **Validation** : `python -m unittest discover -s outils/tests` : 70 tests, OK ; `black --check outils` : propre ; politique calculée pour la page du jour (12 scripts, 4 applis, 999 caractères) et pour `essai/Glacis.html` (10 scripts, 3 applis) : servie en local, le scénario `csp_application` de Glacis passe (« erreurs: aucune »), Tableaux, Rituels, Préparer, Atelier, Échecs et Les sons sans aucun refus, scripts des applis exécutés ; `reference-site.py` : seul nouvel écart, `_headers` (attendu).
+- **Livraison / état** : branche `claude/csp-page-glacis` poussée, **pas réunie dans `main`** (site gelé) : elle partira avec la prochaine publication, sur la phrase de Franck.
+
 ## 2026-12-02 — Claude — Audit de sécurité, lot D : mesure d'audience limitée à la page de présentation (réglage Cloudflare)
 
 - **Demande / Autorisation** : Franck, 21 h 13 : « Fais les derniers lots (d et e) ».
