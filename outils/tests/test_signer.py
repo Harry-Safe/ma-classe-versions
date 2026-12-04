@@ -169,6 +169,16 @@ class ControleDeLaCle(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.controler(None)
 
+    def test_cles_apres_un_commentaire(self):
+        """La page de la 6.0.0-rc.1 garde un commentaire entre l'adresse et la liste (vu le 4 décembre 2026)."""
+        page = (
+            'ADRESSE: "https://glacis-classe.fr/versions.json",\n    /* Clés publiques […] (docs/AUDIT.md). */\n'
+            '    CLES: ["AAAA", "BBB="],\n'
+        )
+        self.assertEqual(signer.cles_de_la_page(page), ["AAAA", "BBB="])
+        self.assertEqual(signer.cles_de_la_page('versions.json", CLES: ["CCC="]'), ["CCC="])
+        self.assertIsNone(signer.cles_de_la_page('versions.json", info: null, CLES: ["DDD="]'))
+
     def test_lecture_en_ligne_avec_identifiant(self):
         """Cloudflare refuse l'identifiant par défaut de Python (403 vu le 2 décembre 2026) : la demande en porte un."""
         vues = []

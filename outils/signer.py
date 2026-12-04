@@ -35,7 +35,9 @@ FICHIERS_DU_SITE = ("icone.svg", "404.html", "robots.txt", "sitemap.xml", "favic
 EN_LIGNE = "https://glacis-classe.fr"
 IDENTIFIANT_LECTEUR = "Mozilla/5.0 (compatible; Glacis-publication/1.0; +https://glacis-classe.fr)"
 # Liste des clés publiques dans la page construite : « ADRESSE: "…/versions.json", CLES: ["…", "…"] » (MiseAJour).
-MOTIF_CLES = re.compile(r'versions\.json",\s*CLES:\s*\[([^\]]*)\]')
+# l'adresse des fiches, puis la liste des clés ; entre les deux, des espaces et des commentaires /* … */ (la page de la
+# version candidate 6.0.0-rc.1 garde les commentaires de la source)
+MOTIF_CLES = re.compile(r'versions\.json",(?:\s|/\*[\s\S]*?\*/)*CLES:\s*\[([^\]]*)\]')
 
 
 def cles_de_la_page(html):
