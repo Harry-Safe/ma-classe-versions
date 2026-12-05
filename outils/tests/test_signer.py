@@ -104,7 +104,6 @@ class PolitiqueDeGlacis(unittest.TestCase):
             self.assertIn("'sha256-", csp[0])
             self.assertIn("frame-ancestors 'self'", csp[0])
 
-
     def test_bloc_de_la_version_en_ligne(self):
         """La version en ligne (essayer/index.html) reçoit la politique des pages Glacis à /essayer/ et /essayer/index.html."""
         with redirect_stdout(StringIO()):
