@@ -15,6 +15,10 @@ PAGE_404 = aide.RACINE / "404.html"
 COULEURS_EN_DUR_MAX = 0
 COULEURS_DIFFERENTES_MAX = 0
 IMPORTANT_MAX = 1
+# Noms d'une ou deux lettres dans page.js (sauf i, j, k, x, y, dx, dy, x1, y1, x2, y2, w, h, e, n, id, _). Il n'en reste
+# que dans le voile et l'ouverture, qui seront réécrits : abaisser ce nombre au compte réel, jamais le relever.
+NOMS_COURTS_JS_MAX = 11
+NOMS_LIBRES = {"i", "j", "k", "x", "y", "dx", "dy", "x1", "y1", "x2", "y2", "w", "h", "e", "n", "id", "_"}
 
 # Une couleur « en dur » : un code hexadécimal ou rgb/rgba/hsl/hsla écrit avec des chiffres.
 # `rgba(var(--…), 0.3)` n'en est pas une : elle reprend une variable.
@@ -27,6 +31,30 @@ def style_hors_palette():
     for bloc in re.findall(r":root\s*{.*?}", texte, re.S):
         texte = texte.replace(bloc, "")
     return texte
+
+
+def noms_courts_de_page_js():
+    """Les noms d'une ou deux lettres que page.js déclare (variables, paramètres de fonction), un par déclaration.
+    Lecture approchée : commentaires et chaînes retirés, puis `const x`, `(a, b) =>`, `a =>` et `function (a)`."""
+    texte = re.sub(r"/\*.*?\*/|//[^\n]*", "", PAGE_JS.read_text(encoding="utf-8"), flags=re.S)
+    texte = re.sub(r"`[^`]*`|'[^'\n]*'|\"[^\"\n]*\"", "''", texte)
+    noms = re.findall(r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]?)(?![\w$])", texte)
+    parametres = re.findall(r"(?:\(([^()]*)\)|\b([A-Za-z_$][\w$]*))\s*=>|\bfunction\s*\w*\s*\(([^()]*)\)", texte)
+    for avec_parentheses, seul, fonction in parametres:
+        for nom in (avec_parentheses or seul or fonction).split(","):
+            noms.append(nom.split("=")[0].strip())
+    return [nom for nom in noms if re.fullmatch(r"[A-Za-z_$][\w$]?", nom) and nom not in NOMS_LIBRES]
+
+
+class NomsDeLaPage(unittest.TestCase):
+    def test_pas_de_nouveau_nom_court_dans_page_js(self):
+        """Un nom d'une ou deux lettres de plus dans page.js : lui donner un nom entier, en français."""
+        courts = noms_courts_de_page_js()
+        self.assertLessEqual(len(courts), NOMS_COURTS_JS_MAX, f"noms courts : {sorted(set(courts))}")
+
+    def test_le_plafond_des_noms_courts_suit_les_baisses(self):
+        """Quand des noms courts disparaissent, abaisser NOMS_COURTS_JS_MAX au compte réel."""
+        self.assertEqual(len(noms_courts_de_page_js()), NOMS_COURTS_JS_MAX, "abaisser NOMS_COURTS_JS_MAX")
 
 
 class CouleursDeLaPage(unittest.TestCase):

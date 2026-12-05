@@ -1,135 +1,144 @@
-"use strict";
 /* Lien de téléchargement : la version publiée (appli/latest.json), sinon la version bêta (appli/essai/latest.json). */
 (async () => {
-  const lire = async u => {
+  // Lit une fiche JSON ; rend null si elle manque ou si le réseau échoue (le lien du texte reste alors).
+  const lireFiche = async adresse => {
     try {
-      const r = await fetch(u, { cache: "no-store" });
-      return r.ok ? await r.json() : null;
+      const reponse = await fetch(adresse, { cache: "no-store" });
+      return reponse.ok ? await reponse.json() : null;
     } catch {
       return null;
     }
   };
-  const lien = f => f && f.platforms && f.platforms["windows-x86_64"] && f.platforms["windows-x86_64"].url;
-  const court = v =>
-    String(v)
+  const adresseWindows = fiche =>
+    fiche && fiche.platforms && fiche.platforms["windows-x86_64"] && fiche.platforms["windows-x86_64"].url;
+  // « 6.0.0-beta.30 » s'affiche « 6.0 · bêta 30 » (même règle que outils/regles.py, version_courte)
+  const versionCourte = version =>
+    String(version)
       .replace(/^(\d+\.\d+)\.0(?=$|-)/, "$1")
       .replace(/-beta\.(\d+)$/, " · bêta $1")
       .replace(/-rc\.(\d+)$/, " · version candidate $1");
-  let f = await lire("appli/latest.json"),
-    essai = false;
-  if (!lien(f)) {
-    f = await lire("appli/essai/latest.json");
-    essai = true;
+  let fiche = await lireFiche("appli/latest.json"),
+    estBeta = false;
+  if (!adresseWindows(fiche)) {
+    fiche = await lireFiche("appli/essai/latest.json");
+    estBeta = true;
   }
-  const u = lien(f);
-  if (!u) return;
-  const p = document.getElementById("appliLien");
-  p.textContent = "";
-  const a = document.createElement("a");
-  a.className = "bouton";
-  a.href = u;
-  a.textContent = "Télécharger Glacis " + court(f.version) + " pour Windows";
-  p.append(a);
-  if (essai) {
-    const s = document.createElement("span");
-    s.className = "pastille";
-    s.style.margin = "14px 0 0 10px";
-    s.textContent = "Version bêta";
-    p.append(s);
+  const adresse = adresseWindows(fiche);
+  if (!adresse) return;
+  const zoneDuLien = document.getElementById("appliLien");
+  zoneDuLien.textContent = "";
+  const lien = document.createElement("a");
+  lien.className = "bouton";
+  lien.href = adresse;
+  lien.textContent = "Télécharger Glacis " + versionCourte(fiche.version) + " pour Windows";
+  zoneDuLien.append(lien);
+  if (estBeta) {
+    const pastille = document.createElement("span");
+    pastille.className = "pastille";
+    pastille.style.margin = "14px 0 0 10px";
+    pastille.textContent = "Version bêta";
+    zoneDuLien.append(pastille);
   }
 })();
 
 /* Mouvements de la page. Sans script, ou en mouvements réduits, tout reste lisible et immobile. */
 (() => {
-  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const tous = (s, r = document) => [...r.querySelectorAll(s)];
-  const voir = (els, fn, o) => {
-    const io = new IntersectionObserver(es => es.forEach(e => fn(e, io)), o);
-    els.forEach(e => io.observe(e));
-    return io;
+  const mouvementsReduits = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const tous = (selecteur, racine = document) => [...racine.querySelectorAll(selecteur)];
+  // Appelle `quandVu(entree, observateur)` chaque fois qu'un des éléments entre ou sort de l'écran.
+  const observerLaVue = (elements, quandVu, options) => {
+    const observateur = new IntersectionObserver(
+      entrees => entrees.forEach(entree => quandVu(entree, observateur)),
+      options
+    );
+    elements.forEach(element => observateur.observe(element));
+    return observateur;
   };
 
   /* apparitions : une fois, quand l'élément entre dans l'écran */
-  voir(
+  observerLaVue(
     tous("[data-r],[data-ecran],[data-tuiles]"),
-    (e, io) => {
-      if (e.isIntersecting) {
-        e.target.classList.add("vu");
-        io.unobserve(e.target);
+    (entree, observateur) => {
+      if (entree.isIntersecting) {
+        entree.target.classList.add("apparu");
+        observateur.unobserve(entree.target);
       }
     },
     { threshold: 0.18, rootMargin: "0px 0px -6% 0px" }
   );
-  tous("[data-tuiles] li").forEach((li, i) => li.style.setProperty("--i", i));
+  tous("[data-tuiles] li").forEach((tuile, rang) => tuile.style.setProperty("--i", rang));
 
   /* films : ils ne jouent que visibles ; bouton pause sur chacun */
-  const PAUSE =
+  const ICONE_PAUSE =
     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>';
-  const LIRE =
+  const ICONE_LIRE =
     '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13a1 1 0 0 0 1.500.900l10.500-6.500a1 1 0 0 0 0-1.700L9.500 4.600A1 1 0 0 0 8 5.500z"/></svg>';
-  const jouer = v => {
-    if (v.dataset.arret || (calme && !v.dataset.voulu)) return;
-    if (v.parentElement.classList.contains("pile") && !v.classList.contains("ici")) return;
-    const p = v.play();
-    if (p) p.catch(() => {});
+  // Lance un film, sauf s'il a été mis en pause à la main, si les mouvements sont réduits (il attend alors un clic), ou
+  // s'il est dans une pile d'images et n'est pas celui qu'on regarde.
+  const jouerFilm = film => {
+    if (film.dataset.arret || (mouvementsReduits && !film.dataset.voulu)) return;
+    if (film.parentElement.classList.contains("pile") && !film.classList.contains("ici")) return;
+    const lecture = film.play();
+    if (lecture) lecture.catch(() => {});
   };
-  tous("video[data-film]").forEach(v => {
-    v.controls = false; /* sans script, les commandes du navigateur restent */
-    const b = document.createElement("button");
-    b.className = "pause";
-    b.type = "button";
-    const maj = () => {
-      const a = v.paused;
-      b.innerHTML = a ? LIRE : PAUSE;
-      b.setAttribute("aria-label", a ? "Lire l'animation" : "Mettre l'animation en pause");
-      b.setAttribute("aria-pressed", String(!!v.dataset.arret));
+  tous("video[data-film]").forEach(film => {
+    film.controls = false; /* sans script, les commandes du navigateur restent */
+    const boutonPause = document.createElement("button");
+    boutonPause.className = "pause";
+    boutonPause.type = "button";
+    // Remet l'icône et le nom du bouton d'accord avec l'état du film.
+    const majBouton = () => {
+      const enPause = film.paused;
+      boutonPause.innerHTML = enPause ? ICONE_LIRE : ICONE_PAUSE;
+      boutonPause.setAttribute("aria-label", enPause ? "Lire l'animation" : "Mettre l'animation en pause");
+      boutonPause.setAttribute("aria-pressed", String(!!film.dataset.arret));
     };
-    b.onclick = () => {
-      if (v.paused) {
-        delete v.dataset.arret;
-        v.dataset.voulu = "1";
-        jouer(v);
+    boutonPause.onclick = () => {
+      if (film.paused) {
+        delete film.dataset.arret;
+        film.dataset.voulu = "1";
+        jouerFilm(film);
       } else {
-        v.dataset.arret = "1";
-        v.pause();
+        film.dataset.arret = "1";
+        film.pause();
       }
-      maj();
+      majBouton();
     };
-    v.addEventListener("play", maj);
-    v.addEventListener("pause", maj);
-    v.after(b);
-    maj();
+    film.addEventListener("play", majBouton);
+    film.addEventListener("pause", majBouton);
+    film.after(boutonPause);
+    majBouton();
   });
-  voir(
+  observerLaVue(
     tous("video[data-film]"),
-    e => {
-      const v = e.target;
-      v.dataset.vu = e.isIntersecting ? "1" : "";
-      if (e.isIntersecting && v.closest(".vue:not(.ici)") === null) jouer(v);
-      else v.pause();
+    entree => {
+      const film = entree.target;
+      film.dataset.vu = entree.isIntersecting ? "1" : "";
+      if (entree.isIntersecting && film.closest(".vue:not(.ici)") === null) jouerFilm(film);
+      else film.pause();
     },
     { threshold: 0.45 }
   );
 
   /* la journée : l'image suit le paragraphe qu'on lit */
-  tous("[data-defile]").forEach(d => {
-    const pas = tous(".pas", d),
-      imgs = tous(".pile > img, .pile > video", d);
-    voir(
-      pas,
-      e => {
-        if (!e.isIntersecting) return;
-        const i = pas.indexOf(e.target);
-        pas.forEach((p, k) => p.classList.toggle("ici", k === i));
-        imgs.forEach((m, k) => {
-          m.classList.toggle("ici", k === i);
-          if (m.tagName === "VIDEO") {
-            if (k === i) {
+  tous("[data-defile]").forEach(defilement => {
+    const paragraphes = tous(".pas", defilement),
+      images = tous(".pile > img, .pile > video", defilement);
+    observerLaVue(
+      paragraphes,
+      entree => {
+        if (!entree.isIntersecting) return;
+        const rangLu = paragraphes.indexOf(entree.target);
+        paragraphes.forEach((paragraphe, rang) => paragraphe.classList.toggle("ici", rang === rangLu));
+        images.forEach((image, rang) => {
+          image.classList.toggle("ici", rang === rangLu);
+          if (image.tagName === "VIDEO") {
+            if (rang === rangLu) {
               try {
-                m.currentTime = 0;
+                image.currentTime = 0;
               } catch {}
-              jouer(m);
-            } else m.pause();
+              jouerFilm(image);
+            } else image.pause();
           }
         });
       },
@@ -138,113 +147,122 @@
   });
 
   /* onglets : le choix actif se remplit puis passe au suivant, jusqu'au premier clic */
-  tous("[data-onglets]").forEach(z => {
-    const ong = tous("[role=tab]", z),
-      vues = ong.map(o => document.getElementById(o.getAttribute("aria-controls")));
-    let i = 0,
-      auto = !calme,
-      visible = false,
+  tous("[data-onglets]").forEach(groupe => {
+    const onglets = tous("[role=tab]", groupe),
+      volets = onglets.map(onglet => document.getElementById(onglet.getAttribute("aria-controls")));
+    let rangActif = 0,
+      enRotation = !mouvementsReduits,
+      estVisible = false,
       minuterie = 0;
-    const film = k => vues[k].querySelector("video");
-    const montrer = (k, depuisClic) => {
+    const filmDuVolet = rang => volets[rang].querySelector("video");
+    // Affiche le volet `rang` ; `depuisClic` : le focus suit (clavier), sinon rien ne bouge d'autre.
+    const montrerVolet = (rang, depuisClic) => {
       clearTimeout(minuterie);
-      const v0 = film(i);
-      if (v0) {
-        v0.pause();
+      const filmQuitte = filmDuVolet(rangActif);
+      if (filmQuitte) {
+        filmQuitte.pause();
       }
-      i = k;
-      ong.forEach((o, n) => {
-        const a = n === k;
-        o.setAttribute("aria-selected", String(a));
-        o.tabIndex = a ? 0 : -1;
-        o.classList.remove("tourne");
+      rangActif = rang;
+      onglets.forEach((onglet, autreRang) => {
+        const estChoisi = autreRang === rang;
+        onglet.setAttribute("aria-selected", String(estChoisi));
+        onglet.tabIndex = estChoisi ? 0 : -1;
+        onglet.classList.remove("tourne");
       });
-      vues.forEach((v, n) => v.classList.toggle("ici", n === k));
-      const v = film(k);
-      if (v) {
-        v.loop = !auto;
+      volets.forEach((volet, autreRang) => volet.classList.toggle("ici", autreRang === rang));
+      const film = filmDuVolet(rang);
+      if (film) {
+        film.loop = !enRotation;
         try {
-          v.currentTime = 0;
+          film.currentTime = 0;
         } catch {}
-        if (visible) jouer(v);
+        if (estVisible) jouerFilm(film);
       }
-      if (auto && visible) lancer();
-      if (depuisClic) ong[k].focus();
+      if (enRotation && estVisible) lancerLaRotation();
+      if (depuisClic) onglets[rang].focus();
     };
-    const lancer = () => {
+    // Remplit le témoin de l'onglet actif pendant la durée de son film, puis passe au suivant.
+    const lancerLaRotation = () => {
       clearTimeout(minuterie);
-      const o = ong[i],
-        v = film(i);
-      const duree = v && isFinite(v.duration) && v.duration ? v.duration : v ? 11 : 6;
-      o.style.setProperty("--duree", duree + "s");
-      o.classList.remove("tourne");
-      void o.offsetWidth;
-      o.classList.add("tourne");
-      minuterie = setTimeout(() => montrer((i + 1) % ong.length), duree * 1000 + 250);
+      const onglet = onglets[rangActif],
+        film = filmDuVolet(rangActif);
+      const duree = film && isFinite(film.duration) && film.duration ? film.duration : film ? 11 : 6;
+      onglet.style.setProperty("--duree", duree + "s");
+      onglet.classList.remove("tourne");
+      void onglet.offsetWidth; // pour que l'animation reparte à zéro
+      onglet.classList.add("tourne");
+      minuterie = setTimeout(() => montrerVolet((rangActif + 1) % onglets.length), duree * 1000 + 250);
     };
-    ong.forEach((o, n) => {
-      o.addEventListener("click", () => {
-        auto = false;
-        montrer(n, true);
+    onglets.forEach((onglet, rang) => {
+      onglet.addEventListener("click", () => {
+        enRotation = false;
+        montrerVolet(rang, true);
       });
-      o.addEventListener("keydown", e => {
-        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-        if (!d) return;
-        e.preventDefault();
-        auto = false;
-        montrer((n + d + ong.length) % ong.length, true);
+      onglet.addEventListener("keydown", evenement => {
+        const sens = evenement.key === "ArrowRight" ? 1 : evenement.key === "ArrowLeft" ? -1 : 0;
+        if (!sens) return;
+        evenement.preventDefault();
+        enRotation = false;
+        montrerVolet((rang + sens + onglets.length) % onglets.length, true);
       });
     });
-    voir(
-      [z],
-      e => {
-        visible = e.isIntersecting;
-        const v = film(i);
-        if (visible) {
-          if (v) {
-            v.loop = !auto;
-            jouer(v);
+    observerLaVue(
+      [groupe],
+      entree => {
+        estVisible = entree.isIntersecting;
+        const film = filmDuVolet(rangActif);
+        if (estVisible) {
+          if (film) {
+            film.loop = !enRotation;
+            jouerFilm(film);
           }
-          if (auto) lancer();
+          if (enRotation) lancerLaRotation();
         } else {
           clearTimeout(minuterie);
-          ong[i].classList.remove("tourne");
-          if (v) v.pause();
+          onglets[rangActif].classList.remove("tourne");
+          if (film) film.pause();
         }
       },
       { threshold: 0.35 }
     );
-    tous("video", z).forEach(v =>
-      v.addEventListener("loadedmetadata", () => {
-        if (auto && visible && v === film(i)) lancer();
+    tous("video", groupe).forEach(film =>
+      film.addEventListener("loadedmetadata", () => {
+        if (enRotation && estVisible && film === filmDuVolet(rangActif)) lancerLaRotation();
       })
     );
   });
 
   /* en chiffres : chaque nombre compte jusqu'à sa valeur quand le bandeau arrive */
-  if (!calme)
-    tous(".nombres").forEach(z => {
-      const els = tous("[data-compte]", z)
-        .map(e => {
-          const t = e.textContent.trim(),
-            d = (t.split(",")[1] || "").length;
-          return { e, t, d, v: parseFloat(t.replace(",", ".")) };
+  if (!mouvementsReduits)
+    tous(".nombres").forEach(bandeau => {
+      const nombres = tous("[data-compte]", bandeau)
+        .map(element => {
+          const texte = element.textContent.trim(),
+            decimales = (texte.split(",")[1] || "").length;
+          return { element, texte, decimales, valeur: parseFloat(texte.replace(",", ".")) };
         })
-        .filter(x => isFinite(x.v) && x.v > 0);
-      voir(
-        [z],
-        (en, io) => {
-          if (!en.isIntersecting) return;
-          io.disconnect();
-          const t0 = performance.now(),
-            D = 1300;
-          const pas = t => {
-            const k = Math.min(1, (t - t0) / D),
-              f = 1 - Math.pow(1 - k, 3);
-            els.forEach(x => (x.e.textContent = k < 1 ? (x.v * f).toFixed(x.d).replace(".", ",") : x.t));
-            if (k < 1) requestAnimationFrame(pas);
+        .filter(nombre => isFinite(nombre.valeur) && nombre.valeur > 0);
+      observerLaVue(
+        [bandeau],
+        (entree, observateur) => {
+          if (!entree.isIntersecting) return;
+          observateur.disconnect();
+          const debut = performance.now(),
+            DUREE_DU_COMPTE = 1300;
+          // À chaque image : la valeur affichée monte en ralentissant (courbe en cube) jusqu'au texte d'origine.
+          const avancer = maintenant => {
+            const avancement = Math.min(1, (maintenant - debut) / DUREE_DU_COMPTE),
+              progression = 1 - Math.pow(1 - avancement, 3);
+            nombres.forEach(
+              nombre =>
+                (nombre.element.textContent =
+                  avancement < 1
+                    ? (nombre.valeur * progression).toFixed(nombre.decimales).replace(".", ",")
+                    : nombre.texte)
+            );
+            if (avancement < 1) requestAnimationFrame(avancer);
           };
-          requestAnimationFrame(pas);
+          requestAnimationFrame(avancer);
         },
         { threshold: 0.5 }
       );
@@ -252,11 +270,12 @@
 
   /* la barre du haut : le chapitre qu'on lit */
   const liens = tous(".barre nav a"),
-    cibles = liens.map(a => document.querySelector(a.getAttribute("href")));
-  voir(
-    cibles.filter(Boolean),
-    e => {
-      if (e.isIntersecting) liens.forEach(a => a.classList.toggle("ici", a.getAttribute("href") === "#" + e.target.id));
+    chapitres = liens.map(lien => document.querySelector(lien.getAttribute("href")));
+  observerLaVue(
+    chapitres.filter(Boolean),
+    entree => {
+      if (entree.isIntersecting)
+        liens.forEach(lien => lien.classList.toggle("ici", lien.getAttribute("href") === "#" + entree.target.id));
     },
     { rootMargin: "-40% 0px -55% 0px" }
   );

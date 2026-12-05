@@ -78,7 +78,7 @@ utilisée en transparence s'écrit `rgba(var(--encre-rvb), 0.3)`, jamais avec se
 dans le travail `forme` de l'action : `prettier --check vitrine/page.css vitrine/page.js` (réglages `.prettierrc.json`,
 Prettier installé depuis `outils/prettier/`), et `outils/tests/test_page.py`, qui refuse une couleur écrite en dur de
 plus dans `page.css` hors de `:root` (plafond : 0, toutes sont des variables de `:root`), un `!important` de plus, ou une couleur dans
-`page.js`. Une nouvelle couleur s'écrit donc d'abord dans `:root` (ou `rgba(var(--blanc-rvb), 0.5)` pour une transparence) ; ne
+`page.js`, et un nom d'une ou deux lettres de plus dans `page.js` (plafond `NOMS_COURTS_JS_MAX`, qui ne fait que baisser ; il n'en reste que dans le voile et l'ouverture). Une nouvelle couleur s'écrit donc d'abord dans `:root` (ou `rgba(var(--blanc-rvb), 0.5)` pour une transparence) ; ne
 jamais relever les plafonds.
 
 La page n'a aucune dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur, hors la mesure
