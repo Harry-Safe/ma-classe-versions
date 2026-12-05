@@ -33,6 +33,10 @@ SITE = ICI / "_site"
 # moteurs de recherche.
 FICHIERS_DU_SITE = ("icone.svg", "404.html", "robots.txt", "sitemap.xml", "favicon.ico", "icone-192.png")
 EN_LIGNE = "https://glacis-classe.fr"
+# Version en ligne de démonstration (lien « Essayer en ligne » du bandeau) : dossier déposé par
+# build/publier-en-ligne.py du dépôt source, copié tel quel dans _site ; sa page reçoit la politique des pages Glacis.
+DOSSIER_ESSAYER = "essayer"
+PAGE_ESSAYER = DOSSIER_ESSAYER + "/index.html"
 IDENTIFIANT_LECTEUR = "Mozilla/5.0 (compatible; Glacis-publication/1.0; +https://glacis-classe.fr)"
 # Liste des clés publiques dans la page construite : « ADRESSE: "…/versions.json", CLES: ["…", "…"] » (MiseAJour).
 # l'adresse des fiches, puis la liste des clés ; entre les deux, des espaces et des commentaires /* … */ (la page de la
@@ -250,12 +254,15 @@ def main():
         if (ICI / nom).is_file():
             shutil.copyfile(ICI / nom, SITE / nom)
     if (ICI / "_headers").is_file():  # en-têtes de Cloudflare Pages, avec la politique de contenu
-        pages_glacis = sorted(
-            {x["url"] for e in canaux.values() for x in e["fichiers"].values() if x["url"].endswith(".html")}
-        )
+        pages_glacis = {x["url"] for e in canaux.values() for x in e["fichiers"].values() if x["url"].endswith(".html")}
+        if (ICI / PAGE_ESSAYER).is_file():
+            pages_glacis.add(PAGE_ESSAYER)
+        pages_glacis = sorted(pages_glacis)
         (SITE / "_headers").write_text(entetes(pages_glacis), encoding="utf-8")
     if (ICI / "vitrine").is_dir():
         shutil.copytree(ICI / "vitrine", SITE / "vitrine")  # images, films et polices de la page de présentation
+    if (ICI / DOSSIER_ESSAYER).is_dir():
+        shutil.copytree(ICI / DOSSIER_ESSAYER, SITE / DOSSIER_ESSAYER)  # version en ligne et ses aperçus
     if (ICI / "appli").is_dir():
         shutil.copytree(ICI / "appli", SITE / "appli")  # application Windows (latest.json + installateur signé)
     (SITE / "versions.json").write_text(json.dumps(fiche, ensure_ascii=False), encoding="utf-8")

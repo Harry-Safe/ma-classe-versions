@@ -62,9 +62,12 @@ def version_courte(version):
 
 
 def adresses(nom):
-    """Adresses sous lesquelles Cloudflare Pages sert une page : / et /index.html pour l'accueil, /nom et /nom.html sinon."""
+    """Adresses sous lesquelles Cloudflare Pages sert une page : / et /index.html pour l'accueil, /dossier/ et
+    /dossier/index.html pour la page d'accueil d'un dossier (essayer/index.html), /nom et /nom.html sinon."""
     if nom == "index.html":
         return ["/", "/index.html"]
+    if nom.endswith("/index.html"):
+        return ["/" + nom[: -len("index.html")], "/" + nom]
     return ["/" + nom[: -len(".html")], "/" + nom]
 
 

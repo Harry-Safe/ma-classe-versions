@@ -105,6 +105,19 @@ class PolitiqueDeGlacis(unittest.TestCase):
             self.assertIn("frame-ancestors 'self'", csp[0])
 
 
+    def test_bloc_de_la_version_en_ligne(self):
+        """La version en ligne (essayer/index.html) reçoit la politique des pages Glacis à /essayer/ et /essayer/index.html."""
+        with redirect_stdout(StringIO()):
+            texte = signer.entetes(["essai/Glacis.html", "essayer/index.html"])
+        from regles import entetes_pour, lire_entetes
+
+        regles_lues = lire_entetes(texte)
+        for adresse in ("/essayer/", "/essayer/index.html"):
+            csp = [v for n, v in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
+            self.assertEqual(len(csp), 1, adresse)
+            self.assertIn("frame-ancestors 'self'", csp[0])
+
+
 class Fiches(unittest.TestCase):
     def test_fiche_signee_verifiable(self):
         """La signature porte sur le texte exact de « contenu », comme l'application la vérifie."""

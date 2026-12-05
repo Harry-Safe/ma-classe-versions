@@ -223,6 +223,23 @@ strong {
   font-size: 0.95rem;
   margin-left: 6px;
 }
+/* « Essayer en ligne » : la version de démonstration (essayer/), à côté de « Télécharger », plus discrète que lui */
+.barre .essayer {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--bord);
+  background: rgba(var(--blanc-rvb), 0.75);
+  color: var(--bleu);
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+.barre .essayer:hover {
+  background: rgba(var(--blanc-rvb), 0.95);
+}
 /* sur un téléphone, la barre ne flotte plus : elle reste en haut de la page et s'en va avec elle */
 @media (max-width: 860px) {
   .barre nav {
@@ -238,11 +255,15 @@ strong {
     backdrop-filter: none;
     padding-inline: 4px;
   }
-  .barre .bouton {
+  .barre .bouton,
+  .barre .essayer {
     background: none;
     color: var(--bleu);
     box-shadow: none;
     padding: 8px 6px;
+  }
+  .barre .essayer {
+    border-color: transparent;
   }
 }
 

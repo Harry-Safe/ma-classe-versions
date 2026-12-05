@@ -36,6 +36,7 @@ class PagesEtEnTetes(unittest.TestCase):
     def test_adresses(self):
         self.assertEqual(regles.adresses("index.html"), ["/", "/index.html"])
         self.assertEqual(regles.adresses("coulisses.html"), ["/coulisses", "/coulisses.html"])
+        self.assertEqual(regles.adresses("essayer/index.html"), ["/essayer/", "/essayer/index.html"])
 
     def test_pages_existent(self):
         """Chaque page de PAGES existe à la racine du dépôt."""
