@@ -8,7 +8,7 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Contrôle préalable** : `origin/main` `3d04d4c` (rc.2 publiée) ; `SITE-GELE.md` présent ; dépôt source : branche `claude/version-en-ligne` (version en ligne, suite complète verte, 142 scénarios).
 - **Périmètre / chevauchements** : `index.html` (lien du bandeau), `vitrine/page.css` (style du lien, sans nouvelle couleur), `outils/regles.py` (adresses d'une page `dossier/index.html`), `outils/signer.py` (copie de `essayer/`, politique de contenu de sa page), leurs tests, `README.md`, `DOCUMENTATION.md` ; dossier déposé `essayer/` (par `build/publier-en-ligne.py` du dépôt source). Aucun fichier déposé par une autre publication n'est touché.
 - **Validation** : `python3 -m unittest discover -s outils/tests` : 72 tests (71 + 1 nouveau), OK ; `black --check outils` et `prettier --check` : propres ; aperçu local (serveur HTTP) : lien visible à 1366 px et sur téléphone, `/essayer/` s'ouvre sur la classe de démonstration, aperçus affichés.
-- **Livraison / état** : poussé sur `claude/essayer-en-ligne`, **pas sur `main`, rien publié** ; la mise en ligne demandera un dégel ponctuel sur une phrase de Franck.
+- **Livraison / état** : Franck, 5 décembre, 15 h 40, choisit « Dégel ponctuel et publier ». Dépôt source : version en ligne réunie dans `essai` (`cb1520f`) puis redéposée dans `essayer/` ; envoyé sur `main` par avance rapide avec le retrait de `SITE-GELE.md` (`52b3af5`, action 47532071601, en attente du clic « Approve and deploy » de Franck) ; `SITE-GELE.md` remis aussitôt.
 
 ## 2026-12-05 — Claude — Publication de la version candidate 6.0.0-rc.2, dégel ponctuel — branche `claude/publier-rc2`
 
