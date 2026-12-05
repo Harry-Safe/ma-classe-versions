@@ -70,7 +70,7 @@ def ecarts(avant, apres):
     """Fichiers ajoutés, retirés et modifiés entre deux séries d'empreintes."""
     ajoutes = sorted(set(apres) - set(avant))
     retires = sorted(set(avant) - set(apres))
-    modifies = sorted(f for f in set(avant) & set(apres) if avant[f] != apres[f])
+    modifies = sorted(fichier for fichier in set(avant) & set(apres) if avant[fichier] != apres[fichier])
     return ajoutes, retires, modifies
 
 

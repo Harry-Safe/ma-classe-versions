@@ -46,8 +46,8 @@ MOTIF_CLES = re.compile(r'versions\.json",(?:\s|/\*[\s\S]*?\*/)*CLES:\s*\[([^\]]
 
 def cles_de_la_page(html):
     """Clés publiques (base64) acceptées par une page de Glacis, ou None si la page n'a pas de module de mise à jour."""
-    m = MOTIF_CLES.search(html)
-    return None if m is None else re.findall(r'"([A-Za-z0-9+/=]+)"', m.group(1))
+    correspondance = MOTIF_CLES.search(html)
+    return None if correspondance is None else re.findall(r'"([A-Za-z0-9+/=]+)"', correspondance.group(1))
 
 
 def cle_publique(k):
@@ -60,8 +60,8 @@ def page_en_ligne(chemin):
     # Cloudflare refuse (403) l'identifiant par défaut de Python : on se présente comme un navigateur, avec notre nom.
     demande = urllib.request.Request(f"{EN_LIGNE}/{chemin}", headers={"User-Agent": IDENTIFIANT_LECTEUR})
     try:
-        with urllib.request.urlopen(demande, timeout=30) as r:
-            return r.read().decode("utf-8")
+        with urllib.request.urlopen(demande, timeout=30) as reponse:
+            return reponse.read().decode("utf-8")
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
@@ -74,9 +74,9 @@ def controler_cle(k, dossiers, lire_en_ligne=page_en_ligne):
     """Arrête tout si une page (du dépôt ou en ligne) n'accepterait pas les fiches signées avec cette clé."""
     publique = cle_publique(k)
     vues = 0
-    for c in dossiers:
-        for page in sorted((ICI / c).glob("*.html")):
-            chemin = f"{c}/{page.name}"
+    for dossier_de_canal in dossiers:
+        for page in sorted((ICI / dossier_de_canal).glob("*.html")):
+            chemin = f"{dossier_de_canal}/{page.name}"
             for origine, html in (("dépôt", page.read_text(encoding="utf-8")), ("en ligne", lire_en_ligne(chemin))):
                 cles = None if html is None else cles_de_la_page(html)
                 if cles is None:
@@ -105,12 +105,14 @@ def fiche_signee(format_, contenu, cle):
 
 def essai_suit_stable(canaux, quoi):
     """Canal d'essai remplacé par la version stable quand celle-ci est au moins aussi récente (voir l'en-tête)."""
-    st, es = canaux.get("stable"), canaux.get("essai")
-    if st and (not es or ordre_version(st["version"]) >= ordre_version(es["version"])):
-        canaux["essai"] = st
-        if es:
+    canal_stable, canal_essai = canaux.get("stable"), canaux.get("essai")
+    if canal_stable and (
+        not canal_essai or ordre_version(canal_stable["version"]) >= ordre_version(canal_essai["version"])
+    ):
+        canaux["essai"] = canal_stable
+        if canal_essai:
             print(
-                f"{quoi} : le canal d'essai annonce la version stable {st['version']} (essai {es['version']} dépassé)"
+                f"{quoi} : le canal d'essai annonce la version stable {canal_stable['version']} (essai {canal_essai['version']} dépassé)"
             )
     return canaux
 
@@ -185,11 +187,11 @@ def entetes(pages_glacis=()):
 
 def verifier_fichier(origine, x):
     """Arrête tout si le fichier annoncé par une fiche (adresse, taille, SHA-256) manque ou diffère : rien n'est publié."""
-    p = ICI / x["url"]
-    if not p.is_file():
+    chemin = ICI / x["url"]
+    if not chemin.is_file():
         sys.exit(f"{origine} : fichier absent {x['url']}")
-    b = p.read_bytes()
-    if hashlib.sha256(b).hexdigest() != x["sha256"] or len(b) != x["taille"]:
+    contenu = chemin.read_bytes()
+    if hashlib.sha256(contenu).hexdigest() != x["sha256"] or len(contenu) != x["taille"]:
         sys.exit(f"{origine} : {x['url']} ne correspond pas à son empreinte")
 
 
@@ -198,26 +200,26 @@ def catalogue_applis(k):
     signé, au même format que versions.json mais de type « applis » ; seuls les paquets annoncés sont mis en ligne."""
     applis, paquets, resume = [], set(), []
     dossier = ICI / "applis" / "entrees"
-    for f in sorted(dossier.glob("*.json")) if dossier.is_dir() else []:
-        e = json.loads(f.read_text(encoding="utf-8"))
-        if e.get("id") != f.stem or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", f.stem):
-            sys.exit(f"{f.name} : identifiant d'appli invalide")
-        for canal, c in (e.get("canaux") or {}).items():
+    for fiche_entree in sorted(dossier.glob("*.json")) if dossier.is_dir() else []:
+        e = json.loads(fiche_entree.read_text(encoding="utf-8"))
+        if e.get("id") != fiche_entree.stem or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,40}", fiche_entree.stem):
+            sys.exit(f"{fiche_entree.name} : identifiant d'appli invalide")
+        for canal, canal_de_appli in (e.get("canaux") or {}).items():
             if canal not in ("stable", "essai"):
-                sys.exit(f"{f.name} : canal inconnu {canal}")
-            x = c["fichier"]
+                sys.exit(f"{fiche_entree.name} : canal inconnu {canal}")
+            x = canal_de_appli["fichier"]
             if not x["url"].startswith("applis/paquets/"):
-                sys.exit(f"{f.name} : paquet hors de applis/paquets/")
-            verifier_fichier(f.name, x)
+                sys.exit(f"{fiche_entree.name} : paquet hors de applis/paquets/")
+            verifier_fichier(fiche_entree.name, x)
             paquets.add(x["url"])
-            resume.append(f"{e['id']} {c['version']} ({canal})")
+            resume.append(f"{e['id']} {canal_de_appli['version']} ({canal})")
         if e.get("canaux"):
             applis.append({**e, "canaux": essai_suit_stable(dict(e["canaux"]), e["id"])})
     contenu = json.dumps({"type": "applis", "applis": applis}, ensure_ascii=False, separators=(",", ":"))
     fiche = fiche_signee("ma-classe-applis", contenu, k)
-    for u in sorted(paquets):
-        (SITE / u).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ICI / u, SITE / u)
+    for paquet in sorted(paquets):
+        (SITE / paquet).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ICI / paquet, SITE / paquet)
     (SITE / "applis.json").write_text(json.dumps(fiche, ensure_ascii=False), encoding="utf-8")
     print("applis.json signé :", ", ".join(resume) or "aucune appli")
 
@@ -231,11 +233,11 @@ def main():
         )
     k = Ed25519PrivateKey.from_private_bytes(base64.b64decode(cle))
     canaux = {}
-    for f in sorted((ICI / "entrees").glob("*.json")):
-        e = json.loads(f.read_text(encoding="utf-8"))
-        for ed, x in e["fichiers"].items():
-            verifier_fichier(f.name, x)
-        canaux[f.stem] = e
+    for fiche_entree in sorted((ICI / "entrees").glob("*.json")):
+        e = json.loads(fiche_entree.read_text(encoding="utf-8"))
+        for nom_de_fichier, x in e["fichiers"].items():
+            verifier_fichier(fiche_entree.name, x)
+        canaux[fiche_entree.stem] = e
     if not canaux:
         sys.exit("aucune version à publier (entrees/*.json)")
     if "stable" not in canaux:
@@ -248,8 +250,8 @@ def main():
     fiche = fiche_signee("ma-classe-versions", contenu, k)
     shutil.rmtree(SITE, ignore_errors=True)
     SITE.mkdir()
-    for c in dossiers:
-        shutil.copytree(ICI / c, SITE / c)
+    for dossier_de_canal in dossiers:
+        shutil.copytree(ICI / dossier_de_canal, SITE / dossier_de_canal)
     for nom in PAGES + FICHIERS_DU_SITE:
         if (ICI / nom).is_file():
             shutil.copyfile(ICI / nom, SITE / nom)
@@ -266,7 +268,10 @@ def main():
     if (ICI / "appli").is_dir():
         shutil.copytree(ICI / "appli", SITE / "appli")  # application Windows (latest.json + installateur signé)
     (SITE / "versions.json").write_text(json.dumps(fiche, ensure_ascii=False), encoding="utf-8")
-    print("versions.json signé :", ", ".join(f"{c} {e['version']}" for c, e in canaux.items()))
+    print(
+        "versions.json signé :",
+        ", ".join(f"{dossier_de_canal} {e['version']}" for dossier_de_canal, e in canaux.items()),
+    )
     catalogue_applis(k)
 
 

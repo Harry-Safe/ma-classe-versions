@@ -28,24 +28,24 @@ PAQUET = ICI / "paquet"
 
 def sortie(**valeurs):
     """Sorties d'étape GitHub (et affichage pour le journal de l'action)."""
-    for k, v in valeurs.items():
-        print(f"{k} = {v}")
+    for k, valeur in valeurs.items():
+        print(f"{k} = {valeur}")
     if os.environ.get("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            for k, v in valeurs.items():
-                f.write(f"{k}={v}\n")
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fichier_de_sortie:
+            for k, valeur in valeurs.items():
+                fichier_de_sortie.write(f"{k}={valeur}\n")
 
 
 def fiche(canal):
     """La fiche appli/<…>/latest.json du canal et le nom de l'installateur qu'elle annonce (None, None sans fiche)."""
-    p = ICI / "appli" / SOUS[canal] / "latest.json"
-    if not p.exists():
+    chemin = ICI / "appli" / SOUS[canal] / "latest.json"
+    if not chemin.exists():
         return None, None
-    f = json.loads(p.read_text(encoding="utf-8"))
-    return f, f["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
+    contenu = json.loads(chemin.read_text(encoding="utf-8"))
+    return contenu, contenu["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
 
 
-def controler(canal, f):
+def controler(canal, fiche_appli):
     """La coquille existe ; la page publiée sur le canal est bien la version annoncée pour l'application."""
     coquille = ICI / "coquille" / canal
     if not (coquille / "tauri" / "src-tauri" / "tauri.conf.json").exists():
@@ -53,43 +53,43 @@ def controler(canal, f):
             f"{canal} : ni installateur dans appli/{SOUS[canal]} ni coquille dans coquille/{canal}/ (build/publier-appli.py)"
         )
     entree = json.loads((ICI / "entrees" / f"{canal}.json").read_text(encoding="utf-8"))
-    if trois_nombres(entree["version"]) != f["version"]:
+    if trois_nombres(entree["version"]) != fiche_appli["version"]:
         sys.exit(
-            f"{canal} : pages en {entree['version']}, application annoncée en {f['version']} : publier les deux ensemble"
+            f"{canal} : pages en {entree['version']}, application annoncée en {fiche_appli['version']} : publier les deux ensemble"
         )
     page = ICI / entree["fichiers"]["classe"]["url"]
-    b = page.read_bytes()
-    if hashlib.sha256(b).hexdigest() != entree["fichiers"]["classe"]["sha256"]:
+    contenu_de_la_page = page.read_bytes()
+    if hashlib.sha256(contenu_de_la_page).hexdigest() != entree["fichiers"]["classe"]["sha256"]:
         sys.exit(f"{canal} : {page.name} ne correspond pas à son empreinte")
     # balise de version : « glacis-version » (Glacis) ou « ma-classe-version » (pages publiées avant le renommage)
     if not any(
-        f'<meta name="{nom}" content="{entree["version"]}">'.encode() in b[:4000]
+        f'<meta name="{nom}" content="{entree["version"]}">'.encode() in contenu_de_la_page[:4000]
         for nom in ("glacis-version", "ma-classe-version")
     ):
         sys.exit(f"{canal} : {page.name} n'est pas en version {entree['version']}")
-    return coquille, b
+    return coquille, contenu_de_la_page
 
 
-def cle_de_cache(canal, f, coquille, page):
+def cle_de_cache(canal, fiche_appli, coquille, page):
     """Clé du cache de fabrication : version annoncée, fichiers de la coquille et page. Tant qu'elle ne change pas,
     l'installateur déjà fabriqué est réutilisé (actions/cache)."""
-    h = hashlib.sha256(f["version"].encode())
-    for p in sorted(x for x in coquille.rglob("*") if x.is_file()):
-        h.update(p.relative_to(coquille).as_posix().encode())
-        h.update(p.read_bytes())
+    h = hashlib.sha256(fiche_appli["version"].encode())
+    for fichier in sorted(x for x in coquille.rglob("*") if x.is_file()):
+        h.update(fichier.relative_to(coquille).as_posix().encode())
+        h.update(fichier.read_bytes())
     h.update(page)
     return h.hexdigest()[:32]
 
 
 def plan(canal):
     """Faut-il fabriquer l'installateur du canal ? Écrit les sorties fabriquer, cle et nom (ou raison) de l'étape."""
-    f, nom = fiche(canal)
-    if f is None:
+    fiche_appli, nom = fiche(canal)
+    if fiche_appli is None:
         return sortie(fabriquer="non", raison=f"pas d'application sur le canal {canal}")
     if (ICI / "appli" / SOUS[canal] / nom).exists():
         return sortie(fabriquer="non", raison=f"{nom} déjà dans le dépôt (ancien fonctionnement)")
-    coquille, page = controler(canal, f)
-    sortie(fabriquer="oui", cle=cle_de_cache(canal, f, coquille, page), nom=nom)
+    coquille, page = controler(canal, fiche_appli)
+    sortie(fabriquer="oui", cle=cle_de_cache(canal, fiche_appli, coquille, page), nom=nom)
 
 
 def lancer(commande, dossier):
@@ -100,42 +100,42 @@ def lancer(commande, dossier):
 
 def preparer(canal):
     """construction/ = la coquille du canal, sa page en tauri/www/index.html, la version annoncée dans Tauri et Cargo."""
-    f, nom = fiche(canal)
-    if f is None:
+    fiche_appli, nom = fiche(canal)
+    if fiche_appli is None:
         sys.exit(f"pas d'application sur le canal {canal}")
-    coquille, page = controler(canal, f)
-    v = f["version"]
+    coquille, page = controler(canal, fiche_appli)
+    version = fiche_appli["version"]
     shutil.rmtree(CONSTRUCTION, ignore_errors=True)
     shutil.copytree(coquille, CONSTRUCTION)
     (TAURI / "www").mkdir(exist_ok=True)
     (TAURI / "www" / "index.html").write_bytes(page)
     conf = TAURI / "src-tauri" / "tauri.conf.json"
-    c = json.loads(conf.read_text(encoding="utf-8"))
-    c["version"] = v
-    conf.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    configuration = json.loads(conf.read_text(encoding="utf-8"))
+    configuration["version"] = version
+    conf.write_text(json.dumps(configuration, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     cargo = TAURI / "src-tauri" / "Cargo.toml"
     cargo.write_text(
-        re.sub(r'(?m)^version = "[^"]*"', f'version = "{v}"', cargo.read_text(encoding="utf-8"), count=1),
+        re.sub(r'(?m)^version = "[^"]*"', f'version = "{version}"', cargo.read_text(encoding="utf-8"), count=1),
         encoding="utf-8",
     )
     verrou = TAURI / "src-tauri" / "Cargo.lock"  # même numéro dans Cargo.lock : la compilation se fait avec --locked
     nom = re.search(r'(?m)^name = "([^"]+)"', cargo.read_text(encoding="utf-8")).group(1)
-    t, n = re.subn(
+    texte_modifie, n = re.subn(
         rf'(\[\[package\]\]\nname = "{re.escape(nom)}"\nversion = )"[^"]*"',
-        rf'\g<1>"{v}"',
+        rf'\g<1>"{version}"',
         verrou.read_text(encoding="utf-8"),
         count=1,
     )
     if n != 1:
         sys.exit(f"{canal} : paquet {nom} introuvable dans Cargo.lock")
-    verrou.write_text(t, encoding="utf-8")
+    verrou.write_text(texte_modifie, encoding="utf-8")
     print(f"{canal} : construction/ prête pour {nom} (page {len(page) // 1024} Ko)")
 
 
 def compiler(canal):
     """Fabrique l'installateur avec Tauri dans construction/ (dépendances fixées) et le range dans paquet/<nom>."""
-    f, nom = fiche(canal)
-    v = f["version"]
+    fiche_appli, nom = fiche(canal)
+    version = fiche_appli["version"]
     # dépendances fixées (lot C de l'audit de sécurité) : npm ci depuis package-lock.json (versions et empreintes), sans
     # scripts d'installation ; cargo --locked : rien d'autre que Cargo.lock. Une coquille publiée avant le lot C n'a pas
     # de package-lock.json : npm install, comme avant (stable 5.2.0, déjà fabriquée et gardée en cache).
@@ -145,9 +145,9 @@ def compiler(canal):
         print("::warning::coquille sans package-lock.json : npm install sans empreintes")
         lancer("npm install --no-audit --no-fund", TAURI)
     lancer("npx tauri build --bundles nsis -- --locked", TAURI)
-    faits = list((TAURI / "src-tauri" / "target" / "release" / "bundle" / "nsis").glob(f"*_{v}_x64-setup.exe"))
+    faits = list((TAURI / "src-tauri" / "target" / "release" / "bundle" / "nsis").glob(f"*_{version}_x64-setup.exe"))
     if len(faits) != 1:
-        sys.exit(f"installateur {v} introuvable après la fabrication : {faits}")
+        sys.exit(f"installateur {version} introuvable après la fabrication : {faits}")
     shutil.rmtree(PAQUET, ignore_errors=True)
     PAQUET.mkdir()
     shutil.copyfile(faits[0], PAQUET / nom)
@@ -157,12 +157,19 @@ def compiler(canal):
 def placer(dossier):
     """Après outils/signer.py (qui a préparé _site/) : chaque installateur fabriqué rejoint sa fiche."""
     for canal in SOUS:
-        f, nom = fiche(canal)
-        if f is None:
+        fiche_appli, nom = fiche(canal)
+        if fiche_appli is None:
             continue
         # un seul installateur téléchargé (un seul canal fabriqué) : actions/download-artifact le pose directement dans
         # <dossier>, sans le sous-dossier appli-<canal> qu'il crée quand il y en a plusieurs
-        source = next((s for s in (Path(dossier) / f"appli-{canal}" / nom, Path(dossier) / nom) if s.is_file()), None)
+        source = next(
+            (
+                candidat
+                for candidat in (Path(dossier) / f"appli-{canal}" / nom, Path(dossier) / nom)
+                if candidat.is_file()
+            ),
+            None,
+        )
         if source is None:
             continue
         dest = ICI / "_site" / "appli" / SOUS[canal] / nom
@@ -174,24 +181,24 @@ def placer(dossier):
 
 def controler_installateurs(site=None):
     """Chaque fiche latest.json de _site/appli/ a son installateur à côté d'elle ; sinon arrêt avec le fichier manquant."""
-    for f in sorted(((site or ICI / "_site") / "appli").rglob("latest.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        exe = f.parent / d["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
+    for fichier_latest in sorted(((site or ICI / "_site") / "appli").rglob("latest.json")):
+        contenu = json.loads(fichier_latest.read_text(encoding="utf-8"))
+        exe = fichier_latest.parent / contenu["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
         if not exe.is_file():
             sys.exit(f"{exe} manquant")
-        print(f"{f.parent} : {d['version']} -> {exe.name} ({exe.stat().st_size} octets)")
+        print(f"{fichier_latest.parent} : {contenu['version']} -> {exe.name} ({exe.stat().st_size} octets)")
 
 
 def main():
     """Lit la commande (voir l'en-tête) et lance l'étape demandée."""
-    a = sys.argv[1:]
-    if a[:1] == ["--placer"] and len(a) == 2:
-        return placer(a[1])
-    if a == ["--controler"]:
+    arguments = sys.argv[1:]
+    if arguments[:1] == ["--placer"] and len(arguments) == 2:
+        return placer(arguments[1])
+    if arguments == ["--controler"]:
         return controler_installateurs()
-    if len(a) != 2 or a[0] not in SOUS or a[1] not in ("--plan", "--preparer", "--compiler"):
+    if len(arguments) != 2 or arguments[0] not in SOUS or arguments[1] not in ("--plan", "--preparer", "--compiler"):
         sys.exit(__doc__)
-    {"--plan": plan, "--preparer": preparer, "--compiler": compiler}[a[1]](a[0])
+    {"--plan": plan, "--preparer": preparer, "--compiler": compiler}[arguments[1]](arguments[0])
 
 
 if __name__ == "__main__":

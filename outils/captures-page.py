@@ -81,25 +81,31 @@ def charger_images(page):
     même page peuvent différer."""
     page.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; })")
     page.wait_for_function("[...document.images].every(i => i.complete)", timeout=20000)
-    page.evaluate("""() => Promise.all([...document.querySelectorAll('video')]
+    page.evaluate(
+        """() => Promise.all([...document.querySelectorAll('video')]
             .filter(v => v.preload !== 'none')
             .map(v => new Promise(fini => {
                 const montrer = () => { v.addEventListener('seeked', () => requestAnimationFrame(() =>
                         requestAnimationFrame(fini)), { once: true }); v.pause(); v.currentTime = 0; };
                 v.readyState >= 2 ? montrer() : v.addEventListener('loadeddata', montrer, { once: true });
                 setTimeout(fini, 5000);
-            })))""")
+            })))"""
+    )
 
 
 def vues(page, dossier, largeur_nom):
     """Une capture d'écran par section et par étape de la journée, dans l'ordre de la page, en descendant."""
-    cibles = page.evaluate("""() => [...document.querySelectorAll('main > section[id], [data-defile] .pas')]
-            .map((e, i) => { e.dataset.capture = i; return [i, e.id || ('pas-' + i)]; })""")
+    cibles = page.evaluate(
+        """() => [...document.querySelectorAll('main > section[id], [data-defile] .pas')]
+            .map((e, i) => { e.dataset.capture = i; return [i, e.id || ('pas-' + i)]; })"""
+    )
     for index, nom in cibles:
-        page.evaluate(f"""() => {{ const e = document.querySelector('[data-capture="{index}"]');
+        page.evaluate(
+            f"""() => {{ const e = document.querySelector('[data-capture="{index}"]');
                 const haut = e.matches('.pas') ? e.getBoundingClientRect().top + scrollY - innerHeight / 2 + e.offsetHeight / 2
                                                : e.getBoundingClientRect().top + scrollY;
-                scrollTo(0, Math.max(0, haut)); }}""")
+                scrollTo(0, Math.max(0, haut)); }}"""
+        )
         page.wait_for_timeout(900)
         page.screenshot(path=str(dossier / f"{largeur_nom}_vue-{index:02d}-{nom}.png"), animations="disabled")
 
@@ -110,8 +116,8 @@ def prendre(nom):
     dossier.mkdir(parents=True, exist_ok=True)
     serveur, adresse = servir()
     options = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
-    with sync_playwright() as p:
-        navigateur = p.chromium.launch(**options)
+    with sync_playwright() as playwright:
+        navigateur = playwright.chromium.launch(**options)
         for largeur_nom, largeur in LARGEURS.items():
             contexte = navigateur.new_context(
                 viewport={"width": largeur, "height": HAUTEUR_ECRAN},
@@ -167,8 +173,8 @@ def politique():
     racine = adresse.rsplit("/", 1)[0]
     options = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
     propre = True
-    with sync_playwright() as p:
-        navigateur = p.chromium.launch(**options)
+    with sync_playwright() as playwright:
+        navigateur = playwright.chromium.launch(**options)
         for nom in PAGES:
             for mouvement in ("no-preference", "reduce"):
                 contexte = navigateur.new_context(
@@ -183,15 +189,15 @@ def politique():
                 page.on("pageerror", lambda e: erreurs.append(str(e)))
                 page.on(
                     "console",
-                    lambda m: m.type == "error"
-                    and not m.text.startswith("Failed to load resource")
-                    and erreurs.append(m.text),
+                    lambda message: message.type == "error"
+                    and not message.text.startswith("Failed to load resource")
+                    and erreurs.append(message.text),
                 )
                 page.on(
                     "response",
-                    lambda r: r.status >= 400
-                    and not r.url.endswith(ATTENDUES_ABSENTES)
-                    and erreurs.append(f"{r.status} {r.url.replace(racine, '')}"),
+                    lambda reponse: reponse.status >= 400
+                    and not reponse.url.endswith(ATTENDUES_ABSENTES)
+                    and erreurs.append(f"{reponse.status} {reponse.url.replace(racine, '')}"),
                 )
                 reponse = page.goto(f"{racine}/{nom}")
                 csp = (reponse.headers.get("content-security-policy") or "") if reponse else ""
@@ -213,26 +219,30 @@ def politique():
 
 def comparer(avant, apres):
     """Écart, image par image, entre deux séries ; renvoie vrai si tout est identique."""
-    noms_avant = sorted(p.name for p in (TRAVAIL / avant).glob("*.png"))
-    noms_apres = sorted(p.name for p in (TRAVAIL / apres).glob("*.png"))
+    noms_avant = sorted(chemin.name for chemin in (TRAVAIL / avant).glob("*.png"))
+    noms_apres = sorted(chemin.name for chemin in (TRAVAIL / apres).glob("*.png"))
     identiques = noms_avant == noms_apres
     if not identiques:
         print(f"séries différentes : {sorted(set(noms_avant) ^ set(noms_apres))}")
     for nom in sorted(set(noms_avant) & set(noms_apres)):
-        a = Image.open(TRAVAIL / avant / nom).convert("RGB")
-        b = Image.open(TRAVAIL / apres / nom).convert("RGB")
-        if a.size != b.size:
-            print(f"{nom} : tailles différentes ({a.size[0]} × {a.size[1]} contre {b.size[0]} × {b.size[1]})")
+        image_avant = Image.open(TRAVAIL / avant / nom).convert("RGB")
+        image_apres = Image.open(TRAVAIL / apres / nom).convert("RGB")
+        if image_avant.size != image_apres.size:
+            print(
+                f"{nom} : tailles différentes ({image_avant.size[0]} × {image_avant.size[1]} contre {image_apres.size[0]} × {image_apres.size[1]})"
+            )
             identiques = False
             continue
-        difference = ImageChops.difference(a, b).convert("L")
+        difference = ImageChops.difference(image_avant, image_apres).convert("L")
         histogramme = difference.histogram()
         pixels = sum(histogramme[SEUIL_DE_BRUIT + 1 :])
         if pixels == 0:
             continue
         identiques = False
-        boite = difference.point(lambda v: 255 if v > SEUIL_DE_BRUIT else 0).getbbox()
-        print(f"{nom} : {pixels} pixels changés ({100 * pixels / (a.size[0] * a.size[1]):.3f} %), zone {boite}")
+        boite = difference.point(lambda valeur: 255 if valeur > SEUIL_DE_BRUIT else 0).getbbox()
+        print(
+            f"{nom} : {pixels} pixels changés ({100 * pixels / (image_avant.size[0] * image_avant.size[1]):.3f} %), zone {boite}"
+        )
     print(f"{len(noms_avant)} images comparées : {'toutes identiques (au bruit près)' if identiques else 'ÉCARTS'}")
     return identiques
 

@@ -25,25 +25,28 @@ LIEN = re.compile(r"\]\(([^)\s]+)\)")
 
 def decouper(texte):
     """(début du fichier avant la première entrée, [entrées dans l'ordre du fichier])."""
-    debuts = [m.start() for m in ENTREE.finditer(texte)]
+    debuts = [correspondance.start() for correspondance in ENTREE.finditer(texte)]
     if not debuts:
         return texte, []
-    entrees = [texte[a:b].rstrip("\n") + "\n" for a, b in zip(debuts, debuts[1:] + [len(texte)])]
+    entrees = [
+        texte[debut_de_entree:fin_de_entree].rstrip("\n") + "\n"
+        for debut_de_entree, fin_de_entree in zip(debuts, debuts[1:] + [len(texte)])
+    ]
     return texte[: debuts[0]], entrees
 
 
 def corriger_liens(entree):
     """Les liens relatifs écrits depuis la racine réécrits depuis historique/ (adresses et ancres inchangées)."""
 
-    def un(m):
-        cible = m.group(1)
+    def remplacer_un_lien(correspondance):
+        cible = correspondance.group(1)
         if re.match(r"[a-z]+:|#", cible):
-            return m.group(0)
+            return correspondance.group(0)
         chemin, _, ancre = cible.partition("#")
         nouveau = os.path.relpath(os.path.normpath(DOCS / chemin), ARCHIVES).replace(os.sep, "/")
         return "](" + nouveau + ("#" + ancre if ancre else "") + ")"
 
-    return LIEN.sub(un, entree)
+    return LIEN.sub(remplacer_un_lien, entree)
 
 
 def entete_archive(mois):
@@ -62,8 +65,8 @@ def ranger(voir=False):
         return 0
     par_mois = {}
     for e in a_ranger:
-        an, mois = ENTREE.match(e).groups()
-        par_mois.setdefault(f"{an}-{mois}", []).append(corriger_liens(e))
+        annee, mois = ENTREE.match(e).groups()
+        par_mois.setdefault(f"{annee}-{mois}", []).append(corriger_liens(e))
     for mois, liste in sorted(par_mois.items()):
         print(f"  {len(liste)} entrée(s) vers historique/journal-{mois}.md")
     if voir:

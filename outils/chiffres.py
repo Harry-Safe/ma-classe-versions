@@ -33,9 +33,9 @@ from regles import version_courte
 ICI = Path(__file__).resolve().parent.parent
 
 
-def avertir(m):
+def avertir(message):
     """Avertissement dans le journal de l'action (la valeur déjà écrite dans la page reste)."""
-    print(f"::warning::chiffres : {m}")
+    print(f"::warning::chiffres : {message}")
 
 
 def nombre(x, decimales=0):
@@ -43,20 +43,20 @@ def nombre(x, decimales=0):
     return f"{x:.{decimales}f}".replace(".", ",")
 
 
-def carte_appli(a):
+def carte_appli(appli):
     """La carte d'une appli dans la section « les applis » : icône, nom, catégorie, description (textes échappés)."""
     icone = (
-        a["icone"]
-        if str(a.get("icone", "")).startswith("data:image/")
-        else "data:image/svg+xml;base64," + base64.b64encode(str(a.get("icone", "")).encode("utf-8")).decode()
+        appli["icone"]
+        if str(appli.get("icone", "")).startswith("data:image/")
+        else "data:image/svg+xml;base64," + base64.b64encode(str(appli.get("icone", "")).encode("utf-8")).decode()
     )
-    c = a.get("couleur") or "#2f4fa8"
-    if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", c):
-        c = "#2f4fa8"
-    e = lambda t: html.escape(str(t or ""), quote=True)
+    couleur = appli.get("couleur") or "#2f4fa8"
+    if not re.fullmatch(r"#[0-9a-fA-F]{3,8}", couleur):
+        couleur = "#2f4fa8"
+    e = lambda texte: html.escape(str(texte or ""), quote=True)
     return (
-        f'\n        <li class="appli" style="--c:{c}"><img src="{icone}" alt="" width="76" height="76">'
-        f'<h3>{e(a["nom"])}</h3><span class="cat">{e(a.get("categorie"))}</span><p>{e(a.get("description"))}</p></li>'
+        f'\n        <li class="appli" style="--c:{couleur}"><img src="{icone}" alt="" width="76" height="76">'
+        f'<h3>{e(appli["nom"])}</h3><span class="cat">{e(appli.get("categorie"))}</span><p>{e(appli.get("description"))}</p></li>'
     )
 
 
@@ -64,55 +64,57 @@ def valeurs(site):
     """Ce que la page doit dire : canal, version, poids, empreinte et lien de l'installateur, applis, outils, rituels."""
     canal = "stable" if (ICI / "entrees" / "stable.json").is_file() else "essai"
     entree = json.loads((ICI / "entrees" / f"{canal}.json").read_text(encoding="utf-8"))
-    v = {"canal": canal, "version": version_courte(entree["version"])}
+    chiffres_du_canal = {"canal": canal, "version": version_courte(entree["version"])}
     exe = sorted((site / "appli" / SOUS[canal]).glob("*.exe")) if (site / "appli").is_dir() else []
     fiche = site / "appli" / SOUS[canal] / "latest.json"
     if exe:
-        v["poids"] = nombre(exe[-1].stat().st_size / 1048576, 1)
-        v["sha256"] = hashlib.sha256(exe[-1].read_bytes()).hexdigest()
+        chiffres_du_canal["poids"] = nombre(exe[-1].stat().st_size / 1048576, 1)
+        chiffres_du_canal["sha256"] = hashlib.sha256(exe[-1].read_bytes()).hexdigest()
         url = (
             json.loads(fiche.read_text(encoding="utf-8"))["platforms"]["windows-x86_64"]["url"]
             if fiche.is_file()
             else ""
         )
         if url.rsplit("/", 1)[-1] == exe[-1].name:
-            v["lien"] = url
+            chiffres_du_canal["lien"] = url
         else:
             avertir(f"{fiche.name} n'annonce pas {exe[-1].name} : lien de téléchargement inchangé")
     else:
         avertir(f"aucun installateur dans {site.name}/appli/{SOUS[canal]} : poids et lien inchangés")
     page = ICI / entree["fichiers"]["classe"]["url"]
     lus = compter(page)
-    v["applis"] = lus.pop("applis", None)
-    if v["applis"] is None:  # Chrome absent ou page illisible : lecture du texte de la page (pages d'avant le lot 13)
-        v["applis"] = applis(page)
-    v.update(lus)
-    return v
+    chiffres_du_canal["applis"] = lus.pop("applis", None)
+    if (
+        chiffres_du_canal["applis"] is None
+    ):  # Chrome absent ou page illisible : lecture du texte de la page (pages d'avant le lot 13)
+        chiffres_du_canal["applis"] = applis(page)
+    chiffres_du_canal.update(lus)
+    return chiffres_du_canal
 
 
-def appli_lue(a):
+def appli_lue(appli):
     """Ce que la carte d'une appli montre, tiré de son entrée dans APPLIS_INTEGREES (catégorie : dans sa fiche)."""
     try:
-        cat = json.loads(a.get("fiche") or "{}").get("categorie", "")
+        cat = json.loads(appli.get("fiche") or "{}").get("categorie", "")
     except ValueError:
         cat = ""
     champs = ("id", "nom", "version", "description", "couleur")
-    return {**{k: a.get(k) for k in champs}, "categorie": cat, "icone": a.get("icone", "")}
+    return {**{k: appli.get(k) for k in champs}, "categorie": cat, "icone": appli.get("icone", "")}
 
 
 def applis(page):
     """Secours sans Chrome : le tableau APPLIS_INTEGREES écrit en JSON dans le texte de la page (pages construites
     avant la restructuration du dépôt source, lot 13 ; les pages suivantes le rangent dans window.Glacis)."""
-    s = page.read_text(encoding="utf-8")
-    m = re.search(r"const APPLIS_INTEGREES = (?:/\*.*?\*/)?", s)
-    if not m:
+    source = page.read_text(encoding="utf-8")
+    declaration = re.search(r"const APPLIS_INTEGREES = (?:/\*.*?\*/)?", source)
+    if not declaration:
         return []
     try:
-        liste, _ = json.JSONDecoder().raw_decode(s[m.end() :])
+        liste, _ = json.JSONDecoder().raw_decode(source[declaration.end() :])
     except ValueError:
         avertir("APPLIS_INTEGREES illisible : applis inchangées")
         return []
-    return [appli_lue(a) for a in liste]
+    return [appli_lue(appli) for appli in liste]
 
 
 # Lignes ajoutées à la fin d'une copie de la page : elles lisent ce que Glacis expose (window.Glacis, ou directement les
@@ -148,8 +150,8 @@ def page_avec_sonde(texte):
 
 def ouvrir_dans_chrome(chrome, texte):
     """Ouvre `texte` (une page HTML) dans Chrome sans fenêtre et rend le DOM obtenu ; None si Chrome échoue (avertissement)."""
-    with tempfile.TemporaryDirectory() as t:
-        copie = Path(t) / "page.html"
+    with tempfile.TemporaryDirectory() as dossier_temporaire:
+        copie = Path(dossier_temporaire) / "page.html"
         copie.write_text(texte, encoding="utf-8")
         commande = [
             chrome,
@@ -157,7 +159,7 @@ def ouvrir_dans_chrome(chrome, texte):
             "--no-sandbox",
             "--disable-gpu",
             "--no-first-run",
-            f"--user-data-dir={t}/profil",
+            f"--user-data-dir={dossier_temporaire}/profil",
             "--virtual-time-budget=8000",
             "--dump-dom",
             copie.as_uri(),
@@ -172,16 +174,16 @@ def ouvrir_dans_chrome(chrome, texte):
 def lire_comptes(dom):
     """Les comptes écrits par la sonde dans le DOM rendu : {"outils": "17", "rituels": "6", "applis": [...]}, avec un
     avertissement pour ce qui manque ({} si la sonde n'a rien écrit)."""
-    m = re.search(r'<pre id="glacis-chiffres">(.*?)</pre>', dom)
-    if not m:
+    bloc = re.search(r'<pre id="glacis-chiffres">(.*?)</pre>', dom)
+    if not bloc:
         avertir("comptes absents de la page ouverte dans Chrome : outils, rituels et applis lus autrement ou inchangés")
         return {}
-    d = json.loads(html.unescape(m.group(1)))
-    lus = {k: str(d[k]) for k in ("outils", "rituels") if isinstance(d.get(k), int) and d[k] > 0}
+    donnees = json.loads(html.unescape(bloc.group(1)))
+    lus = {k: str(donnees[k]) for k in ("outils", "rituels") if isinstance(donnees.get(k), int) and donnees[k] > 0}
     if len(lus) < 2:
         avertir("outils ou rituels introuvables dans la page : valeurs inchangées")
-    if isinstance(d.get("applis"), list):
-        lus["applis"] = [appli_lue(a) for a in d["applis"]]
+    if isinstance(donnees.get("applis"), list):
+        lus["applis"] = [appli_lue(appli) for appli in donnees["applis"]]
     return lus
 
 
@@ -197,92 +199,96 @@ def compter(page):
     return {} if dom is None else lire_comptes(dom)
 
 
-def remplacer_comptes(s, v):
+def remplacer_comptes(page, chiffres):
     """Écrit les valeurs de `v` entre les repères <!--C:nom--> de la page `s` ; un repère sans valeur reste tel quel, un
     nom inconnu arrête tout."""
     inconnus = set()
 
-    def remplacer(m):
+    def remplacer(correspondance):
         """Écrit la valeur entre un repère <!--C:nom--> et <!--/C--> ; un repère sans valeur reste tel quel."""
-        if m.group(1) not in v:
-            inconnus.add(m.group(1))
-            return m.group(0)
-        return f"<!--C:{m.group(1)}-->{html.escape(v[m.group(1)])}<!--/C-->"
+        if correspondance.group(1) not in chiffres:
+            inconnus.add(correspondance.group(1))
+            return correspondance.group(0)
+        return f"<!--C:{correspondance.group(1)}-->{html.escape(chiffres[correspondance.group(1)])}<!--/C-->"
 
-    s = re.sub(r"<!--C:(\w+)-->(.*?)<!--/C-->", remplacer, s, flags=re.S)
+    page = re.sub(r"<!--C:(\w+)-->(.*?)<!--/C-->", remplacer, page, flags=re.S)
     if inconnus - {"poids", "outils", "rituels"}:
         sys.exit(f"index.html : repères inconnus {sorted(inconnus)}")
-    return s
+    return page
 
 
-def remplacer_bloc(s, nom, contenu):
+def remplacer_bloc(page, nom, contenu):
     """Remplace le contenu entre <!--NOM--> et <!--/NOM--> ; arrête tout si le repère manque ou est en double."""
-    s, n = re.subn(f"<!--{nom}-->.*?<!--/{nom}-->", lambda m: f"<!--{nom}-->{contenu}<!--/{nom}-->", s, flags=re.S)
+    page, n = re.subn(
+        f"<!--{nom}-->.*?<!--/{nom}-->", lambda correspondance: f"<!--{nom}-->{contenu}<!--/{nom}-->", page, flags=re.S
+    )
     if n != 1:
         sys.exit(f"index.html : repères <!--{nom}--> absents ou en double")
-    return s
+    return page
 
 
-def ecrire_telechargement(s, v):
+def ecrire_telechargement(page, chiffres):
     """Le lien de téléchargement et l'empreinte écrits dans la page (lisibles sans script), avec la pastille « bêta »."""
-    pastille = '<span class="pastille essai">Version bêta</span>' if v["canal"] == "essai" else ""
-    lien = html.escape(v["lien"], quote=True)
-    version = html.escape(v["version"])
-    s = remplacer_bloc(
-        s, "TELECHARGER", f'<a class="bouton" href="{lien}">Télécharger Glacis {version} pour Windows</a>{pastille}'
+    pastille = '<span class="pastille essai">Version bêta</span>' if chiffres["canal"] == "essai" else ""
+    lien = html.escape(chiffres["lien"], quote=True)
+    version = html.escape(chiffres["version"])
+    page = remplacer_bloc(
+        page, "TELECHARGER", f'<a class="bouton" href="{lien}">Télécharger Glacis {version} pour Windows</a>{pastille}'
     )
-    empreinte = f'Glacis {version} · {v["poids"]}&nbsp;Mo · empreinte SHA-256&nbsp;: <code>{v["sha256"]}</code>'
-    return remplacer_bloc(s, "EMPREINTE", empreinte)
+    empreinte = (
+        f'Glacis {version} · {chiffres["poids"]}&nbsp;Mo · empreinte SHA-256&nbsp;: <code>{chiffres["sha256"]}</code>'
+    )
+    return remplacer_bloc(page, "EMPREINTE", empreinte)
 
 
-def ecrire_applis(s, applis):
+def ecrire_applis(page, applis):
     """Les cartes des applis écrites entre les repères APPLIS, et la section « les applis » rendue visible."""
-    s, n = re.subn(
+    page, n = re.subn(
         r"<!--APPLIS-->.*?<!--/APPLIS-->",
-        lambda m: "<!--APPLIS-->" + "".join(map(carte_appli, applis)) + "\n      <!--/APPLIS-->",
-        s,
+        lambda correspondance: "<!--APPLIS-->" + "".join(map(carte_appli, applis)) + "\n      <!--/APPLIS-->",
+        page,
         flags=re.S,
     )
     if n != 1:
         sys.exit("index.html : repères <!--APPLIS--> absents ou en double")
-    s, n = re.subn(r'<section id="applis" hidden>', '<section id="applis">', s)
+    page, n = re.subn(r'<section id="applis" hidden>', '<section id="applis">', page)
     if n != 1:
         sys.exit('index.html : <section id="applis" hidden> absent')
-    return s
+    return page
 
 
-def ecrire_valeurs(s, v):
+def ecrire_valeurs(page, chiffres):
     """La page `s` avec toutes les valeurs de `v` écrites ; arrête tout si un script de la page a changé (la politique de
     contenu en calcule les empreintes)."""
-    scripts = re.findall(r"<script>(.*?)</script>", s, re.S)
-    s = remplacer_comptes(s, v)
-    if "lien" in v:
-        s = ecrire_telechargement(s, v)
-    if v["applis"]:
-        s = ecrire_applis(s, v["applis"])
-    if re.findall(r"<script>(.*?)</script>", s, re.S) != scripts:
+    scripts = re.findall(r"<script>(.*?)</script>", page, re.S)
+    page = remplacer_comptes(page, chiffres)
+    if "lien" in chiffres:
+        page = ecrire_telechargement(page, chiffres)
+    if chiffres["applis"]:
+        page = ecrire_applis(page, chiffres["applis"])
+    if re.findall(r"<script>(.*?)</script>", page, re.S) != scripts:
         sys.exit("chiffres : un script de la page a changé (politique de contenu)")
-    return s
+    return page
 
 
 def main():
     """Calcule les valeurs, puis les écrit entre les repères de _site/index.html (rien avec --montrer)."""
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--site", default="_site")
-    ap.add_argument("--montrer", action="store_true")
-    a = ap.parse_args()
-    site = (ICI / a.site) if not Path(a.site).is_absolute() else Path(a.site)
+    lecteur_d_arguments = argparse.ArgumentParser()
+    lecteur_d_arguments.add_argument("--site", default="_site")
+    lecteur_d_arguments.add_argument("--montrer", action="store_true")
+    arguments = lecteur_d_arguments.parse_args()
+    site = (ICI / arguments.site) if not Path(arguments.site).is_absolute() else Path(arguments.site)
     page = site / "index.html"
-    v = valeurs(site)
+    chiffres = valeurs(site)
     print(
         "chiffres :",
-        ", ".join(f"{k} = {len(x) if k == 'applis' else x[:16] if k == 'sha256' else x}" for k, x in v.items()),
+        ", ".join(f"{k} = {len(x) if k == 'applis' else x[:16] if k == 'sha256' else x}" for k, x in chiffres.items()),
     )
-    if a.montrer:
+    if arguments.montrer:
         return
-    page.write_text(ecrire_valeurs(page.read_text(encoding="utf-8"), v), encoding="utf-8")
+    page.write_text(ecrire_valeurs(page.read_text(encoding="utf-8"), chiffres), encoding="utf-8")
     nom = page.relative_to(ICI) if page.is_relative_to(ICI) else page
-    print(f"{nom} : chiffres de la version {v['version']} ({v['canal']}) écrits")
+    print(f"{nom} : chiffres de la version {chiffres['version']} ({chiffres['canal']}) écrits")
 
 
 if __name__ == "__main__":
