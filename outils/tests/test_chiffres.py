@@ -36,7 +36,7 @@ class Applis(unittest.TestCase):
         dossier = Path(tempfile.mkdtemp())
         page = dossier / "Glacis.html"
         page.write_text("<script>const APPLIS_INTEGREES = " + json.dumps([ECHECS]) + ";</script>", encoding="utf-8")
-        self.assertEqual([a["id"] for a in chiffres.applis(page)], ["echecs"])
+        self.assertEqual([appli["id"] for appli in chiffres.applis(page)], ["echecs"])
         page.write_text("<script>Glacis = {applisIntegrees: CONSTRUCTION.applisIntegrees}</script>", encoding="utf-8")
         self.assertEqual(chiffres.applis(page), [])
 
@@ -118,8 +118,8 @@ class EcritureDeLaPage(unittest.TestCase):
         self.assertNotIn("Version bêta", page)
 
     def test_sans_installateur_le_lien_reste(self):
-        v = {k: x for k, x in VALEURS.items() if k not in ("lien", "poids", "sha256")}
-        page = chiffres.ecrire_valeurs(PAGE, v)
+        valeurs_sans_telechargement = {k: x for k, x in VALEURS.items() if k not in ("lien", "poids", "sha256")}
+        page = chiffres.ecrire_valeurs(PAGE, valeurs_sans_telechargement)
         self.assertIn("<!--TELECHARGER-->x<!--/TELECHARGER-->", page)
 
     def test_repere_en_double_arrete(self):

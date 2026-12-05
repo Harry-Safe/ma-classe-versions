@@ -40,9 +40,9 @@ def duree_du_pas(numero):
     return round(numero * DUREE_IMAGE) - round((numero - 1) * DUREE_IMAGE)
 
 
-def lissage(t):
+def lissage(avancement):
     """Courbe d'un geste : départ et arrivée en douceur (t de 0 à 1)."""
-    return t * t * (3 - 2 * t)
+    return avancement * avancement * (3 - 2 * avancement)
 
 
 def cadre_autour(boite, marge, ratio, largeur, hauteur):
@@ -117,7 +117,7 @@ class Film:
         self.fige = True
         await self.page.evaluate(AVANCE, 0)
 
-    async def js(self, code):
+    async def evaluer_js(self, code):
         """Évalue une expression JavaScript dans la page et renvoie sa valeur."""
         return await self.page.evaluate(code)
 
@@ -142,22 +142,22 @@ class Film:
                 continue
             await self.photographier()
 
-    async def avancer(self, ms):
+    async def avancer(self, duree_ms):
         """Laisse passer `ms` millisecondes sans filmer (une page qui s'ouvre, un réglage hors champ)."""
-        await self.pas(round(ms / DUREE_IMAGE), photo=False)
+        await self.pas(round(duree_ms / DUREE_IMAGE), photo=False)
 
-    async def attendre(self, ms):
+    async def attendre(self, duree_ms):
         """Filme `ms` millisecondes sans geste."""
-        await self.pas(round(ms / DUREE_IMAGE))
+        await self.pas(round(duree_ms / DUREE_IMAGE))
 
-    async def vers(self, x, y, ms=600):
+    async def vers(self, x, y, duree_ms=600):
         """Déplace le pointeur jusqu'à (x, y) en `ms` millisecondes, en douceur."""
-        nombre = max(2, round(ms / DUREE_IMAGE))
-        x0, y0 = self.x, self.y
+        nombre = max(2, round(duree_ms / DUREE_IMAGE))
+        depart_x, depart_y = self.x, self.y
         for i in range(1, nombre + 1):
             e = lissage(i / nombre)
-            self.x = x0 + (x - x0) * e
-            self.y = y0 + (y - y0) * e
+            self.x = depart_x + (x - depart_x) * e
+            self.y = depart_y + (y - depart_y) * e
             await self.page.mouse.move(self.x, self.y)
             await self.pas()
 
@@ -176,9 +176,9 @@ class Film:
         """Filme de nouveau tout l'écran."""
         self.cadre = None
 
-    async def fichier(self, selecteur, chemin, ms=700):
+    async def fichier(self, selecteur, chemin, duree_ms=700):
         """Clic sur un bouton qui ouvre le choix d'un fichier : le fichier est fourni sans montrer la fenêtre du système."""
-        await self.vers(*(await self.centre(selecteur)), ms)
+        await self.vers(*(await self.centre(selecteur)), duree_ms)
         await self.attendre(150)
         for essai in range(3):
             try:
@@ -212,39 +212,39 @@ class Film:
         await self.page.mouse.up()
         await self.pas(2)
 
-    async def clic(self, selecteur=None, ms=600, apres=250):
+    async def clic(self, selecteur=None, duree_ms=600, apres=250):
         """Va au centre de l'élément (s'il est donné), clique, puis filme `apres` millisecondes."""
         if selecteur:
-            await self.vers(*(await self.centre(selecteur)), ms)
+            await self.vers(*(await self.centre(selecteur)), duree_ms)
         await self.attendre(120)
         await self.bas()
         await self.haut()
         await self.attendre(apres)
 
-    async def glisser(self, depart, arrivee, ms=800):
+    async def glisser(self, depart, arrivee, duree_ms=800):
         """Glisse de `depart` à `arrivee` (points de l'écran), bouton appuyé pendant `ms` millisecondes."""
         await self.vers(*depart, 500)
         await self.attendre(100)
         await self.bas()
-        await self.vers(*arrivee, ms)
+        await self.vers(*arrivee, duree_ms)
         await self.attendre(80)
         await self.haut()
 
-    async def tracer(self, points, ms=900):
+    async def tracer(self, points, duree_ms=900):
         """Trace un trait passant par `points`, bouton appuyé, `ms` millisecondes par segment."""
         await self.vers(*points[0], 500)
         await self.attendre(100)
         await self.bas()
         for point in points[1:]:
-            await self.vers(*point, ms)
+            await self.vers(*point, duree_ms)
         await self.attendre(80)
         await self.haut()
 
-    async def taper(self, texte, ms=70):
+    async def taper(self, texte, duree_ms=70):
         """Tape le texte lettre par lettre, `ms` millisecondes entre deux lettres."""
         for lettre in texte:
             await self.page.keyboard.type(lettre)
-            await self.attendre(ms)
+            await self.attendre(duree_ms)
 
 
 def commande_ffmpeg(images, sortie, largeur, qualite):

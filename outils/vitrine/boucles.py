@@ -50,25 +50,25 @@ def ffmpeg(*arguments):
     subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *arguments], check=True)
 
 
-def filtres(b):
+def filtres(boucle_choisie):
     """Recadrage et mise à l'échelle de la boucle, puis la même chaîne avec les fondus couleur papier."""
-    cadre = f"crop={b.largeur}:{b.hauteur}:{b.x}:{b.y},scale={b.taille[0]}:{b.taille[1]}:flags=lanczos"
-    duree = b.fin - b.debut
+    cadre = f"crop={boucle_choisie.largeur}:{boucle_choisie.hauteur}:{boucle_choisie.x}:{boucle_choisie.y},scale={boucle_choisie.taille[0]}:{boucle_choisie.taille[1]}:flags=lanczos"
+    duree = boucle_choisie.fin - boucle_choisie.debut
     fondus = f"fade=t=in:st=0:d={FONDU}:color={PAPIER},fade=t=out:st={duree - FONDU:.2f}:d={FONDU}:color={PAPIER}"
     return cadre, f"{cadre},{fondus}"
 
 
 def boucle(nom):
     """Écrit vitrine/boucles/<nom>.mp4 et son affiche <nom>.webp (l'image prise une demi-seconde avant la fin)."""
-    b = BOUCLES[nom]
-    film, a, d = b.film, b.debut, b.fin - b.debut
-    cadre, avec_fondus = filtres(b)
+    boucle_choisie = BOUCLES[nom]
+    film, debut, duree = boucle_choisie.film, boucle_choisie.debut, boucle_choisie.fin - boucle_choisie.debut
+    cadre, avec_fondus = filtres(boucle_choisie)
     SORTIE.mkdir(exist_ok=True)
     ffmpeg(
         "-ss",
-        str(a),
+        str(debut),
         "-t",
-        str(d),
+        str(duree),
         "-i",
         str(FILMS / f"{film}.mp4"),
         "-vf",
@@ -88,7 +88,7 @@ def boucle(nom):
     )
     ffmpeg(
         "-ss",
-        str(b.fin - 0.5),
+        str(boucle_choisie.fin - 0.5),
         "-i",
         str(FILMS / f"{film}.mp4"),
         "-frames:v",

@@ -65,8 +65,8 @@ class Rangement(unittest.TestCase):
         self.assertEqual(ranger.melange("#2f4fa8", "#ffffff", 1), "#2f4fa8")
 
     def test_tuile_echappe_le_nom(self):
-        t = {"g1": "#ffffff", "g2": "#2f4fa8", "dessin": "<circle r='1'/>", "nom": "Dés & cartes"}
-        self.assertIn("Dés &amp; cartes", ranger.tuile(t))
+        outil = {"g1": "#ffffff", "g2": "#2f4fa8", "dessin": "<circle r='1'/>", "nom": "Dés & cartes"}
+        self.assertIn("Dés &amp; cartes", ranger.tuile(outil))
 
     def test_affiches_dans_le_film(self):
         self.assertTrue(all(0 <= part <= 1 for part in ranger.AFFICHES.values()))
@@ -75,11 +75,11 @@ class Rangement(unittest.TestCase):
 class Boucles(unittest.TestCase):
     def test_zones_dans_le_film(self):
         """Chaque boucle découpe une zone du film de 1600 × 900, dans un film rangé, avec une durée positive."""
-        for nom, b in boucles.BOUCLES.items():
-            self.assertLessEqual(b.x + b.largeur, 1600, nom)
-            self.assertLessEqual(b.y + b.hauteur, 900, nom)
-            self.assertGreater(b.fin - b.debut, 2 * boucles.FONDU, nom)
-            self.assertIn(b.film, scenarios.FILMS, nom)
+        for nom, boucle in boucles.BOUCLES.items():
+            self.assertLessEqual(boucle.x + boucle.largeur, 1600, nom)
+            self.assertLessEqual(boucle.y + boucle.hauteur, 900, nom)
+            self.assertGreater(boucle.fin - boucle.debut, 2 * boucles.FONDU, nom)
+            self.assertIn(boucle.film, scenarios.FILMS, nom)
 
     def test_filtres(self):
         cadre, avec_fondus = boucles.filtres(boucles.BOUCLES["droite"])

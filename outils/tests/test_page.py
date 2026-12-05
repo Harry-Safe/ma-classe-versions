@@ -37,7 +37,7 @@ class CouleursDeLaPage(unittest.TestCase):
             COULEURS_EN_DUR_MAX,
             "page.css : une couleur écrite en dur de plus que le plafond ; la mettre dans :root ou reprendre une variable",
         )
-        self.assertLessEqual(len({c.lower() for c in couleurs}), COULEURS_DIFFERENTES_MAX)
+        self.assertLessEqual(len({couleur.lower() for couleur in couleurs}), COULEURS_DIFFERENTES_MAX)
 
     def test_le_plafond_suit_les_baisses(self):
         """Si des couleurs ont été ramenées aux variables, le plafond doit descendre avec elles (le cliquet se resserre)."""
@@ -48,7 +48,9 @@ class CouleursDeLaPage(unittest.TestCase):
             "abaisser COULEURS_EN_DUR_MAX au compte réel dans outils/tests/test_page.py",
         )
         self.assertGreaterEqual(
-            len({c.lower() for c in couleurs}), COULEURS_DIFFERENTES_MAX, "abaisser COULEURS_DIFFERENTES_MAX"
+            len({couleur.lower() for couleur in couleurs}),
+            COULEURS_DIFFERENTES_MAX,
+            "abaisser COULEURS_DIFFERENTES_MAX",
         )
 
     def test_pas_de_important_en_plus(self):

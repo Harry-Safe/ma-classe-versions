@@ -40,17 +40,19 @@ AFFICHES = {
 FIXES = {"accueil": "accueil", "semaine": "semaine", "soir": "soir"}  # capture -> image de la page
 
 
-def melange(a, b, k):
+def melange(couleur_a, couleur_b, k):
     """color-mix(in srgb, a k, b), précalculé pour tous les navigateurs : #rrggbb."""
-    a, b = (tuple(int(c[i : i + 2], 16) for i in (1, 3, 5)) for c in (a, b))
-    return "#" + "".join(f"{round(x * k + y * (1 - k)):02x}" for x, y in zip(a, b))
+    couleur_a, couleur_b = (
+        tuple(int(composante[i : i + 2], 16) for i in (1, 3, 5)) for composante in (couleur_a, couleur_b)
+    )
+    return "#" + "".join(f"{round(x * k + y * (1 - k)):02x}" for x, y in zip(couleur_a, couleur_b))
 
 
 def retirer_films_anciens():
     """Retire de vitrine/films/ les films (et affiches) que la page ne montre plus."""
-    for f in list(FILMS.glob("*.mp4")) + list(FILMS.glob("*.webp")):
-        if f.stem not in AFFICHES:
-            f.unlink()
+    for fichier in list(FILMS.glob("*.mp4")) + list(FILMS.glob("*.webp")):
+        if fichier.stem not in AFFICHES:
+            fichier.unlink()
 
 
 def ranger_films(choix):
@@ -76,9 +78,9 @@ def ranger_captures():
     """Captures fixes en WebP 1920 × 1080, et l'image de partage (1200 × 630) : l'accueil sur le fond du site."""
     from PIL import Image
 
-    for f in IMAGES.glob("*.webp"):  # images retirées de la page
-        if f.stem not in FIXES.values():
-            f.unlink()
+    for fichier in IMAGES.glob("*.webp"):  # images retirées de la page
+        if fichier.stem not in FIXES.values():
+            fichier.unlink()
     for source, destination in FIXES.items():
         image = Image.open(TRAVAIL / "captures" / f"{source}.png").convert("RGB")
         image.resize((1920, 1080), Image.LANCZOS).save(IMAGES / f"{destination}.webp", quality=80, method=6)
@@ -88,12 +90,12 @@ def ranger_captures():
     partage.save(IMAGES / "partage.jpg", quality=84, optimize=True)
 
 
-def tuile(t):
+def tuile(outil):
     """Une tuile d'outil de la page : fond aux couleurs de Glacis, dessin SVG relevé dans le menu Outils, nom."""
-    style = f'--h:{melange(t["g1"], "#ffffff", .85)};--g2:{t["g2"]};--go:{melange(t["g2"], "#202b37", .4)}'
+    style = f'--h:{melange(outil["g1"], "#ffffff", .85)};--g2:{outil["g2"]};--go:{melange(outil["g2"], "#202b37", .4)}'
     return (
         f'\n        <li><span class="tuile" style="{style}">'
-        f'<svg viewBox="0 0 64 64" aria-hidden="true">{t["dessin"]}</svg></span>{html.escape(t["nom"])}</li>'
+        f'<svg viewBox="0 0 64 64" aria-hidden="true">{outil["dessin"]}</svg></span>{html.escape(outil["nom"])}</li>'
     )
 
 
@@ -103,32 +105,32 @@ def ecrire_tuiles():
     if not releve.exists():
         return
     tuiles = json.loads(releve.read_text(encoding="utf-8"))
-    liste = "".join(tuile(t) for t in tuiles)
+    liste = "".join(tuile(outil) for outil in tuiles)
     page = VITRINE.parent / "index.html"
     texte = page.read_text(encoding="utf-8")
     texte, n = re.subn(
         r"<!--TUILES-->.*?<!--/TUILES-->",
-        lambda m: "<!--TUILES-->" + liste + "\n      <!--/TUILES-->",
+        lambda correspondance: "<!--TUILES-->" + liste + "\n      <!--/TUILES-->",
         texte,
         flags=re.S,
     )
     assert n == 1, "repères <!--TUILES--> absents de index.html"
     page.write_text(texte, encoding="utf-8")
-    for f in IMAGES.glob("outil-*.webp"):
-        f.unlink()  # anciennes tuiles photographiées
+    for fichier in IMAGES.glob("outil-*.webp"):
+        fichier.unlink()  # anciennes tuiles photographiées
     print("tuiles des outils :", len(tuiles))
 
 
 def bilan(tout):
     """Poids de ce qui est rangé : chaque film (et, après un rangement complet, le total et les images)."""
     if not tout:
-        for f in sorted(FILMS.glob("*")):
-            print(f.name, f.stat().st_size // 1024, "Ko")
+        for fichier in sorted(FILMS.glob("*")):
+            print(fichier.name, fichier.stat().st_size // 1024, "Ko")
         return
-    total = sum(f.stat().st_size for f in VITRINE.rglob("*") if f.is_file())
+    total = sum(fichier.stat().st_size for fichier in VITRINE.rglob("*") if fichier.is_file())
     print("total", total // 1024, "Ko")
-    for f in sorted(FILMS.glob("*")) + sorted(IMAGES.glob("*.webp"))[:8]:
-        print(f.name, f.stat().st_size // 1024, "Ko")
+    for fichier in sorted(FILMS.glob("*")) + sorted(IMAGES.glob("*.webp"))[:8]:
+        print(fichier.name, fichier.stat().st_size // 1024, "Ko")
 
 
 def main():

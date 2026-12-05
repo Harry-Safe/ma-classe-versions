@@ -30,12 +30,12 @@ def cle_publique(prive, identifiant):
 
 def signature(prive, identifiant, fichier, nom=NOM):
     empreinte = hashlib.blake2b(fichier.read_bytes()).digest()
-    s = b"ED" + identifiant + prive.sign(empreinte)
+    signature_brute = b"ED" + identifiant + prive.sign(empreinte)
     commentaire = f"timestamp:1\tfile:{nom}"
-    globale = prive.sign(s[10:] + commentaire.encode("utf-8"))
+    globale = prive.sign(signature_brute[10:] + commentaire.encode("utf-8"))
     return enrober(
         "untrusted comment: signature de test",
-        base64.b64encode(s).decode(),
+        base64.b64encode(signature_brute).decode(),
         "trusted comment: " + commentaire,
         base64.b64encode(globale).decode(),
     )

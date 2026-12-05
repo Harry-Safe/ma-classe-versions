@@ -28,7 +28,7 @@ class EnTetes(unittest.TestCase):
         regles_lues = lire_entetes(texte)
         for nom in PAGES:
             for adresse in adresses(nom):
-                csp = [v for n, v in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
+                csp = [valeur for n, valeur in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
                 self.assertEqual(len(csp), 1, adresse)
                 self.assertIn("'sha256-", csp[0])
 
@@ -97,9 +97,9 @@ class PolitiqueDeGlacis(unittest.TestCase):
         from regles import entetes_pour, lire_entetes
 
         regles_lues = lire_entetes(texte)
-        self.assertNotIn("__GLACIS__", "\n".join(l for l in texte.splitlines() if not l.startswith("#")))
+        self.assertNotIn("__GLACIS__", "\n".join(ligne for ligne in texte.splitlines() if not ligne.startswith("#")))
         for adresse in ("/essai/Glacis", "/essai/Glacis.html"):
-            csp = [v for n, v in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
+            csp = [valeur for n, valeur in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
             self.assertEqual(len(csp), 1, adresse)
             self.assertIn("'sha256-", csp[0])
             self.assertIn("frame-ancestors 'self'", csp[0])
@@ -112,7 +112,7 @@ class PolitiqueDeGlacis(unittest.TestCase):
 
         regles_lues = lire_entetes(texte)
         for adresse in ("/essayer/", "/essayer/index.html"):
-            csp = [v for n, v in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
+            csp = [valeur for n, valeur in entetes_pour(regles_lues, adresse) if n == "Content-Security-Policy"]
             self.assertEqual(len(csp), 1, adresse)
             self.assertIn("frame-ancestors 'self'", csp[0])
 
@@ -150,7 +150,7 @@ class ControleDeLaCle(unittest.TestCase):
         self.addCleanup(setattr, signer, "ICI", ancien)
 
     def html(self, *cles):
-        liste = ", ".join(f'"{c}"' for c in cles)
+        liste = ", ".join(f'"{cle}"' for cle in cles)
         return f'const MiseAJour = {{ ADRESSE: "https://glacis-classe.fr/versions.json", CLES: [{liste}], }}; TexteRiche = {{ CLES: ["g"] }}'
 
     def controler(self, en_ligne):
