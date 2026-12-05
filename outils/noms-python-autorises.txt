@@ -5,22 +5,4 @@
 # lot-en-lettre : commentaire qui cite un lot par une lettre capitale, sans date écrite à côté.
 # Après un nettoyage : « python3 outils/noms-python.py --abaisser ». Un fichier absent n'a droit à rien.
 # N'augmenter un nombre qu'avec l'accord de Franck, en le notant dans JOURNAL_INTERVENTIONS.md.
-outils/captures-page.py fonction-sans-etapes 1
-outils/chiffres.py commentaire-date 4
-outils/fabriquer-appli.py lot-en-lettre 2
-outils/ranger-journal.py fonction-muette 3
-outils/regles.py commentaire-date 3
-outils/signer-appli.py commentaire-date 2
-outils/signer.py commentaire-date 1
-outils/tests/test_chiffres.py fonction-muette 2
-outils/tests/test_chiffres.py commentaire-date 1
-outils/tests/test_fabriquer_appli.py fonction-muette 1
-outils/tests/test_page.py fonction-muette 1
-outils/tests/test_page.py commentaire-date 1
-outils/tests/test_regles.py fonction-muette 1
-outils/tests/test_signer.py fonction-muette 2
-outils/tests/test_signer.py lot-en-lettre 1
-outils/tests/test_signer_appli.py fonction-muette 4
-outils/tests/test_vitrine.py fonction-muette 1
-outils/vitrine/boucles.py fonction-sans-etapes 1
-outils/vitrine/scenarios.py commentaire-date 1
+

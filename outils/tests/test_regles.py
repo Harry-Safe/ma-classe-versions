@@ -44,6 +44,7 @@ class PagesEtEnTetes(unittest.TestCase):
             self.assertTrue((aide.RACINE / nom).is_file(), nom)
 
     def test_lecture_des_en_tetes(self):
+        """Les règles de _headers se lisent par adresse : la règle générale s'applique partout, une règle propre s'y ajoute."""
         texte = "# commentaire\n/*\n  X-Un: 1\n\n/\n  X-Deux: a: b\n/autre\n  X-Trois: 3\n"
         regles_lues = regles.lire_entetes(texte)
         self.assertEqual(regles_lues[0], ("/*", [("X-Un", "1")]))

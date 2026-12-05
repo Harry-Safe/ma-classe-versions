@@ -105,7 +105,7 @@ def verifier(exe, signature, cle, version):
         raise ValueError(f"commentaire signé sans le nom {exe.name}")
     correspondance = re.search(
         r"_(\d+(?:\.\d+)*(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)_", exe.name
-    )  # 5.2.51, 6.0.0-beta.1
+    )  # 5.2.51, 6.0.0-rc.1
     if not correspondance or correspondance.group(1) != version:
         raise ValueError(
             f"version du fichier signé ({correspondance and correspondance.group(1)}) différente de {version}"
@@ -174,7 +174,7 @@ def a_blanc(tauri):
 
 def essai_suit_stable():
     """Après la signature : quand l'application stable est au moins aussi récente que celle d'essai, appli/essai/latest.json
-    annonce l'installateur stable (même fiche signée). Une application d'essai installée jusqu'à la 6.0.0-beta.13 ne lit
+    annonce l'installateur stable (même fiche signée). Une application d'essai installée jusqu'à la bêta 13 ne lit
     que ce fichier : elle passe ainsi à la version stable dès sa sortie (voir l'en-tête de outils/signer.py)."""
     fiche_stable, fiche_essai = SITE / "latest.json", SITE / "essai" / "latest.json"
     if not fiche_stable.exists():

@@ -30,6 +30,7 @@ def site_avec_fiche(installateur):
 
 class ControleDesInstallateurs(unittest.TestCase):
     def test_installateur_present(self):
+        """Avec l'installateur rangé, le contrôle affiche la version et la taille du fichier."""
         sortie = StringIO()
         with redirect_stdout(sortie):
             fabriquer.controler_installateurs(site_avec_fiche(True))

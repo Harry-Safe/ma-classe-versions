@@ -22,8 +22,8 @@ def hasard_fixe(graine):
 
 
 async def ouverture():
-    """Le film d'ouverture : l'écran d'accueil (la classe de démonstration l'attend avec « &depart », Glacis 6.0.0-beta.23
-    et suivants), « Commencer », puis tout au même endroit, dans l'ordre d'une matinée : l'appel, un problème des rituels,
+    """Le film d'ouverture : l'écran d'accueil (la classe de démonstration l'attend avec « &depart », les versions de Glacis
+    qui la connaissent), « Commencer », puis tout au même endroit, dans l'ordre d'une matinée : l'appel, un problème des rituels,
     le tableau de numération, le minuteur de la boîte à outils lancé puis réduit (il continue de tourner), l'Atelier,
     Préparer, et retour à l'Accueil. La navigation est épinglée (réglage du poste) : le nom de chaque fonction est écrit
     sous sa tuile. Sur la page, ce film se dépose sur le voile qui recouvre le tableau blanc (index.html et vitrine/page.css, .ouv).

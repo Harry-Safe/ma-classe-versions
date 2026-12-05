@@ -64,6 +64,7 @@ def boucle(nom):
     film, debut, duree = boucle_choisie.film, boucle_choisie.debut, boucle_choisie.fin - boucle_choisie.debut
     cadre, avec_fondus = filtres(boucle_choisie)
     SORTIE.mkdir(exist_ok=True)
+    # étape 1 : le geste est découpé dans le film, recadré sur l'outil, avec des fondus couleur papier
     ffmpeg(
         "-ss",
         str(debut),
@@ -86,6 +87,7 @@ def boucle(nom):
         "+faststart",
         str(SORTIE / f"{nom}.mp4"),
     )
+    # étape 2 : l'affiche est l'image prise une demi-seconde avant la fin, recadrée de la même façon
     ffmpeg(
         "-ss",
         str(boucle_choisie.fin - 0.5),
@@ -101,6 +103,7 @@ def boucle(nom):
         "82",
         str(SORTIE / f"{nom}.webp"),
     )
+    # étape 3 : les poids obtenus, à surveiller (une boucle doit rester légère)
     print(
         f"{nom} : {(SORTIE / f'{nom}.mp4').stat().st_size // 1024} Ko, affiche {(SORTIE / f'{nom}.webp').stat().st_size // 1024} Ko"
     )

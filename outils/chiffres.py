@@ -86,7 +86,7 @@ def valeurs(site):
     chiffres_du_canal["applis"] = lus.pop("applis", None)
     if (
         chiffres_du_canal["applis"] is None
-    ):  # Chrome absent ou page illisible : lecture du texte de la page (pages d'avant le lot 13)
+    ):  # Chrome absent ou page illisible : lecture du texte de la page (pages d'avant la restructuration du dépôt source)
         chiffres_du_canal["applis"] = applis(page)
     chiffres_du_canal.update(lus)
     return chiffres_du_canal
@@ -104,7 +104,7 @@ def appli_lue(appli):
 
 def applis(page):
     """Secours sans Chrome : le tableau APPLIS_INTEGREES écrit en JSON dans le texte de la page (pages construites
-    avant la restructuration du dépôt source, lot 13 ; les pages suivantes le rangent dans window.Glacis)."""
+    avant la restructuration du dépôt source ; les pages suivantes le rangent dans window.Glacis)."""
     source = page.read_text(encoding="utf-8")
     declaration = re.search(r"const APPLIS_INTEGREES = (?:/\*.*?\*/)?", source)
     if not declaration:
@@ -118,7 +118,7 @@ def applis(page):
 
 
 # Lignes ajoutées à la fin d'une copie de la page : elles lisent ce que Glacis expose (window.Glacis, ou directement les
-# noms pour une page d'avant le lot 13) et l'écrivent dans la page, d'où Chrome le rend avec --dump-dom.
+# noms pour une page d'avant la restructuration du dépôt source) et l'écrivent dans la page, d'où Chrome le rend avec --dump-dom.
 SONDE = (
     "<script>(() => {"
     "const lire = (nom) => (window.Glacis && nom in window.Glacis ? window.Glacis[nom]"
@@ -189,7 +189,7 @@ def lire_comptes(dom):
 
 def compter(page):
     """Outils, rituels et applis : lus par la page elle-même, ouverte dans Chrome sans fenêtre (une copie, avec la sonde
-    ajoutée à la fin). Depuis la restructuration du dépôt source (lot 13), ces noms ne sont visibles que dans
+    ajoutée à la fin). Depuis la restructuration du dépôt source, ces noms ne sont visibles que dans
     window.Glacis ; une page plus ancienne les montre directement."""
     chrome = trouver_chrome()
     if not chrome:

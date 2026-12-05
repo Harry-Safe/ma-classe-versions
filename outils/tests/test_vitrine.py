@@ -52,6 +52,7 @@ class Scenarios(unittest.TestCase):
             self.assertIn(f"`{nom}`", lisez_moi, nom)
 
     def test_hasard_fixe(self):
+        """Le hasard des films est fixé : la même graine donne toujours le même tirage."""
         self.assertEqual(
             scenarios.hasard_fixe(7),
             "(g=>{let x=g;Math.random=()=>(x=(x*1664525+1013904223)%4294967296)/4294967296})(7)",

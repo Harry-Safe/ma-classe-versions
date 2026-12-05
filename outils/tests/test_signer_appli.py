@@ -29,6 +29,7 @@ def cle_publique(prive, identifiant):
 
 
 def signature(prive, identifiant, fichier, nom=NOM):
+    """Fabrique une signature de test d'un fichier, au format de l'outil de signature de l'application."""
     empreinte = hashlib.blake2b(fichier.read_bytes()).digest()
     signature_brute = b"ED" + identifiant + prive.sign(empreinte)
     commentaire = f"timestamp:1\tfile:{nom}"
@@ -43,6 +44,7 @@ def signature(prive, identifiant, fichier, nom=NOM):
 
 class Verification(unittest.TestCase):
     def setUp(self):
+        """Prépare un faux installateur dans un dossier temporaire et une clé de test avec son identifiant."""
         self.dossier = Path(tempfile.mkdtemp())
         self.exe = self.dossier / NOM
         self.exe.write_bytes(os.urandom(4096))
@@ -54,6 +56,7 @@ class Verification(unittest.TestCase):
         signer_appli.verifier(self.exe, signature(self.prive, self.id, self.exe), self.cle, "6.0.0-beta.30")
 
     def test_autre_cle(self):
+        """Une signature faite par une autre clé est refusée."""
         autre = Ed25519PrivateKey.generate()
         sig = signature(autre, b"\x09" * 8, self.exe)
         with self.assertRaisesRegex(ValueError, "autre clé"):
@@ -65,6 +68,7 @@ class Verification(unittest.TestCase):
             signer_appli.verifier(self.exe, signature(autre, self.id, self.exe), self.cle, "6.0.0-beta.30")
 
     def test_fichier_modifie(self):
+        """Un installateur modifié après sa signature est refusé."""
         sig = signature(self.prive, self.id, self.exe)
         self.exe.write_bytes(self.exe.read_bytes() + b"!")
         with self.assertRaisesRegex(ValueError, "invalide"):

@@ -163,18 +163,21 @@ def sans_script(navigateur, adresse, dossier, largeur_nom, largeur):
 
 def politique():
     """Politique de contenu appliquée comme en ligne ; renvoie vrai si aucune violation ni erreur de script."""
+    # étape 1 : le site est construit comme le fait l'action, avec la clé de test
     spec = importlib.util.spec_from_file_location("reference_site", ICI / "outils" / "reference-site.py")
     reference = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(reference)
     reference.construire()
     site = ICI / "_site"
     regles = lire_entetes((site / "_headers").read_text(encoding="utf-8"))
+    # étape 2 : le site est servi avec ses règles de _headers (la politique de contenu comprise)
     serveur, adresse = servir(site, regles)
     racine = adresse.rsplit("/", 1)[0]
     options = {"executable_path": os.environ["CHROME"]} if os.environ.get("CHROME") else {}
     propre = True
     with sync_playwright() as playwright:
         navigateur = playwright.chromium.launch(**options)
+        # étape 3 : chaque page est ouverte deux fois, mouvements normaux puis réduits, en notant violations et erreurs
         for nom in PAGES:
             for mouvement in ("no-preference", "reduce"):
                 contexte = navigateur.new_context(

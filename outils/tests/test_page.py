@@ -9,7 +9,7 @@ PAGE_CSS = aide.RACINE / "vitrine" / "page.css"
 PAGE_JS = aide.RACINE / "vitrine" / "page.js"
 PAGE_404 = aide.RACINE / "404.html"
 
-# Plafonds du 29 novembre 2026 (lot S5 de l'audit de lisibilité). Ils ne font que baisser : après avoir ramené des
+# Plafonds du 29 novembre 2026 (bilan de l'audit de lisibilité). Ils ne font que baisser : après avoir ramené des
 # couleurs aux variables de `:root`, abaisser ces nombres au compte réel ; jamais les relever, ajouter plutôt une
 # variable à `:root` (ou écrire `rgba(var(--encre-rvb), 0.3)` pour une transparence).
 COULEURS_EN_DUR_MAX = 0
@@ -31,6 +31,7 @@ def style_hors_palette():
 
 class CouleursDeLaPage(unittest.TestCase):
     def test_le_compte_ne_monte_pas(self):
+        """page.css ne contient pas plus de couleurs écrites en dur que le plafond, ni plus de teintes différentes."""
         couleurs = COULEUR.findall(style_hors_palette())
         self.assertLessEqual(
             len(couleurs),

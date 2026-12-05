@@ -136,8 +136,8 @@ def compiler(canal):
     """Fabrique l'installateur avec Tauri dans construction/ (dépendances fixées) et le range dans paquet/<nom>."""
     fiche_appli, nom = fiche(canal)
     version = fiche_appli["version"]
-    # dépendances fixées (lot C de l'audit de sécurité) : npm ci depuis package-lock.json (versions et empreintes), sans
-    # scripts d'installation ; cargo --locked : rien d'autre que Cargo.lock. Une coquille publiée avant le lot C n'a pas
+    # dépendances fixées (audit de sécurité) : npm ci depuis package-lock.json (versions et empreintes), sans
+    # scripts d'installation ; cargo --locked : rien d'autre que Cargo.lock. Une coquille publiée avant cet audit n'a pas
     # de package-lock.json : npm install, comme avant (stable 5.2.0, déjà fabriquée et gardée en cache).
     if (TAURI / "package-lock.json").exists():
         lancer("npm ci --ignore-scripts --no-audit --no-fund", TAURI)

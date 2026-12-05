@@ -39,6 +39,7 @@ def corriger_liens(entree):
     """Les liens relatifs écrits depuis la racine réécrits depuis historique/ (adresses et ancres inchangées)."""
 
     def remplacer_un_lien(correspondance):
+        """Réécrit un lien relatif depuis historique/ ; les adresses complètes et les ancres seules ne changent pas."""
         cible = correspondance.group(1)
         if re.match(r"[a-z]+:|#", cible):
             return correspondance.group(0)
@@ -50,6 +51,7 @@ def corriger_liens(entree):
 
 
 def entete_archive(mois):
+    """Le titre et l'explication en tête d'un fichier d'archives du journal pour ce mois."""
     return (
         f"# Journal des interventions — archives de {mois}\n\n"
         "Entrées rangées par `outils/ranger-journal.py` : le journal ne garde que les 15 plus récentes. "
@@ -58,6 +60,7 @@ def entete_archive(mois):
 
 
 def ranger(voir=False):
+    """Garde les 15 entrées les plus récentes dans le journal et range les autres dans historique/journal-AAAA-MM.md ; avec `voir`, n'écrit rien."""
     debut, entrees = decouper(JOURNAL.read_text(encoding="utf-8"))
     a_ranger = entrees[GARDEES:]
     if not a_ranger:

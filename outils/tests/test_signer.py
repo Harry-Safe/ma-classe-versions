@@ -43,6 +43,7 @@ class PolitiqueDeContenu(unittest.TestCase):
         self.addCleanup(setattr, signer, "ICI", ancien)
 
     def test_empreinte(self):
+        """L'empreinte du script écrit dans la page est son SHA-256 en base 64, dans la forme de la politique de contenu."""
         self.page("<p>x</p><script>a()</script>")
         with redirect_stdout(StringIO()):
             empreintes = signer.scripts_en_ligne("essai.html")
@@ -136,9 +137,10 @@ class Fiches(unittest.TestCase):
 
 
 class ControleDeLaCle(unittest.TestCase):
-    """Lot C de l'audit : rien n'est signé avec une clé que les pages (du dépôt ou en ligne) n'acceptent pas."""
+    """Audit de sécurité : rien n'est signé avec une clé que les pages (du dépôt ou en ligne) n'acceptent pas."""
 
     def setUp(self):
+        """Prépare un faux dépôt dans un dossier temporaire, avec une clé de test, et le remplace à la fin du test."""
         self.cle = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         self.publique = signer.cle_publique(self.cle)
         dossier = Path(tempfile.mkdtemp())

@@ -15,7 +15,7 @@ saute ce contrôle : la clé de test ne signe rien de réel.
 
 L'essai suit la stable (19 novembre 2026) : quand la version stable est au moins aussi récente que la version d'essai,
 le canal « essai » de la fiche annonce la version stable (pages comme applis du Store ; pour l'application Windows :
-outils/signer-appli.py). Les essais installés jusqu'à la 6.0.0-beta.13 ne lisent que le canal d'essai : ils reçoivent
+outils/signer-appli.py). Les essais installés jusqu'à la bêta 13 ne lisent que le canal d'essai : ils reçoivent
 ainsi la version stable dès sa sortie, et personne ne reste sur une ancienne version d'essai.
 """
 

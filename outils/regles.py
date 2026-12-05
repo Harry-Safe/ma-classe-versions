@@ -28,7 +28,7 @@ DOSSIER_APPLI = {"stable": "", "essai": "essai"}
 def ordre_version(version):
     """Clé de tri d'un numéro de version : nombre par nombre, puis une version publiée après ses essais.
 
-    6.0.0 > 6.0.0-rc.1 > 6.0.0-beta.13 > 6.0.0-beta.2 > 5.2.51 ; « 5.1 » vaut « 5.1.0 ».
+    6.0.0 > 6.0.0-rc.10 > 6.0.0-rc.2 > 5.2.51 ; « 5.1 » vaut « 5.1.0 ».
     """
     base, _, suffixe = str(version).partition("-")
     nombres = [int(x) for x in base.split(".")]
@@ -44,7 +44,7 @@ def ordre_version(version):
 def trois_nombres(version):
     """Le numéro écrit avec trois nombres, comme Tauri le veut ; le suffixe d'essai est gardé.
 
-    5.1 -> 5.1.0 ; 6.0-beta.1 -> 6.0.0-beta.1.
+    5.1 -> 5.1.0 ; 6.0-rc.1 -> 6.0.0-rc.1.
     """
     base, separateur, suffixe = version.partition("-")
     nombres = base.split(".")
@@ -54,7 +54,7 @@ def trois_nombres(version):
 def version_courte(version):
     """Le numéro tel que la page et Glacis l'affichent.
 
-    6.0.0 -> 6.0 ; 6.0.0-beta.28 -> 6.0 · bêta 28 ; 6.0.0-rc.1 -> 6.0 · version candidate 1.
+    6.0.0 -> 6.0 ; 6.0.0-beta.N -> 6.0 · bêta N ; 6.0.0-rc.1 -> 6.0 · version candidate 1.
     """
     texte = re.sub(r"^(\d+\.\d+)\.0(?=$|-)", r"\1", str(version))
     texte = re.sub(r"-beta\.(\d+)$", r" · bêta \1", texte)

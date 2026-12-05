@@ -32,7 +32,7 @@ class Applis(unittest.TestCase):
         self.assertEqual(chiffres.appli_lue({**ECHECS, "fiche": "pas du JSON"})["categorie"], "")
 
     def test_secours_page_ancienne(self):
-        """Sans Chrome, les pages d'avant le lot 13 se lisent encore dans leur texte."""
+        """Sans Chrome, les pages d'avant la restructuration du dépôt source se lisent encore dans leur texte."""
         dossier = Path(tempfile.mkdtemp())
         page = dossier / "Glacis.html"
         page.write_text("<script>const APPLIS_INTEGREES = " + json.dumps([ECHECS]) + ";</script>", encoding="utf-8")
@@ -79,6 +79,7 @@ class LectureDeChrome(unittest.TestCase):
         self.assertTrue(chiffres.page_avec_sonde("sans corps").endswith("</script>"))
 
     def test_comptes_lus(self):
+        """Les comptes lus dans la page (outils, rituels, applis) sont rendus tels quels, sans avertissement."""
         dom = (
             '<pre id="glacis-chiffres">'
             + json.dumps({"outils": 17, "rituels": 6, "applis": [ECHECS]}).replace('"', "&quot;")
@@ -100,6 +101,7 @@ class LectureDeChrome(unittest.TestCase):
 
 class EcritureDeLaPage(unittest.TestCase):
     def test_tout_est_ecrit(self):
+        """Chaque valeur du canal est écrite dans la page : comptes, version, mention bêta, empreinte."""
         page = chiffres.ecrire_valeurs(PAGE, VALEURS)
         for attendu in (
             "<!--C:outils-->17<",
