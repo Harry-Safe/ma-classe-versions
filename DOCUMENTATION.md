@@ -225,7 +225,7 @@ installateurs du même dossier sont retirés à chaque publication (ils restent 
 
 Déclenchée par **tout envoi sur `main`** (et à la main). Quatre travaux :
 
-**`forme`** (Ubuntu, sans secret) : `black --check outils` avec les paquets de `outils/exigences-forme.txt`, `prettier --check`
+**`forme`** (Ubuntu, sans secret) : `black --check outils` avec les paquets de `outils/exigences-forme.txt`, `python outils/noms-python.py --verifier` (noms entiers, descriptions, commentaires au présent ; plafonds de `outils/noms-python-autorises.txt`, à zéro), `prettier --check`
 sur la feuille et le script de la page (Prettier installé par `npm ci --ignore-scripts` depuis
 `outils/prettier/package-lock.json`), puis les tests des scripts. Il est indépendant : s'il échoue, l'action est rouge mais la publication continue (pour la bloquer, ajouter `needs: [forme]` aux travaux `appli` et `publier`).
 
@@ -332,7 +332,7 @@ Contrôles complets : signature Ed25519 de `contenu` avec la clé publique de l'
 téléchargées ; installateur identique au paquet construit ; signature Minisign de l'installateur. Le déploiement lui-même
 se lit dans Cloudflare (projet `glacis-classe`, déploiements de production : commit et état).
 
-**Tests et mise en forme** : `python -m unittest discover -s outils/tests` (moins d'une seconde ; Python 3.12 et `cryptography`, comme l'action), `black --check outils` (réglages dans `pyproject.toml`) et `npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js` (la version installée par l'action depuis `outils/prettier/`) ; le plafond des couleurs de la page est dans les tests (`outils/tests/test_page.py`). Après un changement de version de black, relancer `black outils` seul dans un commit et noter son commit dans `.git-blame-ignore-revs`.
+**Tests et mise en forme** : `python -m unittest discover -s outils/tests` (moins d'une seconde ; Python 3.12 et `cryptography`, comme l'action), `black --check outils` (réglages dans `pyproject.toml`), `python outils/noms-python.py --verifier` (les mêmes règles que le dépôt source : un nom d'une ou deux lettres, une fonction de 5 lignes ou plus sans description, un numéro de lot dans un commentaire sont refusés ; jamais relever un plafond) et `npx prettier@3.10.1 --check vitrine/page.css vitrine/page.js` (la version installée par l'action depuis `outils/prettier/`) ; le plafond des couleurs de la page est dans les tests (`outils/tests/test_page.py`). Après un changement de version de black, relancer `black outils` seul dans un commit et noter son commit dans `.git-blame-ignore-revs`.
 
 **Ce que le dépôt construirait** (preuve qu'un nettoyage ne change rien) :
 

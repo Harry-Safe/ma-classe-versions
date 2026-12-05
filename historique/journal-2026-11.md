@@ -2,6 +2,15 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-29 — Claude — Corrections après S3 et publication de S3 (dégel ponctuel)
+
+- **Demande / Autorisation** : Franck, 29 novembre 2026, 9 h 22 : « Fais les corrections nécessaires et publie ». Les corrections changent ce que la page affiche (section « les applis ») et ne valent qu'au déploiement : dégel ponctuel, comme pour S4.
+- **Contrôle préalable** : branche `claude/audit-lisibilite-site` à 97f4ab4 (S3) ; `main` à 98b1520, ancêtre de la branche ; site gelé.
+- **Réalisation** : `outils/chiffres.py` lit outils, rituels et applis dans `window.Glacis` par la page ouverte dans Chrome (depuis le lot 13 du dépôt source, ces noms n'étaient plus lisibles : nombres figés et section « les applis » cachée, sans avertissement), avec lecture du texte de la page en secours et un avertissement si outils ou rituels manquent ; commentaire de `_headers` à jour (`PAGES` dans `outils/regles.py`) ; `outils/tests/test_chiffres.py` (4 tests) ; `outils/verifier-documentation.py` admet l'absence de `SITE-GELE.md` pendant un dégel.
+- **Incidents** : (1) le premier envoi du dégel (6f80499, action 46242473604) a été **arrêté par les nouveaux tests avant toute signature** : le contrôle des chemins cités refusait `SITE-GELE.md` absent ; rien n'a été mis en ligne. (2) Ma première correction (5d25ed0, action 46242550271) a été envoyée alors que les tests échouaient encore : leur code de retour était masqué par un `| tail` dans la commande ; même arrêt, rien en ligne. Corrigé en 9570c70, tests vérifiés avec et sans `SITE-GELE.md`, commande avec `set -o pipefail`.
+- **Validation** : avant l'envoi : `chiffres.py` sur une copie du site (« applis = 2, outils = 17, rituels = 6 » : Échecs, Labo des signes, déjà dans la page d'essai 6.0.0-beta.30), section relue en image sur ordinateur et téléphone, 41 tests, `captures-page.py --politique`, `reference-site.py` (seul `_headers` change, nouvelle référence écrite). Action 46242573402 réussie : 41 tests, `versions.json` signé (essai 6.0.0-beta.30), installateur signé et vérifié, « chiffres : … applis = 2 », « Deployment complete ».
+- **Livraison / état** : publié sur glacis-classe.fr ; site regelé aussitôt (ligne dans `SITE-GELE.md`) ; `main` = `claude/audit-lisibilite-site`.
+
 ## 2026-11-28 — Claude — Lot S3 : scripts lisibles, films de nouveau possibles, tests rapides — branche `claude/audit-lisibilite-site`
 
 - **Demande / Autorisation** : Franck, 23 h 13 : « Vas y » (lot S3). Pas de demande de publication : poussé sur la branche seulement.
