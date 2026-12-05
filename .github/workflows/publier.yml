@@ -44,6 +44,8 @@ jobs:
           pip install --require-hashes --only-binary=':all:' -r outils/exigences.txt
       - name: black --check
         run: black --check outils
+      - name: Noms et commentaires du Python (plafonds qui ne font que descendre)
+        run: python outils/noms-python.py --verifier
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
