@@ -2,6 +2,16 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-28 — Claude — Lot S2 : mise en forme des scripts et vérification dans l'action (publié sans dégel)
+
+- **Demande / Autorisation** : Franck, 22 h 42 : « Publie S2 ». Le lot ne change rien de ce que sert le site : pas de dégel demandé ni utilisé ; l'envoi sur `main` s'arrête au contrôle « Site gelé ? » de l'action, comme les envois de journal précédents.
+- **Contrôle préalable** : branche `claude/audit-lisibilite-site` = `main` (b9accc4) ; site gelé ; état du dépôt propre.
+- **Périmètre / chevauchements** : les 12 scripts Python de `outils/` (9 reformatés, 3 déjà conformes), `pyproject.toml`, `outils/exigences-forme.txt`, `.git-blame-ignore-revs`, workflow `publier.yml` (nouveau travail `forme`), documentation. Aucun fichier servi par le site ni déposé par un autre dépôt.
+- **Réalisation** : `black` 26.5.1, 120 colonnes, Python 3.12, en un commit de mise en forme seule (1e047f0), noté dans `.git-blame-ignore-revs` ; travail `forme` de l'action (`black --check outils`, paquets à versions et empreintes fixées), indépendant : il ne bloque pas la publication.
+- **Validation** : empreinte de l'arbre syntaxique de chaque script comparée avant et après (docstrings normalisées) : aucun des 12 scripts ne change de sens ; tous compilent sous la syntaxe de Python 3.12 ; `reference-site.py` : 64 fichiers identiques ; `chiffres.py --montrer` et `fabriquer-appli.py --plan` donnent les mêmes résultats ; `actionlint` sans remarque ; paquets de `exigences-forme.txt` installés avec `--require-hashes` dans un environnement vierge, `black --check` : 12 fichiers conformes. **Non faisable ici** : le contrôle prévu « `filmer.py` donne les mêmes images » : le scénario `ouverture` s'arrête, avant comme après la mise en forme, sur `Navigation.epinglee is not a function` (les scénarios visent une fonction absente de la page d'essai déposée, 6.0.0-beta.30) ; à reprendre au lot S3 et à la sortie de la version stable.
+- **Incident** : en cherchant l'aide de `filmer.py` et de `ranger.py`, je les ai lancés sans option (ils n'en ont pas) ; `git status` et `reference-site.py` montrent qu'aucun fichier suivi n'a changé.
+- **Livraison / état** : poussé sur `main` (avance rapide, 493d7f0) et sur `claude/audit-lisibilite-site` ; action : travail `forme` réussi sur GitHub (installation à empreintes fixées, « 12 files would be left unchanged »), travaux de publication arrêtés au contrôle « Site gelé ? » comme prévu ; rien n'est en ligne de nouveau, `SITE-GELE.md` intact.
+
 ## 2026-11-28 — Claude — Lot S4 publié (dégel ponctuel)
 
 - **Demande / Autorisation** : Franck, 22 h 38 : « Publie » (réponse à la proposition de dégel ponctuel pour le lot S4).
