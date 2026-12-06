@@ -8,7 +8,7 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Contrôle préalable** : `origin/main` `92b75be` ; `SITE-GELE.md` présent ; dépôt source : `essai` en `9620ff4` (lots 1 à 3 de lisibilité, numéro 6.0.0-rc.3).
 - **Périmètre / chevauchements** : `entrees/essai.json`, `entrees/essai.source`, `essai/Glacis.html`, `appli/essai/latest.json`, déposés par `build/publier-version.py` et `build/publier-appli.py --canal essai` ; retrait de `SITE-GELE.md` pour cet envoi seulement ; page de présentation et `/essayer/` inchangés.
 - **Validation** : dépôt source : suite complète de 142 scénarios sans échec sur le même code au numéro près, puis scénarios des mises à jour repassés après numérotation (5 réussis) ; `build/verifier.py` : « Tout va bien ».
-- **Livraison / état** : envoyé sur `main` avec le retrait de `SITE-GELE.md` ; regel aussitôt ; publication en attente du clic de Franck.
+- **Livraison / état** : envoyé sur `main` avec le retrait de `SITE-GELE.md` ; regel aussitôt (`83819c7`) ; action 47663722980 réussie après le clic de Franck (tests, applications Windows stable et essai, `publier` : « versions.json signé », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete! »).
 
 ## 2026-12-06 — Claude — Version en ligne : la Prise en main s'ouvre dès l'arrivée — `essayer/`
 
