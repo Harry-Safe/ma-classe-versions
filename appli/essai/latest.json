@@ -1,11 +1,11 @@
 {
-  "version": "6.0.0-rc.2",
-  "notes": "Le dossier de la classe est mis à jour une seule fois, avec une copie de sécurité. Au premier lancement de cette version, Glacis récrit certains fichiers de la classe avec des noms plus clairs à l'intérieur (réglages des outils, séances, fiches de l'Atelier, plans de classe, résultats…). Avant d'y toucher, il en garde une copie dans Réglages › Sauvegardes, sous le nom « Avant conversion des noms ». Rien ne change à l'écran. Une fois le dossier mis à jour, une version plus ancienne de Glacis ne le relit plus correctement : en cas de besoin, restaurez cette copie.\nSéances de rituels : la série de mots de Lecture flash affichée est bien celle qui est gardée. Quand on enregistre une séance, la liste de mots que les élèves voient à l'écran est reprise telle quelle, au lieu d'être remplacée par un nouveau tirage.",
-  "pub_date": "2026-12-05T11:06:22Z",
+  "version": "6.0.0-rc.3",
+  "notes": "Le code de Glacis est plus simple à relire, sans rien changer à l'écran. Les noms à l'intérieur du programme sont écrits en entier, et les styles de l'ancienne grande feuille sont rangés écran par écran. L'apparence a été comparée élément par élément avant et après. Si un écran, une impression ou un glisser-déposer ne s'affiche plus comme avant, signalez-le.\nGlacis en ligne : une version d'essai à ouvrir sur le site. Une page à part, faite pour être essayée sans rien installer : c'est la classe de démonstration (huit élèves fictifs, un lundi de novembre), et rien n'est enregistré. Elle s'ouvre sur la fenêtre Prise en main, et elle n'ouvre aucun fichier de l'ordinateur. Les fonctions qui ont besoin du dossier de la classe (Atelier, Résultats, Documents, Mes sites, cahier journal Word, la plupart des Réglages) y sont grisées : un clic montre ce qu'elles font, avec une capture, et le lien vers la version installée. Votre Glacis installé ne change pas.",
+  "pub_date": "2026-12-06T14:54:53Z",
   "platforms": {
     "windows-x86_64": {
       "signature": "",
-      "url": "https://glacis-classe.fr/appli/essai/Glacis_6.0.0-rc.2_x64-setup-essai.exe"
+      "url": "https://glacis-classe.fr/appli/essai/Glacis_6.0.0-rc.3_x64-setup-essai.exe"
     }
   }
 }

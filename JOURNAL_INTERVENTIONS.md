@@ -2,6 +2,14 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-12-06 — Claude — Publication de la version candidate 6.0.0-rc.3, dégel ponctuel
+
+- **Demande / Autorisation** : Franck, 6 décembre, 15 h 40 : « Donc publie puis fais le lot 4 » ; puis, à la question sur le gel du site : « Oui, dégel ponctuel ».
+- **Contrôle préalable** : `origin/main` `92b75be` ; `SITE-GELE.md` présent ; dépôt source : `essai` en `9620ff4` (lots 1 à 3 de lisibilité, numéro 6.0.0-rc.3).
+- **Périmètre / chevauchements** : `entrees/essai.json`, `entrees/essai.source`, `essai/Glacis.html`, `appli/essai/latest.json`, déposés par `build/publier-version.py` et `build/publier-appli.py --canal essai` ; retrait de `SITE-GELE.md` pour cet envoi seulement ; page de présentation et `/essayer/` inchangés.
+- **Validation** : dépôt source : suite complète de 142 scénarios sans échec sur le même code au numéro près, puis scénarios des mises à jour repassés après numérotation (5 réussis) ; `build/verifier.py` : « Tout va bien ».
+- **Livraison / état** : envoyé sur `main` avec le retrait de `SITE-GELE.md` ; regel aussitôt ; publication en attente du clic de Franck.
+
 ## 2026-12-06 — Claude — Version en ligne : la Prise en main s'ouvre dès l'arrivée — `essayer/`
 
 - **Demande / Autorisation** : Franck, 6 décembre : « Il faudrait que la page s'ouvre directement avec l'onglet "Prise en main" » ; il choisit ensuite « Oui, dégel ponctuel » pour mettre à jour `/essayer/` une fois les tests verts.
@@ -126,21 +134,3 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Correction du bilan** : mon entrée précédente et le § 9 de l'audit comptaient les transparences `rgba(var(--…))` comme des couleurs en dur (« 100 → 100 ») ; recompté avec les mêmes règles avant (`d8dd5de`) et après : **81 → 52** couleurs en dur hors `:root`, 58 → 38 différentes, 28 transparences par variable (0 avant). § 9 corrigé.
 - **Validation** : 45 tests ; le plafond est mis en échec à la main (couleur ajoutée : échec ; couleur retirée : échec « abaisser le plafond » ; `!important` ajouté : échec ; `rgba(var(--…))` ajouté : permis) ; `black --check outils` (23 fichiers) ; `prettier --check` avec le paquet de `outils/prettier/` (conforme) ; `actionlint` ; `verifier-documentation.py` ; `reference-site.py` (64 fichiers identiques). Non fait : `chiffres.py` n'est pas touché (ses fonctions `compter` et `main` restent longues, § 9.2).
 - **Livraison / état** : réuni dans `main` par avance rapide (S5 et S5 bis, 9783a64 → 1f3ea77), sans dégel ; action 46245726472 : travail `forme` réussi (black, **Prettier pour la première fois**, 45 tests), « Application Windows » arrêtée à « Site gelé ? », `publier` non lancé ; rien de nouveau en ligne, site toujours gelé.
-
-## 2026-11-29 — Claude — Lot S5 : bilan de l'audit de lisibilité — branche `claude/audit-lisibilite-site`
-
-- **Demande / Autorisation** : Franck, 29 novembre 2026, 9 h 28 : « Fais s5 ». Pas de demande de publication : poussé sur la branche seulement, rien sur `main`, aucun dégel.
-- **Contrôle préalable** : branche `claude/audit-lisibilite-site` = `main` (9783a64) ; site gelé (`SITE-GELE.md` présent) ; état propre.
-- **Périmètre / chevauchements** : `AUDIT_LISIBILITE.md` (§ 9 ajouté, en-tête et état des lots à jour), journal et archive (la plus ancienne entrée, du 21 novembre, passe dans `historique/journal-2026-11.md` : 15 entrées). Aucun fichier servi par le site ni déposé par un autre dépôt.
-- **Réalisation** : mesures finales avec les mêmes scripts jetables que l'audit, repassés aussi sur `d8dd5de` pour comparer ligne à ligne ; tableau avant/après des 12 critères, reste à faire, déroulé réel des lots. **Constats nouveaux** : `prettier --check` et le compte des couleurs en dur, prévus au § 6, ne sont pas dans l'action (la page peut redevenir illisible sans alerte) ; couleurs de la feuille : voir la correction de l'entrée suivante (comptage erroné dans cette entrée : « 100 → 100 ») ; `chiffres.py` : `compter` (60 lignes) et `main` (65) sont les plus longues fonctions des scripts ; deux chiffres du § 3 (270 couleurs, 125 différentes) venaient d'un comptage plus large et sont remplacés par un recomptage.
-- **Validation** : 41 tests réussis (0,02 s), `black --check outils` (22 fichiers conformes), Prettier 3.10.1 sur `page.css` et `page.js` (conformes), `reference-site.py` (64 fichiers identiques), `verifier-documentation.py` (157 chemins, 0 introuvable). Non faits : captures de la page (inutiles, rien de servi ne change) ; critère 10 non chronométré par une personne extérieure (lu par moi seulement).
-- **Livraison / état** : poussé sur `claude/audit-lisibilite-site` ; `main` inchangé (9783a64) ; rien publié.
-
-## 2026-11-29 — Claude — Corrections après S3 et publication de S3 (dégel ponctuel)
-
-- **Demande / Autorisation** : Franck, 29 novembre 2026, 9 h 22 : « Fais les corrections nécessaires et publie ». Les corrections changent ce que la page affiche (section « les applis ») et ne valent qu'au déploiement : dégel ponctuel, comme pour S4.
-- **Contrôle préalable** : branche `claude/audit-lisibilite-site` à 97f4ab4 (S3) ; `main` à 98b1520, ancêtre de la branche ; site gelé.
-- **Réalisation** : `outils/chiffres.py` lit outils, rituels et applis dans `window.Glacis` par la page ouverte dans Chrome (depuis le lot 13 du dépôt source, ces noms n'étaient plus lisibles : nombres figés et section « les applis » cachée, sans avertissement), avec lecture du texte de la page en secours et un avertissement si outils ou rituels manquent ; commentaire de `_headers` à jour (`PAGES` dans `outils/regles.py`) ; `outils/tests/test_chiffres.py` (4 tests) ; `outils/verifier-documentation.py` admet l'absence de `SITE-GELE.md` pendant un dégel.
-- **Incidents** : (1) le premier envoi du dégel (6f80499, action 46242473604) a été **arrêté par les nouveaux tests avant toute signature** : le contrôle des chemins cités refusait `SITE-GELE.md` absent ; rien n'a été mis en ligne. (2) Ma première correction (5d25ed0, action 46242550271) a été envoyée alors que les tests échouaient encore : leur code de retour était masqué par un `| tail` dans la commande ; même arrêt, rien en ligne. Corrigé en 9570c70, tests vérifiés avec et sans `SITE-GELE.md`, commande avec `set -o pipefail`.
-- **Validation** : avant l'envoi : `chiffres.py` sur une copie du site (« applis = 2, outils = 17, rituels = 6 » : Échecs, Labo des signes, déjà dans la page d'essai 6.0.0-beta.30), section relue en image sur ordinateur et téléphone, 41 tests, `captures-page.py --politique`, `reference-site.py` (seul `_headers` change, nouvelle référence écrite). Action 46242573402 réussie : 41 tests, `versions.json` signé (essai 6.0.0-beta.30), installateur signé et vérifié, « chiffres : … applis = 2 », « Deployment complete ».
-- **Livraison / état** : publié sur glacis-classe.fr ; site regelé aussitôt (ligne dans `SITE-GELE.md`) ; `main` = `claude/audit-lisibilite-site`.
