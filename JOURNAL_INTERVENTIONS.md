@@ -2,6 +2,14 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-12-06 — Claude — Version en ligne : la Prise en main s'ouvre dès l'arrivée — `essayer/`
+
+- **Demande / Autorisation** : Franck, 6 décembre : « Il faudrait que la page s'ouvre directement avec l'onglet "Prise en main" » ; il choisit ensuite « Oui, dégel ponctuel » pour mettre à jour `/essayer/` une fois les tests verts.
+- **Contrôle préalable** : `origin/main` `a896480` ; `SITE-GELE.md` présent ; dépôt source : `essai` en `9e9de30` (changement réuni).
+- **Périmètre / chevauchements** : `essayer/index.html` seulement, refabriqué par `python3 build/publier-en-ligne.py ../ma-classe-versions` (contrôle de la balise et de l'absence de prénoms) ; page de présentation et essais inchangés.
+- **Validation** : dépôt source, `python3 tests/cibles.py` : 128 scénarios sur 142, tous réussis du premier coup (« Tout est bon. ») ; `tests/version_en_ligne.py` vérifie l'ouverture de la fenêtre.
+- **Livraison / état** : commits `5331f6f` (version en ligne) et `8bba57d` (retrait de `SITE-GELE.md`), regel aussitôt (`e228521`) ; action 47650951035 réussie après le clic de Franck (`publier` : succès).
+
 ## 2026-12-05 — Claude — Lien « Essayer en ligne » et version en ligne de démonstration — branche `claude/essayer-en-ligne`
 
 - **Demande / Autorisation** : Franck, 5 décembre, 15 h 36 : « Je veux ajouter une option "essayer en ligne" sur le site, ajoutée dans le bandeau. » Aucune autorisation de publier pour l'instant : aperçu à montrer d'abord.
