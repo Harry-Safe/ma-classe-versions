@@ -2,6 +2,16 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-29 — Claude — Lot S5 bis : `prettier --check` et plafond des couleurs posés, S5 réuni dans `main` (sans dégel)
+
+- **Demande / Autorisation** : Franck, 29 novembre 2026, 10 h 03 : « Pose les contrôles manquants, et réunis ». Pas de dégel demandé ni utilisé : aucun fichier servi ne change ; l'envoi sur `main` s'arrête au contrôle « Site gelé ? » de l'action, comme pour S2.
+- **Contrôle préalable** : branche `claude/audit-lisibilite-site` à 611c092 (S5), `main` à 9783a64 (ancêtre) ; site gelé ; état propre.
+- **Périmètre / chevauchements** : `outils/prettier/` (nouveau), `outils/tests/test_page.py` (nouveau), `.github/workflows/publier.yml` (travail `forme`), `.gitignore`, `DOCUMENTATION.md`, `AUDIT_LISIBILITE.md`, journal. Aucun fichier servi par le site ni déposé par un autre dépôt.
+- **Réalisation** : (1) `prettier --check vitrine/page.css vitrine/page.js` dans le travail `forme` : Prettier 3.10.1 installé par `npm ci --ignore-scripts` depuis `outils/prettier/package-lock.json` (empreinte du paquet fixée), même Node 24 et même action `setup-node` (désignée par son commit) que le reste de l'action. (2) `outils/tests/test_page.py` : plafond des couleurs écrites en dur hors de `:root` dans `page.css` (52, dont 38 différentes), un `!important`, aucune couleur dans `page.js` ; il demande d'abaisser le plafond quand le compte baisse. Les tests passent de 41 à 45.
+- **Correction du bilan** : mon entrée précédente et le § 9 de l'audit comptaient les transparences `rgba(var(--…))` comme des couleurs en dur (« 100 → 100 ») ; recompté avec les mêmes règles avant (`d8dd5de`) et après : **81 → 52** couleurs en dur hors `:root`, 58 → 38 différentes, 28 transparences par variable (0 avant). § 9 corrigé.
+- **Validation** : 45 tests ; le plafond est mis en échec à la main (couleur ajoutée : échec ; couleur retirée : échec « abaisser le plafond » ; `!important` ajouté : échec ; `rgba(var(--…))` ajouté : permis) ; `black --check outils` (23 fichiers) ; `prettier --check` avec le paquet de `outils/prettier/` (conforme) ; `actionlint` ; `verifier-documentation.py` ; `reference-site.py` (64 fichiers identiques). Non fait : `chiffres.py` n'est pas touché (ses fonctions `compter` et `main` restent longues, § 9.2).
+- **Livraison / état** : réuni dans `main` par avance rapide (S5 et S5 bis, 9783a64 → 1f3ea77), sans dégel ; action 46245726472 : travail `forme` réussi (black, **Prettier pour la première fois**, 45 tests), « Application Windows » arrêtée à « Site gelé ? », `publier` non lancé ; rien de nouveau en ligne, site toujours gelé.
+
 ## 2026-11-29 — Claude — Lot S5 : bilan de l'audit de lisibilité — branche `claude/audit-lisibilite-site`
 
 - **Demande / Autorisation** : Franck, 29 novembre 2026, 9 h 28 : « Fais s5 ». Pas de demande de publication : poussé sur la branche seulement, rien sur `main`, aucun dégel.
