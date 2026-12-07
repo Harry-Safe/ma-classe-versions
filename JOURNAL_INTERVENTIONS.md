@@ -2,13 +2,13 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
-## 2026-12-07 — Claude — Version candidate 6.0.0-rc.4 préparée — branche `claude/publier-rc4`
+## 2026-12-07 — Claude — Publication de la version candidate 6.0.0-rc.4, dégel ponctuel
 
-- **Demande / Autorisation** : Franck, 7 décembre, 0 h 09 : « … puis publie l'essai en version candidate 4. » Le dégel du site n'est pas encore demandé en toutes lettres : question posée à Franck avant tout envoi sur `main`.
+- **Demande / Autorisation** : Franck, 7 décembre, 0 h 09 : « … puis publie l'essai en version candidate 4. » Question posée sur le dégel ; Franck, 7 décembre, 6 h 49 (carte de décision) : « Oui, dégel ponctuel ».
 - **Contrôle préalable** : `origin/main` `9293692` ; `SITE-GELE.md` présent ; dépôt source : `essai` en `e84de4a` (documents du cahier journal cliquables, derniers petits lots de lisibilité, numéro 6.0.0-rc.4).
 - **Périmètre / chevauchements** : `entrees/essai.json`, `entrees/essai.source`, `essai/Glacis.html`, `appli/essai/latest.json`, déposés par `build/publier-version.py` et `build/publier-appli.py --canal essai` ; page de présentation et `/essayer/` inchangés.
 - **Validation** : dépôt source : suite complète de 143 scénarios, 141 réussis du premier coup et 2 à la relance seuls, 0 en échec ; `build/verifier.py` : « Tout va bien ».
-- **Livraison / état** : poussé sur la branche `claude/publier-rc4` seulement ; rien sur `main`, site toujours gelé.
+- **Livraison / état** : envoyé sur `main` par avance rapide avec le retrait de `SITE-GELE.md` (`7ce6649`) ; regel aussitôt (`d4daebc`) ; action 47759186915 réussie après le clic de Franck (applications Windows stable et essai, tests, `publier` : « versions.json signé : essai 6.0.0-rc.4 », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete! ») ; Cloudflare Pages : production `403b52a5`, succès, commit `7ce6649`.
 
 ## 2026-12-06 — Claude — Publication de la version candidate 6.0.0-rc.3, dégel ponctuel
 
