@@ -1,16 +1,15 @@
 {
-  "version": "6.0.0-rc.3",
-  "date": "2026-12-06",
-  "titre": "Bêta : Lisibilité : propriétés, noms du HTML et feuilles de style",
+  "version": "6.0.0-rc.4",
+  "date": "2026-12-07",
+  "titre": "Bêta : Documents du cahier journal cliquables",
   "notes": [
-    "Le code de Glacis est plus simple à relire, sans rien changer à l'écran. Les noms à l'intérieur du programme sont écrits en entier, et les styles de l'ancienne grande feuille sont rangés écran par écran. L'apparence a été comparée élément par élément avant et après. Si un écran, une impression ou un glisser-déposer ne s'affiche plus comme avant, signalez-le.",
-    "Glacis en ligne : une version d'essai à ouvrir sur le site. Une page à part, faite pour être essayée sans rien installer : c'est la classe de démonstration (huit élèves fictifs, un lundi de novembre), et rien n'est enregistré. Elle s'ouvre sur la fenêtre Prise en main, et elle n'ouvre aucun fichier de l'ordinateur. Les fonctions qui ont besoin du dossier de la classe (Atelier, Résultats, Documents, Mes sites, cahier journal Word, la plupart des Réglages) y sont grisées : un clic montre ce qu'elles font, avec une capture, et le lien vers la version installée. Votre Glacis installé ne change pas."
+    "Les documents cités dans le cahier journal s'ouvrent depuis l'Accueil. Quand la colonne Matériel d'un cahier journal contient une ligne « Documents : S12, Lecture - révisions », Glacis cherche dans le dossier documents de la classe (sous-dossiers compris) un fichier qui porte exactement ce nom : PDF, document Word ou image. Il apparaît alors dans le bouton des documents au bout de la ligne de l'activité (carte Journée) et sous le matériel de la carte En ce moment ; un clic l'ouvre dans une fenêtre. Un nom sans fichier correspondant ne donne rien."
   ],
   "fichiers": {
     "classe": {
       "url": "essai/Glacis.html",
-      "taille": 12863961,
-      "sha256": "163f79575134c9039bf1f45291d35657bc51c6b474c84527c3506af92f49a857"
+      "taille": 12882545,
+      "sha256": "aaeea21f27ffc6239550318a5da79cc257dcb8328585f65f530d36de37390e56"
     }
   }
 }
