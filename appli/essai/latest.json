@@ -1,11 +1,11 @@
 {
-  "version": "6.0.0-rc.4",
-  "notes": "Les documents cités dans le cahier journal s'ouvrent depuis l'Accueil. Quand la colonne Matériel d'un cahier journal contient une ligne « Documents : S12, Lecture - révisions », Glacis cherche dans le dossier documents de la classe (sous-dossiers compris) un fichier qui porte exactement ce nom : PDF, document Word ou image. Il apparaît alors dans le bouton des documents au bout de la ligne de l'activité (carte Journée) et sous le matériel de la carte En ce moment ; un clic l'ouvre dans une fenêtre. Un nom sans fichier correspondant ne donne rien.",
-  "pub_date": "2026-12-07T01:10:00Z",
+  "version": "6.0.0-rc.5",
+  "notes": "Un PDF ouvert en fenêtre ne clignote plus. Au bout d'une vingtaine de secondes, la page affichée clignotait une fois. Glacis vérifie toutes les 10 secondes que les pages sont toujours dessinées ; il lisait pour cela la page elle-même, et le navigateur la recopiait alors en mémoire, d'où le clignotement. Il lit maintenant une copie d'un seul point de la page.\nLe code de Glacis est encore plus simple à relire, sans rien changer à l'écran. Les fichiers du cœur de l'application, la grille de l'emploi du temps, l'appel et l'Accueil sont écrits en petites fonctions aux noms entiers. L'Accueil, la grille, l'appel et son historique ont été comparés avant et après : rien ne change à l'écran. Si un écran ne s'affiche plus comme avant, signalez-le.",
+  "pub_date": "2026-12-09T18:50:58Z",
   "platforms": {
     "windows-x86_64": {
       "signature": "",
-      "url": "https://glacis-classe.fr/appli/essai/Glacis_6.0.0-rc.4_x64-setup-essai.exe"
+      "url": "https://glacis-classe.fr/appli/essai/Glacis_6.0.0-rc.5_x64-setup-essai.exe"
     }
   }
 }

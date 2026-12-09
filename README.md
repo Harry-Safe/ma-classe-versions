@@ -13,7 +13,7 @@ vérifications, clés) : **[DOCUMENTATION.md](DOCUMENTATION.md)**. Audit de lisi
 ## Qui écrit quoi
 
 Le site est servi par Cloudflare Pages ; l'action `.github/workflows/publier.yml` le fabrique à chaque envoi sur `main`.
-Le site est **gelé** (`SITE-GELE.md`) : l'action échoue volontairement tant que ce fichier existe.
+Gel du site **levé le 9 décembre 2026** (Franck : « Plus la peine de geler le site ») : un envoi sur `main` publie de nouveau, toujours sur l'accord explicite de Franck. La garde reste en place : un fichier `SITE-GELE.md` remis à la racine arrête l'action (histoire du gel : `historique/site-gele-2026-11-21-au-2026-12-09.md`).
 
 | Origine | Fichiers | Qui l'écrit |
 |---|---|---|

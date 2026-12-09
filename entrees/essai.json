@@ -1,15 +1,16 @@
 {
-  "version": "6.0.0-rc.4",
-  "date": "2026-12-07",
-  "titre": "Bêta : Documents du cahier journal cliquables",
+  "version": "6.0.0-rc.5",
+  "date": "2026-12-09",
+  "titre": "Bêta : PDF sans clignotement et code plus lisible",
   "notes": [
-    "Les documents cités dans le cahier journal s'ouvrent depuis l'Accueil. Quand la colonne Matériel d'un cahier journal contient une ligne « Documents : S12, Lecture - révisions », Glacis cherche dans le dossier documents de la classe (sous-dossiers compris) un fichier qui porte exactement ce nom : PDF, document Word ou image. Il apparaît alors dans le bouton des documents au bout de la ligne de l'activité (carte Journée) et sous le matériel de la carte En ce moment ; un clic l'ouvre dans une fenêtre. Un nom sans fichier correspondant ne donne rien."
+    "Un PDF ouvert en fenêtre ne clignote plus. Au bout d'une vingtaine de secondes, la page affichée clignotait une fois. Glacis vérifie toutes les 10 secondes que les pages sont toujours dessinées ; il lisait pour cela la page elle-même, et le navigateur la recopiait alors en mémoire, d'où le clignotement. Il lit maintenant une copie d'un seul point de la page.",
+    "Le code de Glacis est encore plus simple à relire, sans rien changer à l'écran. Les fichiers du cœur de l'application, la grille de l'emploi du temps, l'appel et l'Accueil sont écrits en petites fonctions aux noms entiers. L'Accueil, la grille, l'appel et son historique ont été comparés avant et après : rien ne change à l'écran. Si un écran ne s'affiche plus comme avant, signalez-le."
   ],
   "fichiers": {
     "classe": {
       "url": "essai/Glacis.html",
-      "taille": 12882545,
-      "sha256": "aaeea21f27ffc6239550318a5da79cc257dcb8328585f65f530d36de37390e56"
+      "taille": 12906336,
+      "sha256": "9c6b9fb7e8ee3c446adfa3547a4e07a834aa95df12a9ed0ac2aba6f7be5dcdd2"
     }
   }
 }
