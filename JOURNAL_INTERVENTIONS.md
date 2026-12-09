@@ -8,7 +8,7 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Contrôle préalable** : `origin/main` `4c63398` ; `SITE-GELE.md` présent ; dépôt source : `essai` en `50ebb1a` (6.0.0-rc.5 : PDF sans clignotement, groupes 1 à 3 de l'audit de lisibilité).
 - **Périmètre / chevauchements** : `entrees/essai.json`, `entrees/essai.source`, `essai/Glacis.html`, `appli/essai/latest.json`, déposés par `build/publier-version.py` et `build/publier-appli.py --canal essai` ; `SITE-GELE.md` rangé dans `historique/site-gele-2026-11-21-au-2026-12-09.md` ; `AGENTS.md`, `README.md`, `DOCUMENTATION.md` et le commentaire de `.github/workflows/publier.yml` disent le gel levé (la garde « Site gelé ? » reste dans l'action) ; page de présentation et `/essayer/` inchangés.
 - **Validation** : dépôt source : suite complète de 143 scénarios, 142 réussis du premier coup et 1 à la relance seul, 0 en échec, « Tout est bon. » ; `build/verifier.py` : « Tout va bien » ; ici : `python3 outils/verifier-documentation.py` (0 chemin introuvable).
-- **Livraison / état** : envoyé sur `main` ; site **non regelé** (décision de Franck). Action et déploiement : voir la ligne suivante une fois l'action finie.
+- **Livraison / état** : envoyé sur `main` (`8d01dd3`) ; site **non regelé** (décision de Franck). Action 48378888281 réussie après le clic de Franck (applications Windows stable et essai, tests, `publier` : « versions.json signé : essai 6.0.0-rc.5 », « applis.json signé », « signature vérifiée comme dans l'application », « Deployment complete! ») ; Cloudflare Pages : déploiement `bcb4b58b`.
 
 ## 2026-12-07 — Claude — Publication de la version candidate 6.0.0-rc.4, dégel ponctuel
 
