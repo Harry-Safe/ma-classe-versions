@@ -41,57 +41,35 @@
 
 <main id="haut">
 
-  <!-- ============ Ouverture : le tableau blanc, le voile (le glacis), puis Glacis lui-même ============ -->
-  <div class="ouv">
-    <div class="ouvCadre" id="ouvCadre" data-accroche="deux">
-      <div class="ouvPlan" id="ouvPlan">
-        <div class="ouvAlu" aria-hidden="true"><i class="ouvCoin" style="left:-6px;top:-6px"></i><i class="ouvCoin" style="right:-6px;top:-6px"></i><i class="ouvCoin" style="left:-6px;bottom:-6px"></i><i class="ouvCoin" style="right:-6px;bottom:-6px"></i></div>
-        <div class="ouvSurface" aria-hidden="true"><div class="ouvBrillance"></div></div>
-        <p class="ouvAccroche" aria-hidden="true"><span class="a1">Tout ce qu’il faut au&nbsp;tableau,</span><span class="a2">en un&nbsp;Glacis.</span></p>
-        <div class="ouvSecours" aria-hidden="true"></div>
-        <canvas class="ouvVoile" id="ouvVoile" aria-hidden="true"></canvas>
-        <p class="ouvAccroche dessus" aria-hidden="true"><span class="a1">Tout ce qu’il faut au&nbsp;tableau,</span><span class="a2">en un&nbsp;Glacis.</span></p>
-        <div class="ouvEcran" id="ouvEcran">
-          <video id="ouvFilm" controls muted playsinline preload="auto" disablepictureinpicture width="1600" height="900" poster="vitrine/films/ouverture.webp"
-                 aria-label="Sur un tableau blanc s'écrit « Tout ce qu'il faut au tableau, en un Glacis. » ; un voile très fin tombe en ondulant et s'y dépose, puis Glacis s'y imprime. Sur l'écran d'accueil, un clic sur « Commencer » ouvre l'Accueil. Puis, coup sur coup : l'appel, un problème des rituels, le tableau de numération, le minuteur de la boîte à outils lancé puis réduit, l'Atelier et Préparer, avant de revenir à l'Accueil.">
-            <source src="vitrine/films/ouverture.mp4" type="video/mp4">
-            Sur un tableau blanc s'écrit « Tout ce qu'il faut au tableau, en un Glacis. » ; un voile très fin tombe en ondulant et s'y dépose, puis Glacis s'y imprime. Sur l'écran d'accueil, un clic sur « Commencer » ouvre l'Accueil. Puis, coup sur coup : l'appel, un problème des rituels, le tableau de numération, le minuteur de la boîte à outils lancé puis réduit, l'Atelier et Préparer, avant de revenir à l'Accueil.
-          </video>
+  <!-- ============ Ouverture : le tableau blanc se lève, le glacis (une vitre où joue Glacis) s'y pose, puis le nom paraît ============ -->
+  <div class="ouv" id="ouv">
+    <div class="ouvPlateau">
+      <div class="ouvObjet">
+        <div class="ouvTableau">
+          <div class="ouvSurface" aria-hidden="true"></div>
+          <div class="ouvVitre">
+            <video id="ouvFilm" controls muted playsinline preload="auto" disablepictureinpicture width="1600" height="900" poster="vitrine/films/ouverture.webp"
+                   aria-label="Sur un tableau blanc qui se lève, une vitre (le glacis) descend se poser ; Glacis y joue : sur l'écran d'accueil, un clic sur « Commencer » ouvre l'Accueil. Puis l'icône et le nom « Glacis – Ma classe » paraissent en grand sur le tableau.">
+              <source src="vitrine/films/ouverture.mp4" type="video/mp4">
+              Sur un tableau blanc qui se lève, une vitre (le glacis) descend se poser ; Glacis y joue : sur l'écran d'accueil, un clic sur « Commencer » ouvre l'Accueil. Puis l'icône et le nom « Glacis – Ma classe » paraissent en grand sur le tableau.
+            </video>
+            <div class="ouvTitre" aria-hidden="true"><img src="icone.svg" alt="" width="1024" height="1024"><p><b>Glacis</b><span>Ma classe</span></p></div>
+          </div>
         </div>
-        <svg class="ouvAuget" viewBox="0 0 1648 1000" aria-hidden="true">
-          <defs>
-            <filter id="ouvFlou" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
-            <linearGradient id="ouvLev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".45" stop-color="#d3d8de"/><stop offset=".55" stop-color="#bfc5cd"/><stop offset="1" stop-color="#e5e8ec"/></linearGradient>
-            <linearGradient id="ouvFondAuget" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd4db"/><stop offset="1" stop-color="#e9ecf0"/></linearGradient>
-            <linearGradient id="ouvCorps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e9ecf0"/><stop offset="1" stop-color="#b9c0c9"/></linearGradient>
-            <linearGradient id="ouvCb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8be6"/><stop offset="1" stop-color="#1f4fb5"/></linearGradient>
-            <linearGradient id="ouvCr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f07a64"/><stop offset="1" stop-color="#c63a28"/></linearGradient>
-            <linearGradient id="ouvCv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc28a"/><stop offset="1" stop-color="#2d8a52"/></linearGradient>
-            <linearGradient id="ouvBrosse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d79c9"/><stop offset="1" stop-color="#2f4fa8"/></linearGradient>
-          </defs>
-          <rect x="70" y="980" width="1508" height="14" rx="7" fill="rgba(31,45,85,.22)" filter="url(#ouvFlou)"/>
-          <path d="M66 934H1582L1594 950H54Z" fill="url(#ouvFondAuget)"/>
-          <rect x="1110" y="925" width="160" height="17" rx="8.5" fill="url(#ouvCorps)"/><rect x="1150" y="926" width="60" height="15" fill="#2f5fc8" opacity=".85"/>
-          <rect x="1252" y="923.5" width="52" height="20" rx="7" fill="url(#ouvCb)"/><rect x="1262" y="922" width="6" height="23" rx="2" fill="#1a3f94"/>
-          <rect x="1330" y="926" width="160" height="17" rx="8.5" fill="url(#ouvCorps)"/><rect x="1370" y="927" width="60" height="15" fill="#d8432f" opacity=".85"/>
-          <rect x="1472" y="924.5" width="52" height="20" rx="7" fill="url(#ouvCr)"/><rect x="1482" y="923" width="6" height="23" rx="2" fill="#9e2b1d"/>
-          <rect x="980" y="927" width="104" height="16" rx="8" fill="url(#ouvCv)" transform="rotate(-2 1030 935)"/>
-          <rect x="200" y="896" width="190" height="34" rx="11" fill="url(#ouvBrosse)"/>
-          <rect x="215" y="899" width="160" height="6" rx="3" fill="#fff" opacity=".35"/>
-          <rect x="194" y="928" width="202" height="16" rx="4" fill="#3b3f47"/>
-          <rect x="194" y="940" width="202" height="5" rx="2" fill="#7c828d"/>
-          <rect x="54" y="946" width="1540" height="28" rx="5" fill="url(#ouvLev)"/>
-          <rect x="56" y="947" width="1536" height="2" fill="#fff" opacity=".9"/>
-          <rect x="40" y="932" width="22" height="44" rx="6" fill="#a3aab4"/><rect x="1586" y="932" width="22" height="44" rx="6" fill="#a3aab4"/>
-        </svg>
+        <div class="ouvOmbre" aria-hidden="true"></div>
+        <div class="ouvAuget" aria-hidden="true"></div>
       </div>
-      <button class="ouvPause" id="ouvPause" type="button" aria-label="Lire ou mettre en pause l'animation"></button>
     </div>
-    <div class="ouvApres">
-      <div class="ouvLegendes" aria-live="polite">
-        <p class="l2">L'appel, les rituels, les tableaux, les outils, l'Atelier, la préparation&nbsp;: <b>tout est au même endroit, sur un seul écran.</b></p>
+    <div class="ouvTexte">
+      <div>
+        <p class="ouvSlogan">Tout ce qu’il faut au&nbsp;tableau, <em>en un&nbsp;Glacis.</em></p>
+        <p class="ouvNouveau">Nouvelle version 6.0</p>
       </div>
-      <button class="ouvRejouer" id="ouvRejouer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8"/></svg>Revoir</button>
+      <div class="ouvAction">
+        <button class="ouvRejouer" id="ouvRejouer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.8h3.8"/></svg>Revoir</button>
+        <span>Gratuit<i>·</i>sans compte</span>
+        <a class="bouton" href="#telecharger">Télécharger</a>
+      </div>
     </div>
   </div>
 

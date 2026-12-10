@@ -15,9 +15,9 @@ PAGE_404 = aide.RACINE / "404.html"
 COULEURS_EN_DUR_MAX = 0
 COULEURS_DIFFERENTES_MAX = 0
 IMPORTANT_MAX = 1
-# Noms d'une ou deux lettres dans page.js (sauf i, j, k, x, y, dx, dy, x1, y1, x2, y2, w, h, e, n, id, _). Il n'en reste
-# que dans le voile et l'ouverture, qui seront réécrits : abaisser ce nombre au compte réel, jamais le relever.
-NOMS_COURTS_JS_MAX = 11
+# Noms d'une ou deux lettres dans page.js (sauf i, j, k, x, y, dx, dy, x1, y1, x2, y2, w, h, e, n, id, _) : il n'en reste
+# aucun depuis la nouvelle ouverture (10 décembre 2026) ; ce plafond ne se relève jamais.
+NOMS_COURTS_JS_MAX = 0
 NOMS_LIBRES = {"i", "j", "k", "x", "y", "dx", "dy", "x1", "y1", "x2", "y2", "w", "h", "e", "n", "id", "_"}
 
 # Une couleur « en dur » : un code hexadécimal ou rgb/rgba/hsl/hsla écrit avec des chiffres.

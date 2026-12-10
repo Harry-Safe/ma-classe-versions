@@ -19,7 +19,7 @@ from commun import TRAVAIL, VITRINE
 FILMS = VITRINE / "films"
 IMAGES = VITRINE / "images"
 # L'affiche de chaque film : l'image prise à cette fraction de sa durée (0 : début, 1 : fin) ; ouverture : sa première
-# image, car elle sert aussi de fond sous le film quand il se dépose sur le voile (vitrine/page.css, .ouvAppli).
+# image, car on la voit sur la vitre avant que le film démarre (vitrine/page.css, .ouvVitre).
 AFFICHES = {
     "ouverture": 0,
     "document": 0.98,

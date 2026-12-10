@@ -78,7 +78,7 @@ utilisée en transparence s'écrit `rgba(var(--encre-rvb), 0.3)`, jamais avec se
 dans le travail `forme` de l'action : `prettier --check vitrine/page.css vitrine/page.js` (réglages `.prettierrc.json`,
 Prettier installé depuis `outils/prettier/`), et `outils/tests/test_page.py`, qui refuse une couleur écrite en dur de
 plus dans `page.css` hors de `:root` (plafond : 0, toutes sont des variables de `:root`), un `!important` de plus, ou une couleur dans
-`page.js`, et un nom d'une ou deux lettres de plus dans `page.js` (plafond `NOMS_COURTS_JS_MAX`, qui ne fait que baisser ; il n'en reste que dans le voile et l'ouverture). Une nouvelle couleur s'écrit donc d'abord dans `:root` (ou `rgba(var(--blanc-rvb), 0.5)` pour une transparence) ; ne
+`page.js`, et un nom d'une ou deux lettres de plus dans `page.js` (plafond `NOMS_COURTS_JS_MAX`, à zéro depuis la nouvelle ouverture du 10 décembre 2026). Une nouvelle couleur s'écrit donc d'abord dans `:root` (ou `rgba(var(--blanc-rvb), 0.5)` pour une transparence) ; ne
 jamais relever les plafonds.
 
 La page n'a aucune dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur, hors la mesure
@@ -89,12 +89,14 @@ barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie l
 `page.css`), `robots.txt`, `sitemap.xml`, `favicon.ico`, `icone-192.png`,
 `_headers` (réécrit, voir plus bas) et le dossier `vitrine/` dans `_site/`.
 
-**L'ouverture** : un tableau blanc de classe, un voile de tissu très fin (le glacis) qui tombe en ondulant et s'y dépose
-(calculé en direct en WebGL ; sans WebGL, un voile simple descend), puis Glacis s'y imprime et le film « ouverture »
-démarre : l'écran d'accueil, « Commencer », puis tout au même endroit. Le tableau et le voile sont **dessinés dans la
-page** (CSS, SVG et WebGL : règles et fonctions `.ouv` de `page.css` et `page.js`) ; tout ce qui apparaît sur le voile vient du film, pris dans la vraie
-application, qui ouvre la classe de démonstration avec `&depart` (l'écran d'accueil attend « Commencer »). Sans script :
-le film seul, avec les commandes du navigateur ; mouvements réduits : rien ne bouge, il attend un clic. Un ancien film
+**L'ouverture** (choisie par Franck le 10 décembre 2026) : un tableau blanc de classe se lève et, en même temps, une
+vitre (le glacis) descend du haut s'y poser ; Glacis y joue (le film « ouverture » : l'écran d'accueil, « Commencer »,
+l'Accueil, où il s'arrête), puis son icône et son nom paraissent en grand à la place de l'écran, en fondu. Dessous, le
+slogan « Tout ce qu'il faut au tableau, en un Glacis. » (la seule fois où il figure sur le site), « Nouvelle version 6.0 »
+et le lien de téléchargement. Le tableau et la vitre sont **dessinés dans la page** (CSS : règles `.ouv` de `page.css` ;
+le script de `page.js` lance le geste et montre le nom à la fin du film) ; le film est pris dans la vraie application,
+qui ouvre la classe de démonstration avec `&depart` (l'écran d'accueil attend « Commencer »). Sans script : tout est
+posé, le film garde les commandes du navigateur ; mouvements réduits : rien ne bouge, le nom est affiché. Un ancien film
 d'ouverture (`document` : une fiche PDF d'exemple jointe à une séance, `outils/vitrine/exemples/`) est gardé de côté, hors
 de la page.
 
@@ -139,7 +141,7 @@ avancées pas à pas) : le film est fluide même sur une machine lente. Un scén
 changement de l'application s'arrête avec une erreur : corriger le scénario (`outils/vitrine/scenarios.py`), pas l'image. Relire
 chaque film avant de l'envoyer (une planche d'images suffit) : aucun prénom réel, aucun message d'erreur. Les films
 de la page, les boucles des outils, les captures et les tuiles ont été refaits le 10 décembre 2026 avec la version
-candidate de la 6.0 (branche `essai` de Glacis) ; `ouverture` attend la nouvelle ouverture (refonte du site, étape E),
+candidate de la 6.0 (branche `essai` de Glacis) ; `ouverture` a été refait pour la nouvelle ouverture (refonte du site, étape E) ;
 `document` et `minuteur` ne sont plus montrés. Après un changement de mise en page d'un outil, revoir le cadrage des
 boucles (`BOUCLES` de `outils/vitrine/boucles.py`, en pixels du film de 1600 × 900) sur leurs affiches.
 

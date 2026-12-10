@@ -458,265 +458,259 @@ h1 .cursive {
   }
 }
 
-/* ---------- l'ouverture : un tableau blanc, un voile de tissu très fin (le glacis) qui tombe en ondulant et s'y dépose,
-     puis Glacis s'y imprime et le film « ouverture » démarre. Le tableau est dessiné ici (CSS, SVG), le voile calculé en
-     direct (WebGL, script plus bas) ; tout ce qui apparaît ensuite est le film, pris dans la vraie application
-     (outils/vitrine/filmer.py). La scène mesure 1648 × 1000 points ; le script la met à l'échelle. Sans WebGL : un voile
-     simple descend. Sans script : le film seul, avec les commandes du navigateur. Mouvements réduits : le voile est déjà
-     posé, le film attend un clic. ---------- */
+/* ---------- l'ouverture (choisie par Franck le 10 décembre 2026) : un tableau blanc se lève, et en même temps une vitre
+     (le glacis) descend du haut s'y poser ; Glacis y joue (le film « ouverture » : l'écran d'accueil, « Commencer »,
+     l'Accueil), puis son icône et son nom paraissent en grand à la place de l'écran. Le fond passe du blanc au fond de la
+     page. Tout est dessiné ici (CSS) ; le film est pris dans la vraie application (outils/vitrine/filmer.py). Le script
+     (page.js) lance le geste (classe « joue ») et montre le nom à la fin du film (classe « fini »). Sans script : tout est
+     posé et le film garde les commandes du navigateur. Mouvements réduits : tout est posé, le nom est affiché. ---------- */
 .ouv {
-  padding: 84px 16px 0;
+  --ouvDuree: 2400ms;
+  --ouvAttente: 300ms;
+  /* départ lent, qui prend de l'élan, puis arrivée douce */
+  --ouvCourbe: cubic-bezier(0.62, 0, 0.22, 1);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-}
-.ouvCadre {
-  position: relative;
-  width: min(1240px, calc(100vw - 32px), calc((100vh - 176px) * 1.648));
-  aspect-ratio: 1648/1000;
+  justify-content: center;
+  padding: 84px clamp(16px, 4vw, 64px) 24px;
+  max-width: 1280px;
+  margin: 0 auto;
 }
 @supports (height: 100svh) {
-  .ouvCadre {
-    width: min(1240px, calc(100vw - 32px), calc((100svh - 176px) * 1.648));
+  .ouv {
+    min-height: 100svh;
   }
 }
-.ouvPlan {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1648px;
-  height: 1000px;
-  transform-origin: 0 0;
+/* le fond : blanc au départ, il laisse voir le fond de la page pendant que le tableau se lève */
+.ouv::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--blanc);
+  opacity: 0;
 }
-.js .ouvCadre:not(.joue):not(.fini) .ouvPlan {
-  visibility: hidden;
+.ouv.joue::before {
+  animation: ouvFond var(--ouvDuree) var(--ouvCourbe) var(--ouvAttente) both;
 }
-.ouvAlu {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1648px;
-  height: 948px;
-  border-radius: 18px;
-  background: linear-gradient(180deg, var(--alu-1), var(--alu-2) 46%, var(--alu-3) 54%, var(--alu-4));
-  box-shadow:
-    inset 0 1px 0 var(--blanc),
-    inset 0 -2px 0 rgba(var(--noir-rvb), 0.08),
-    0 30px 60px -30px rgba(var(--encre-rvb), 0.45),
-    0 8px 18px -10px rgba(var(--encre-rvb), 0.25);
+.ouvPlateau {
+  display: grid;
+  place-items: center;
+  perspective: 1600px;
+  perspective-origin: 50% 20%;
 }
-.ouvCoin {
-  position: absolute;
-  width: 44px;
-  height: 44px;
+.ouvObjet {
+  position: relative;
+  width: min(100%, calc((100vh - 330px) * 1.75), 1100px);
+  min-width: min(100%, 300px);
+  transform-style: preserve-3d;
+}
+/* le tableau : un cadre d'aluminium, sa surface blanche ; il se lève en pivotant sur son bord bas */
+.ouvTableau {
+  position: relative;
+  aspect-ratio: 16/9;
+  padding: 1.4%;
   border-radius: 12px;
-  background: linear-gradient(145deg, var(--alu-5), var(--alu-6));
-  box-shadow: inset 0 1px 0 rgba(var(--blanc-rvb), 0.6);
+  background: linear-gradient(180deg, var(--alu-1), var(--alu-2) 45%, var(--alu-3) 55%, var(--alu-4));
+  box-shadow: 0 0 0 1px rgba(var(--encre-rvb), 0.12);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+.ouvSurface,
+.ouvVitre {
+  position: absolute;
+  inset: 1.4%;
+  border-radius: 4px;
 }
 .ouvSurface {
-  position: absolute;
-  left: 24px;
-  top: 24px;
-  width: 1600px;
-  height: 900px;
-  border-radius: 5px;
-  overflow: hidden;
-  background:
-    radial-gradient(70% 95% at 20% 12%, var(--blanc) 0%, rgba(var(--blanc-rvb), 0) 62%),
-    linear-gradient(168deg, var(--alu-7), var(--alu-8));
-  box-shadow:
-    inset 0 2px 7px rgba(var(--encre-rvb), 0.2),
-    inset 0 0 0 1px rgba(var(--encre-rvb), 0.08);
+  background: linear-gradient(160deg, var(--blanc), var(--alu-7) 60%, var(--alu-8));
 }
-.ouvBrillance {
+/* un reflet passe une fois sur la vitre quand elle est posée */
+.ouvTableau::after {
+  content: "";
+  position: absolute;
+  inset: 1.4%;
+  border-radius: 4px;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(var(--blanc-rvb), 0.35) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+}
+/* la vitre : transparente, Glacis dessus, une tranche épaisse et claire en bas qui s'efface en se posant */
+.ouvVitre {
+  container-type: inline-size;
+  transform-origin: 50% 100%;
+  background: rgba(var(--brume-rvb), 0.22);
+  box-shadow: 0 0 0 1px rgba(var(--blanc-rvb), 0.6) inset;
+}
+.ouvVitre::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 0;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--brume-rvb), 0.98),
+    rgba(var(--givre-rvb), 0.85) 60%,
+    rgba(var(--regle-rvb), 0.9)
+  );
+  box-shadow: 0 1px 0 rgba(var(--blanc-rvb), 0.9) inset;
+  transform-origin: 50% 0;
+  transform: rotateX(-55deg);
+}
+.ouvVitre video {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      108deg,
-      transparent 54%,
-      rgba(var(--blanc-rvb), 0.8) 60%,
-      rgba(var(--blanc-rvb), 0.3) 64%,
-      transparent 71%
-    ),
-    linear-gradient(108deg, transparent 73%, rgba(var(--blanc-rvb), 0.55) 75%, transparent 78%);
-}
-.ouvAuget {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1648px;
-  height: 1000px;
-  pointer-events: none;
-} /* devant le voile et l'écran : la brosse est posée devant le tableau */
-/* l'accroche, au tableau, juste avant que le voile tombe ; deux couches : sous le voile (on la devine à travers), et
-   au-dessus (variante « en deux temps » : « en un Glacis. » arrive quand le voile se pose) */
-.ouvAccroche {
-  position: absolute;
-  left: 24px;
-  top: 24px;
-  width: 1600px;
-  height: 900px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 110px 30px;
-  text-align: center;
-  font-size: 116px;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: var(--encre);
-  pointer-events: none;
-  transition: opacity 0.6s;
-}
-.ouvAccroche span {
-  display: block;
-  opacity: 0;
-  translate: 0 28px;
-  transition:
-    opacity 0.9s var(--elan),
-    translate 0.9s var(--elan);
-}
-.ouvAccroche .a2 {
-  color: var(--bleu);
-}
-.ouvAccroche.dessus .a1 {
-  visibility: hidden;
-}
-.ouvCadre.a1 .ouvAccroche:not(.dessus) .a1,
-.ouvCadre.a2:not([data-accroche="deux"]) .ouvAccroche:not(.dessus) .a2,
-.ouvCadre.a2[data-accroche="deux"] .ouvAccroche.dessus .a2 {
-  opacity: 1;
-  translate: 0 0;
-}
-.ouvCadre.a3 .ouvAccroche,
-.ouvCadre.fini .ouvAccroche,
-html:not(.js) .ouvAccroche {
-  opacity: 0;
-} /* elle s'efface avant que Glacis s'imprime */
-/* le voile : calculé en direct (WebGL) dans ce canevas, qui déborde au-dessus du tableau pour qu'on le voie arriver */
-.ouvVoile {
-  position: absolute;
-  left: 0;
-  top: -260px;
-  width: 1648px;
-  height: 1260px;
-  pointer-events: none;
-}
-/* sans WebGL : un voile simple, qui descend et se pose */
-.ouvSecours {
-  position: absolute;
-  left: 34px;
-  top: 27px;
-  width: 1580px;
-  height: 894px;
-  border-radius: 10px;
-  display: none;
-  background: linear-gradient(160deg, rgba(var(--blanc-rvb), 0.5), rgba(var(--brume-rvb), 0.4));
-  box-shadow:
-    inset 0 0 0 3px rgba(var(--blanc-rvb), 0.7),
-    0 14px 30px -16px rgba(var(--encre-rvb), 0.3);
-}
-.sansGL .ouvSecours {
-  display: block;
-}
-/* l'écran de Glacis, qui s'imprime sur le voile posé */
-.ouvEcran {
-  position: absolute;
-  left: 40px;
-  top: 33px;
-  width: 1568px;
-  height: 882px;
-  border-radius: 12px;
-  overflow: hidden;
-  opacity: 0;
-  background: url(films/ouverture.webp) center/cover no-repeat;
-  box-shadow: 0 0 0 1px rgba(var(--blanc-rvb), 0.5);
-}
-.fini .ouvEcran,
-html:not(.js) .ouvEcran {
-  opacity: 1;
-}
-.ouvEcran video {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 4px;
 }
-.ouvPause {
+/* le nom de Glacis, qui remplace l'écran de l'appli à la fin du film, en fondu */
+.ouvTitre {
   position: absolute;
-  right: 1.6%;
-  bottom: 9.5%;
-  z-index: 2;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--blanc-rvb), 0.8);
-  cursor: pointer;
-  background: rgba(var(--encre-rvb), 0.45);
-  color: var(--blanc);
-  display: grid;
-  place-items: center;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4.5cqw;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 30% 20%, var(--creme), var(--papier) 45%, var(--pale));
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  transition: opacity 0.9s ease-in-out;
 }
-.ouvPause svg {
-  width: 16px;
-  height: 16px;
-}
-.ouvCadre.film .ouvPause,
-.ouvCadre.arret .ouvPause {
-  pointer-events: auto;
-}
-.ouvCadre.film:hover .ouvPause,
-.ouvCadre.film .ouvPause:focus-visible,
-.ouvCadre.arret .ouvPause {
+.ouv.fini .ouvTitre {
   opacity: 1;
 }
-@media (hover: none) {
-  .ouvCadre.film .ouvPause {
-    opacity: 0.85;
-  }
+.ouvTitre img {
+  width: 22cqw;
+  height: auto;
+  filter: drop-shadow(0 1.2cqw 2cqw rgba(var(--encre-rvb), 0.22));
 }
-.ouvApres {
+.ouvTitre p {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+.ouvTitre b {
+  font-size: 13cqw;
+  letter-spacing: -0.03em;
+  color: var(--encre);
+}
+.ouvTitre span {
+  margin: 3.4cqw 0 0 0.6cqw;
+  font-family: "Marelle", cursive;
+  font-size: 7.5cqw;
+  color: var(--bleu);
+}
+/* l'ombre au sol, en retrait du plan du tableau (sinon les deux plans se disputent l'affichage : clignotement) */
+.ouvOmbre {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -10px;
+  z-index: -1;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(var(--encre-rvb), 0.35), transparent);
+  filter: blur(6px);
+  transform: translateZ(-2px);
+}
+/* l'auget : la barre du bas, sur laquelle le tableau pivote */
+.ouvAuget {
+  height: 12px;
+  margin: 0 -3%;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, var(--alu-4), var(--alu-5));
+  box-shadow: 0 14px 24px -10px rgba(var(--encre-rvb), 0.35);
+}
+/* l'état de départ du geste : le tableau couché, la vitre en haut, hors de vue */
+.js .ouv:not(.fini) .ouvTableau {
+  transform: rotateX(86deg);
+}
+.js .ouv:not(.fini) .ouvVitre {
+  opacity: 0;
+  transform: translateY(-135%) translateZ(80px) rotateX(-24deg);
+}
+.js .ouv:not(.fini) .ouvVitre::before {
+  height: 26px;
+}
+.js .ouv:not(.fini) .ouvVitre video {
+  opacity: 0.6;
+}
+.js .ouv:not(.fini) .ouvOmbre {
+  opacity: 0;
+  transform: translateZ(-2px) scaleY(0.3);
+}
+.js .ouv.joue .ouvTableau {
+  animation: ouvLever var(--ouvDuree) var(--ouvCourbe) var(--ouvAttente) forwards;
+}
+.js .ouv.joue .ouvVitre {
+  animation: ouvDeposer var(--ouvDuree) var(--ouvCourbe) var(--ouvAttente) forwards;
+}
+.js .ouv.joue .ouvVitre::before {
+  animation: ouvTranche var(--ouvDuree) var(--ouvCourbe) var(--ouvAttente) forwards;
+}
+.js .ouv.joue .ouvVitre video {
+  animation: ouvImprimer 0.5s ease-out calc(var(--ouvAttente) + var(--ouvDuree) * 0.7) forwards;
+}
+.js .ouv.joue .ouvOmbre {
+  animation: ouvOmbre var(--ouvDuree) var(--ouvCourbe) var(--ouvAttente) forwards;
+}
+.js .ouv.joue .ouvTableau::after {
+  animation: ouvReflet 0.9s ease-out calc(var(--ouvAttente) + var(--ouvDuree)) forwards;
+}
+/* le texte, sous le tableau : posé dès le départ, il ne bouge pas */
+.ouvTexte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-top: clamp(16px, 3vh, 36px);
+}
+.ouvTexte > div:first-child {
+  flex: 1 1 24rem;
+}
+.ouvSlogan {
+  margin: 0;
+  max-width: 14em;
+  font-size: clamp(2rem, 3.8vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ouvSlogan em {
+  font-style: normal;
+  color: var(--bleu);
+}
+.ouvNouveau {
+  margin: 10px 0 0;
+  color: var(--corail);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+}
+.ouvAction {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 10px 22px;
-  margin-top: 22px;
-  max-width: 1000px;
-  text-align: center;
-}
-.ouvLegendes {
-  display: grid;
-}
-.ouvLegendes p {
-  grid-area: 1/1;
-  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  gap: 10px 14px;
   color: var(--doux);
-  text-wrap: balance;
-  transition:
-    opacity 0.7s,
-    translate 0.7s var(--elan);
+  font-size: 0.98rem;
 }
-.ouvLegendes b {
-  color: var(--encre);
-}
-.js .ouvLegendes .l2 {
-  opacity: 0;
-  translate: 0 8px;
-}
-.ouvCadre.suite ~ .ouvApres .l2,
-.ouvCadre.arret ~ .ouvApres .l2 {
-  opacity: 1;
-  translate: 0 0;
+.ouvAction i {
+  font-style: normal;
+  margin: 0 0.35em;
 }
 .ouvRejouer {
   display: inline-flex;
@@ -737,80 +731,73 @@ html:not(.js) .ouvEcran {
   width: 18px;
   height: 18px;
 }
-@keyframes ouvVient {
+html:not(.js) .ouvRejouer {
+  display: none;
+}
+@keyframes ouvFond {
   from {
+    opacity: 1;
+  }
+  to {
     opacity: 0;
-    translate: 0 18px;
   }
 }
-@keyframes ouvFondu {
+/* le tableau finit à plat (rotateX(0)) : arrêté un peu avant, son bord laisserait une bande claire */
+@keyframes ouvLever {
   from {
-    opacity: 0;
+    transform: rotateX(86deg);
+  }
+  to {
+    transform: rotateX(0deg);
   }
 }
-@keyframes ouvSecours {
+/* la vitre se pose juste devant la surface (translateZ(1px)) : dans le même plan, les deux clignoteraient */
+@keyframes ouvDeposer {
   0% {
     opacity: 0;
-    transform: translateY(-105%);
+    transform: translateY(-135%) translateZ(80px) rotateX(-24deg);
   }
   15% {
     opacity: 1;
   }
   100% {
     opacity: 1;
-    transform: none;
+    transform: translateY(0) translateZ(1px) rotateX(0);
   }
 }
-/* l'écran de Glacis s'imprime sur le voile : d'abord translucide (on devine le tableau), puis toute sa couleur */
-@keyframes ouvPrend {
-  0% {
+@keyframes ouvTranche {
+  to {
+    height: 0;
     opacity: 0;
   }
-  60% {
-    opacity: 0.8;
-  }
-  100% {
+}
+@keyframes ouvImprimer {
+  to {
     opacity: 1;
   }
 }
-.joue .ouvPlan {
-  animation: ouvVient 0.7s var(--elan) both;
+@keyframes ouvOmbre {
+  to {
+    opacity: 1;
+    transform: translateZ(-2px) scaleY(1);
+  }
 }
-.joue .ouvSecours {
-  animation: ouvSecours 2.6s var(--debut, 0.8s) cubic-bezier(0.25, 0.7, 0.3, 1) both;
+@keyframes ouvReflet {
+  to {
+    background-position: -40% 0;
+  }
 }
-.joue .ouvEcran {
-  animation: ouvPrend 1.8s var(--prend, 4s) ease-in-out both;
-}
-.joue ~ .ouvApres {
-  animation: ouvFondu 0.8s calc(var(--debut, 0.8s) + 2.8s) ease-out both;
-}
-
-html:not(.js) .ouvCadre {
-  aspect-ratio: auto;
-} /* sans script : le film seul, à la largeur de la page */
-html:not(.js) .ouvPlan {
-  position: static;
-  width: auto;
-  height: auto;
-}
-html:not(.js) .ouvAlu,
-html:not(.js) .ouvSurface,
-html:not(.js) .ouvAuget,
-html:not(.js) .ouvVoile,
-html:not(.js) .ouvAccroche {
-  display: none;
-}
-html:not(.js) .ouvRejouer {
-  display: none;
-}
-html:not(.js) .ouvEcran {
-  position: relative;
-  left: auto;
-  top: auto;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16/9;
+@media (max-width: 760px) {
+  .ouv {
+    min-height: 0;
+  }
+  .ouvTexte {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .ouvTexte > div:first-child {
+    flex-basis: auto;
+  }
 }
 
 /* ---------- sections ---------- */
@@ -1603,10 +1590,7 @@ footer {
     transform: none;
     transition: none;
   }
-  .ouvAccroche span {
-    transition: none;
-  }
-  .ouvLegendes p {
+  .ouvTitre {
     transition: none;
   }
   .ecran.apparu::after,

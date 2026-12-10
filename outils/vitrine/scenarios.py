@@ -23,10 +23,9 @@ def hasard_fixe(graine):
 
 async def ouverture():
     """Le film d'ouverture : l'écran d'accueil (la classe de démonstration l'attend avec « &depart », les versions de Glacis
-    qui la connaissent), « Commencer », puis tout au même endroit, dans l'ordre d'une matinée : l'appel, un problème des rituels,
-    le tableau de numération, le minuteur de la boîte à outils lancé puis réduit (il continue de tourner), l'Atelier,
-    Préparer, et retour à l'Accueil. La navigation est épinglée (réglage du poste) : le nom de chaque fonction est écrit
-    sous sa tuile. Sur la page, ce film se dépose sur le voile qui recouvre le tableau blanc (index.html et vitrine/page.css, .ouv).
+    qui la connaissent), un clic sur « Commencer », puis l'Accueil, où le film s'arrête. Sur la page, il joue sur la vitre
+    (le glacis) qui descend se poser sur le tableau pendant qu'il se lève ; à la fin, le nom de Glacis paraît à sa place
+    (index.html et vitrine/page.css, .ouv ; ouverture choisie par Franck le 10 décembre 2026).
     """
     async with Film("ouverture", url=DEMO + "&depart") as film:
         await film.evaluer_js(
@@ -36,22 +35,8 @@ async def ouverture():
         if await film.evaluer_js("demarre"):
             raise SystemExit("ouverture : la page démarre seule (Glacis 6.0.0-beta.23 ou plus récent nécessaire)")
         film.x, film.y = 880, 640
-        await film.attendre(800)  # l'écran d'accueil, immobile : raccord avec le voile
-        await film.clic("#btnStart", duree_ms=800, apres=1000)  # « Commencer » : l'Accueil
-        await film.clic("#chipPresents", duree_ms=600, apres=800)  # l'appel, depuis la barre du haut
-        await film.clic("#p-appel .tag:has-text('Chloé')", duree_ms=450, apres=350)
-        await film.clic("#appelValider", duree_ms=450, apres=300)
-        await film.clic('#p-appel button[title="Fermer"]', duree_ms=450, apres=250)
-        await film.clic('#side [data-act="rituels"]', duree_ms=550, apres=350)  # les rituels : un problème du jour
-        await film.clic('[data-o="pb"]', duree_ms=450, apres=1100)
-        await film.clic('#side [data-act="tableau"]', duree_ms=550, apres=1000)  # les tableaux : la numération
-        await film.clic("#boPoignee", duree_ms=550, apres=450)  # la boîte à outils : le minuteur
-        await film.clic('#p-outils [data-o="minuteur"]', duree_ms=450, apres=450)
-        await film.clic("#minuteurDepart", duree_ms=400, apres=600)
-        await film.clic("#p-minuteur .pRed", duree_ms=400, apres=400)  # réduit, il continue de tourner
-        await film.clic('#side [data-act="atelier"]', duree_ms=550, apres=1000)  # l'Atelier
-        await film.clic('#side [data-act="preparer"]', duree_ms=500, apres=900)  # Préparer
-        await film.clic('#side [data-act="journee"]', duree_ms=550, apres=1500)  # retour à l'Accueil
+        await film.attendre(900)  # l'écran d'accueil, immobile, pendant que la vitre commence à descendre
+        await film.clic("#btnStart", duree_ms=900, apres=1270)  # « Commencer » : l'Accueil, sur lequel le film s'arrête
     encoder("ouverture")
 
 
