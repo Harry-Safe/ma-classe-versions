@@ -2,6 +2,15 @@
 
 Entrées anciennes déplacées depuis `JOURNAL_INTERVENTIONS.md` le 28 novembre 2026 (texte inchangé, même ordre : les plus récentes en tête). Le journal courant ne garde que les 15 dernières entrées.
 
+## 2026-11-29 — Claude — Lisible par un débutant (groupe A) : vocabulaire du site et rangement du journal — branche `claude/vocabulaire-site`
+
+- **Demande / Autorisation** : Franck, 20 h 36 : « Fais le lot a » (lots D1, D2 et D5 du plan « lisible par un débutant », `docs/LISIBILITE_DEBUTANT.md` du dépôt source ; le lot D1 prévoit un vocabulaire partagé avec le site, le lot D2 le cliquet du journal). Aucune réunion dans `main`, aucun dégel.
+- **Contrôle préalable** : branche créée depuis `origin/main` (`b39bf6d`) ; site gelé.
+- **Périmètre / chevauchements** : `DOCUMENTATION.md` (§ 7 nouveau, renvoi dans l'en-tête, ligne de l'outil au tableau du § 1), `outils/ranger-journal.py` (nouveau, même outil que dans le dépôt source), `outils/tests/test_documentation.py` (test du journal à 15 entrées), ce journal et `historique/journal-2026-11.md`. Aucun fichier servi.
+- **Réalisation** : § 7 « Vocabulaire » (14 mots du site : action, déploiement, wrangler, secret, signature, fiche, empreinte, canal, coquille, gel et dégel, référence du site, captures, cliquet, avance rapide), les mots de Git renvoyés au glossaire du dépôt source ; journal rangé par l'outil (15 entrées gardées).
+- **Validation** : `python -m unittest discover -s outils/tests` : 62 tests (61 avant), OK ; `black --check outils` ; `outils/verifier-documentation.py` : 163 chemins cités, 0 introuvable ; `outils/reference-site.py` (rien de servi ne change).
+- **Livraison / état** : branche poussée, puis **réunie dans `main` par avance rapide, sans dégel** (Franck, 21 h 15 : « Réunis puis lot B ») ; rien n'est mis en ligne (site gelé).
+
 ## 2026-11-29 — Claude — Lot B : toutes les couleurs de `page.css` ramenées aux variables — branche `claude/couleurs-page`
 
 - **Demande / Autorisation** : Franck, 29 novembre 2026, 10 h 57 : « Réunis et fais le lot B ». Le lot A est réuni dans `main` (avance rapide, 4d043f2, sans dégel) ; le lot B n'est pas réuni : la branche est seulement poussée.
