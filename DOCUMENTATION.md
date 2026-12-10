@@ -99,7 +99,8 @@ d'ouverture (`document` : une fiche PDF d'exemple jointe à une séance, `outils
 de la page.
 
 **Autres parties** : l'accroche « Tout ce qu'il faut au tableau, en un Glacis. » s'écrit au tableau en deux temps
-(`data-accroche="deux"`) ; un bandeau **en chiffres** sous l'en-tête ; les outils en **boucles courtes**
+(`data-accroche="deux"`) ; c'est le **seul endroit du site** où elle figure (décision de Franck du 10 décembre 2026 : le
+slogan ne se répète pas, l'en-tête n'a plus de phrase d'accroche sous le titre) ; un bandeau **en chiffres** sous l'en-tête ; les outils en **boucles courtes**
 (`outils/vitrine/boucles.py`, découpées dans les films, rangées dans `vitrine/boucles/`) ; une section **les applis**
 (cachée tant qu'aucune appli n'est rangée dans la page) ; une section **questions** ; la configuration requise et
 l'avertissement de Windows expliqué ; les mentions légales et la partie données.
@@ -137,7 +138,10 @@ python outils/vitrine/ranger.py            # conversion, rangement dans vitrine/
 avancées pas à pas) : le film est fluide même sur une machine lente. Un scénario qui ne trouve plus son bouton après un
 changement de l'application s'arrête avec une erreur : corriger le scénario (`outils/vitrine/scenarios.py`), pas l'image. Relire
 chaque film avant de l'envoyer (une planche d'images suffit) : aucun prénom réel, aucun message d'erreur. Les films
-seront refaits à la sortie de la version stable.
+de la page, les boucles des outils, les captures et les tuiles ont été refaits le 10 décembre 2026 avec la version
+candidate de la 6.0 (branche `essai` de Glacis) ; `ouverture` attend la nouvelle ouverture (refonte du site, étape E),
+`document` et `minuteur` ne sont plus montrés. Après un changement de mise en page d'un outil, revoir le cadrage des
+boucles (`BOUCLES` de `outils/vitrine/boucles.py`, en pixels du film de 1600 × 900) sur leurs affiches.
 
 ### Ajouter une page au site
 

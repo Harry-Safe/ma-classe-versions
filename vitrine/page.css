@@ -348,19 +348,6 @@ h1 .cursive {
   line-height: 1.7;
   margin-top: 0.28em;
 }
-.accroche {
-  font-size: clamp(2.5rem, 7.2vw, 5.4rem);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  margin: 22px auto 0;
-  max-width: 13em;
-  text-wrap: balance;
-}
-.accroche em {
-  font-style: normal;
-  color: var(--bleu);
-}
 .chapo {
   font-size: clamp(1.08rem, 1.6vw, 1.3rem);
   color: var(--doux);
