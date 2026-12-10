@@ -17,7 +17,7 @@ qui travaillent avec lui, sur son autorisation) le modifient.
 > `5.2.51 < 6.0.0-beta.2 < 6.0.0-beta.10 < 6.0.0-rc.1 < 6.0.0`. Les outils de ce dépôt acceptent ce suffixe dans les
 > fiches et dans les noms d'installateurs (`Glacis_6.0.0-beta.30_x64-setup-essai.exe`).
 >
-> **État** : seul le canal `essai` existe ; il n'y a pas encore de version stable. Le site est **gelé** (§ 4, règle 0).
+> **État** : seul le canal `essai` existe ; il n'y a pas encore de version stable. Le gel du site est levé depuis le 9 décembre 2026 (§ 4, règle 0).
 >
 > **Un mot vous arrête ?** Le vocabulaire du site (action, déploiement, signature, dégel…) est au [§ 7](#7-vocabulaire).
 
@@ -60,7 +60,7 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 | `outils/signature/`, `outils/deploiement/`, `outils/prettier/`, `outils/exigences.txt` | à la main | — | outils de la chaîne de signature, de mise en ligne et de contrôle de la page (Prettier), à versions et empreintes fixées (`npm ci --ignore-scripts`, `pip install --require-hashes`) |
 | `.github/workflows/publier.yml` | à la main | — | action « Publier les mises à jour » (§ 3) |
 | `.github/workflows/nettoyer-branches.yml` | à la main | — | action « Nettoyer les branches », **lancée à la main par Franck** (liste d'abord, « oui » pour supprimer) : les assistants n'ont pas le droit de supprimer une branche |
-| `SITE-GELE.md` | à la main | — | garde : tant qu'il existe, l'action échoue sur `main` (§ 4, règle 0) |
+| `SITE-GELE.md` | à la main | — | absent depuis le 9 décembre 2026 ; s'il est remis, l'action échoue sur `main` (§ 4, règle 0) |
 | `README.md`, `DOCUMENTATION.md`, `AGENTS.md`, `AUDIT_LISIBILITE.md`, `JOURNAL_INTERVENTIONS.md`, `historique/`, `LICENSE` | à la main | — | documentation, consignes, journal, archives, licence |
 | `_site/`, `construction/`, `paquet/`, `paquets/` (ignorés) | fabriqué | l'action ou `outils/reference-site.py` | site déployé ; fabrication de l'installateur |
 | `outils/vitrine/_travail/`, `outils/references/_travail/` (ignorés) | fabriqué | les outils de la vitrine, `captures-page.py` | images intermédiaires et captures de travail |
@@ -165,8 +165,7 @@ s'ouvrent et tournent.
 4. **Vérifier** : `python outils/reference-site.py` (la liste des fichiers change : c'est attendu, réécrire la référence
    avec `--ecrire` après relecture), `python outils/captures-page.py` pour que `index.html` reste identique, et
    `python outils/captures-page.py --politique` (aucune violation de la politique de contenu, sur chaque page de `PAGES`).
-5. Comme tout ce qui change la page ou le site, elle **ne se publie que sur une phrase de Franck**, avec un dégel
-   ponctuel du site (règle 0). À vérifier au premier essai : comment Cloudflare Pages sert `coulisses.html` (avec ou sans
+5. Comme tout ce qui change la page ou le site, elle **ne se publie que sur une phrase de Franck** (règle 1). À vérifier au premier essai : comment Cloudflare Pages sert `coulisses.html` (avec ou sans
    l'extension), pour que l'adresse canonique et le plan du site soient justes.
 
 ## 2. Formats
@@ -286,10 +285,10 @@ seule la coquille s'ajoute au contenu public. Elle ne contient que la **clé pub
 
 ## 4. Règles
 
-0. **Site gelé** (décision de Franck du 21 novembre 2026, `SITE-GELE.md`) : glacis-classe.fr reste tel quel ; les essais
-   suivants ne sont plus publiés ici. Tant que `SITE-GELE.md` existe, l'action échoue sur `main` avant toute
-   fabrication, signature ou mise en ligne. Dégel : retirer ce fichier, **seulement sur une phrase de Franck** ; un dégel
-   est ponctuel (retirer, publier, remettre le fichier aussitôt avec une ligne de journal).
+0. **Gel du site** : gelé le 21 novembre 2026, **levé le 9 décembre 2026** (Franck : « Plus la peine de geler le site » ;
+   histoire dans `historique/site-gele-2026-11-21-au-2026-12-09.md`). La garde reste dans l'action : si `SITE-GELE.md`
+   existe à la racine, l'action échoue sur `main` avant toute fabrication, signature ou mise en ligne. Ne le remettre
+   (ou le retirer) que sur une phrase de Franck.
 1. **Publier seulement avec l'accord explicite de Franck**, pour ce qu'il a demandé (« en essai » ≠ « publie »). Un envoi
    sur `main` **est** une publication. Un envoi sur une autre branche ne publie rien.
 2. Un essai ne modifie **que** `essai/`, `entrees/essai.json`, `entrees/essai.source`, `appli/essai/`, `coquille/essai/`
@@ -400,7 +399,7 @@ branche, fusion, module…) sont expliqués dans le glossaire du dépôt source,
 | **Empreinte** (SHA-256) | un code calculé à partir d'un fichier : il change dès qu'un seul octet change ; sert à vérifier qu'un fichier téléchargé est le bon |
 | **Canal** | une ligne de versions : `essai` (les bêtas) et, à partir de la 6.0, `stable` |
 | **Coquille** | le code de l'application Windows (Tauri), déposé ici pour que l'action fabrique l'installateur (§ 3 bis) |
-| **Gel**, **dégel** | `SITE-GELE.md` présent : l'action s'arrête à « Site gelé ? » et rien n'est mis en ligne ; un dégel ponctuel retire ce fichier le temps d'un envoi, sur une phrase de Franck, puis le remet (§ 4, règle 0) |
+| **Gel**, **dégel** | `SITE-GELE.md` présent : l'action s'arrête à « Site gelé ? » et rien n'est mis en ligne ; gel levé le 9 décembre 2026 ; le fichier ne se remet que sur une phrase de Franck (§ 4, règle 0) |
 | **Référence du site** | l'empreinte de chaque fichier du site construit (`outils/references/site.json`) : un nettoyage qui ne doit rien changer se prouve en la comparant (`outils/reference-site.py`) |
 | **Captures** | des images de la page à trois largeurs, prises avant et après un changement de style, comparées par `outils/captures-page.py` |
 | **Cliquet** | un plafond qui ne peut que baisser : nombre de couleurs écrites en dur (0), de `!important` (1), contrôlés par `outils/tests/test_page.py` |

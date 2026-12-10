@@ -15,7 +15,7 @@ les sources de l’application et les consignes complètes sont dans le dépôt 
 
 ## Intervention et publication
 
-- **Site gelé depuis le 21 novembre 2026** (décision de Franck) : lire `SITE-GELE.md`. Aucun essai ni aucune page n’est publié sur glacis-classe.fr tant que ce fichier existe ; l’action échoue volontairement sur `main`. Ne jamais retirer ce fichier ni contourner la garde sans une phrase explicite de Franck demandant le dégel.
+- Gel du site **levé le 9 décembre 2026** (Franck : « Plus la peine de geler le site ») : les essais et la page se publient de nouveau sur glacis-classe.fr, **toujours sur l’accord explicite de Franck**. La garde reste dans l’action : si un fichier `SITE-GELE.md` existe à la racine, l’action échoue sur `main` avant toute fabrication ; ne le remettre que sur sa demande. Histoire du gel : `historique/site-gele-2026-11-21-au-2026-12-09.md`.
 - Vérifier l’état Git local et distant, les branches et les travaux en cours ; travailler sur une branche d’essai depuis `origin/main`, préserver les changements des autres intervenants.
 - Consigner le contrôle préalable, les changements, les validations et l’état de livraison dans `JOURNAL_INTERVENTIONS.md` ; aucune donnée réelle d’élève ni secret.
 - Un envoi sur `main` publie le site : ne le faire qu’avec l’autorisation explicite de Franck. Une modification de documentation ne vaut pas autorisation de publication.

@@ -11,8 +11,8 @@
 # en commentaire), paquets Python à versions et empreintes fixées (outils/exigences.txt), outil de signature installé
 # depuis outils/signature/package-lock.json AVANT que la clé soit dans l'environnement, sans script d'installation ;
 # chaque signature revérifiée avec la clé publique de l'application avant publication.
-# Gel du site (21 novembre 2026) : tant que SITE-GELE.md existe, un envoi sur main échoue avant toute fabrication,
-# signature ou mise en ligne ; glacis-classe.fr reste tel quel. Le dégel = retirer ce fichier, sur une phrase de Franck.
+# Garde du gel du site (gel du 21 novembre 2026, levé le 9 décembre 2026) : si SITE-GELE.md existe, un envoi sur main
+# échoue avant toute fabrication, signature ou mise en ligne. Le fichier ne se remet que sur une phrase de Franck.
 # Mise en forme et tests (28-29 novembre 2026) : le travail « forme » vérifie les scripts de outils/ avec black
 # (outils/exigences-forme.txt), le style et le script de la page avec Prettier (outils/prettier/package-lock.json) et
 # lance les tests (outils/tests/) ; « publier » relance les tests avant de signer.

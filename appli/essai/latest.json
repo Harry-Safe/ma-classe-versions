@@ -1,11 +1,11 @@
 {
-  "version": "6.0.0-rc.2",
-  "notes": "Le dossier de la classe est mis à jour une seule fois, avec une copie de sécurité. Au premier lancement de cette version, Glacis récrit certains fichiers de la classe avec des noms plus clairs à l'intérieur (réglages des outils, séances, fiches de l'Atelier, plans de classe, résultats…). Avant d'y toucher, il en garde une copie dans Réglages › Sauvegardes, sous le nom « Avant conversion des noms ». Rien ne change à l'écran. Une fois le dossier mis à jour, une version plus ancienne de Glacis ne le relit plus correctement : en cas de besoin, restaurez cette copie.\nSéances de rituels : la série de mots de Lecture flash affichée est bien celle qui est gardée. Quand on enregistre une séance, la liste de mots que les élèves voient à l'écran est reprise telle quelle, au lieu d'être remplacée par un nouveau tirage.",
-  "pub_date": "2026-12-05T11:06:22Z",
+  "version": "6.0.0-rc.5",
+  "notes": "Un PDF ouvert en fenêtre ne clignote plus. Au bout d'une vingtaine de secondes, la page affichée clignotait une fois. Glacis vérifie toutes les 10 secondes que les pages sont toujours dessinées ; il lisait pour cela la page elle-même, et le navigateur la recopiait alors en mémoire, d'où le clignotement. Il lit maintenant une copie d'un seul point de la page.\nLe code de Glacis est encore plus simple à relire, sans rien changer à l'écran. Les fichiers du cœur de l'application, la grille de l'emploi du temps, l'appel et l'Accueil sont écrits en petites fonctions aux noms entiers. L'Accueil, la grille, l'appel et son historique ont été comparés avant et après : rien ne change à l'écran. Si un écran ne s'affiche plus comme avant, signalez-le.",
+  "pub_date": "2026-12-09T18:50:58Z",
   "platforms": {
     "windows-x86_64": {
       "signature": "",
-      "url": "https://glacis-classe.fr/appli/essai/Glacis_6.0.0-rc.2_x64-setup-essai.exe"
+      "url": "https://glacis-classe.fr/appli/essai/Glacis_6.0.0-rc.5_x64-setup-essai.exe"
     }
   }
 }
