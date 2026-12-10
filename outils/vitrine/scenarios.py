@@ -40,14 +40,14 @@ async def ouverture():
         await film.clic("#btnStart", duree_ms=800, apres=1000)  # « Commencer » : l'Accueil
         await film.clic("#chipPresents", duree_ms=600, apres=800)  # l'appel, depuis la barre du haut
         await film.clic("#p-appel .tag:has-text('Chloé')", duree_ms=450, apres=350)
-        await film.clic("#apVal", duree_ms=450, apres=300)
+        await film.clic("#appelValider", duree_ms=450, apres=300)
         await film.clic('#p-appel button[title="Fermer"]', duree_ms=450, apres=250)
         await film.clic('#side [data-act="rituels"]', duree_ms=550, apres=350)  # les rituels : un problème du jour
         await film.clic('[data-o="pb"]', duree_ms=450, apres=1100)
         await film.clic('#side [data-act="tableau"]', duree_ms=550, apres=1000)  # les tableaux : la numération
         await film.clic("#boPoignee", duree_ms=550, apres=450)  # la boîte à outils : le minuteur
         await film.clic('#p-outils [data-o="minuteur"]', duree_ms=450, apres=450)
-        await film.clic("#mnGo", duree_ms=400, apres=600)
+        await film.clic("#minuteurDepart", duree_ms=400, apres=600)
         await film.clic("#p-minuteur .pRed", duree_ms=400, apres=400)  # réduit, il continue de tourner
         await film.clic('#side [data-act="atelier"]', duree_ms=550, apres=1000)  # l'Atelier
         await film.clic('#side [data-act="preparer"]', duree_ms=500, apres=900)  # Préparer
@@ -105,14 +105,14 @@ async def appel():
         await film.attendre(500)
         await film.clic("#chipPresents", duree_ms=1000, apres=1100)
         await film.clic("#p-appel .tag:has-text('Chloé')", duree_ms=800, apres=600)
-        await film.clic("#apVal", duree_ms=800, apres=1200)
+        await film.clic("#appelValider", duree_ms=800, apres=1200)
         await film.clic("#chipCantine", duree_ms=900, apres=1200)
         await film.clic(
             "#p-cantine .tag:has-text('David'), #p-cantine button:has-text('David'), #p-cantine :text-is('David')",
             duree_ms=800,
             apres=600,
         )
-        await film.clic("#cnOk", duree_ms=800, apres=1800)
+        await film.clic("#cantineValider", duree_ms=800, apres=1800)
     encoder("appel")
 
 
@@ -165,7 +165,7 @@ async def problemes():
             "(()=>{const r=document.querySelector('#pbMpZone').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()"
         )
         j = await film.evaluer_js(
-            "[...document.querySelectorAll('#pbMpZone .mnpI')].map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})"
+            "[...document.querySelectorAll('#pbMpZone .pieceManipulable')].map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})"
         )
         print("zone", zone, "jetons", len(j), j[:4])
         n = min(3, max(1, len(j) - 2))
@@ -187,7 +187,7 @@ async def numeration():
         await film.avancer(1500)
         await film.attendre(500)
         boite = await film.evaluer_js(
-            "(()=>{const e=document.querySelector('.mnp').children[1].getBoundingClientRect();return [e.x,e.y,e.width,e.height]})()"
+            "(()=>{const e=document.querySelector('.manipulationTapis').children[1].getBoundingClientRect();return [e.x,e.y,e.width,e.height]})()"
         )  # la dizaine de droite : de la place autour pour l'entourer
         centre = (boite[0] + boite[2] / 2, boite[1] + boite[3] / 2)
         await film.vers(*centre, 800)
@@ -198,11 +198,11 @@ async def numeration():
         await film.clic("#acCasser", duree_ms=900, apres=2300)
         await film.clic("#acPaquet", duree_ms=700, apres=500)
         boite = await film.evaluer_js(
-            "(()=>{const r=[...document.querySelector('.mnp').children].map(e=>e.getBoundingClientRect()).filter(r=>r.width<40&&r.width>4);const x0=Math.min(...r.map(a=>a.left)),y0=Math.min(...r.map(a=>a.top)),x1=Math.max(...r.map(a=>a.right)),y1=Math.max(...r.map(a=>a.bottom));return [x0,y0,x1-x0,y1-y0,r.length]})()"
+            "(()=>{const r=[...document.querySelector('.manipulationTapis').children].map(e=>e.getBoundingClientRect()).filter(r=>r.width<40&&r.width>4);const x0=Math.min(...r.map(a=>a.left)),y0=Math.min(...r.map(a=>a.top)),x1=Math.max(...r.map(a=>a.right)),y1=Math.max(...r.map(a=>a.bottom));return [x0,y0,x1-x0,y1-y0,r.length]})()"
         )
         print("unités à entourer", boite)
         zone_du_materiel = await film.page.locator(
-            "#tbFond .mnp"
+            "#tbFond .manipulationTapis"
         ).bounding_box()  # le tracé doit commencer et rester dans la zone du matériel
         marge = 18
         gauche, haut, x1, y1 = (
@@ -282,10 +282,10 @@ async def operations():
         await film.evaluer_js("Store.get('prefs').dockEpingle=true;Tableau.ouvrir('ops'),0")
         await film.avancer(1200)
         await film.evaluer_js(
-            "OpsTab.regler(x=>{x.op='cas';x.a='342';x.b='165';x.illus=true;x.explic=false;x.taille=7}),OpsTab.options(document.querySelector('#tbOpts')),OpsTab.rendre(),0"
+            "OpsTab.regler(x=>{x.operation='cas';x.premier='342';x.second='165';x.illus=true;x.explic=false;x.taille=7}),OpsTab.options(document.querySelector('#tbOpts')),OpsTab.rendre(),0"
         )
         await film.avancer(800)
-        n = await film.evaluer_js("OpsTab.g.etapes.length")
+        n = await film.evaluer_js("OpsTab.plan.etapes.length")
         print("étapes", n)
         film.x, film.y = 640, 600
         await film.attendre(900)
@@ -307,7 +307,7 @@ async def ouvrir_outil(film, outil, panneau):
 
 async def reduire(film, panneau):
     """Réduit le panneau en bas de l'écran (il reste ouvert)."""
-    await film.clic(panneau + " .pRed", duree_ms=800, apres=1500)
+    await film.clic(panneau + " .boutonReduirePanneau", duree_ms=800, apres=1500)
 
 
 async def minuteur():
@@ -316,7 +316,7 @@ async def minuteur():
         film.x, film.y = 640, 520
         await ouvrir_outil(film, "minuteur", "#p-minuteur")
         await film.clic("#p-minuteur button:text-is('5 min')", duree_ms=800, apres=700)
-        await film.clic("#mnGo", duree_ms=700, apres=3400)
+        await film.clic("#minuteurDepart", duree_ms=700, apres=3400)
         await reduire(film, "#p-minuteur")
         await film.attendre(1800)
         await film.clic("#fenRed .fenP", duree_ms=800, apres=2000)
@@ -340,7 +340,7 @@ async def balancenb():
         async def crochet(k):
             """Point du crochet `k` de la balance, comptés de gauche à droite."""
             points_des_crochets = await film.evaluer_js(
-                "[...document.querySelectorAll('#p-balanceNb .blCr')].map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.7]}).sort((a,b)=>a[0]-b[0])"
+                "[...document.querySelectorAll('#p-balanceNb .balanceCrochet')].map(e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height*.7]}).sort((a,b)=>a[0]-b[0])"
             )
             return tuple(points_des_crochets[k])
 
@@ -357,7 +357,7 @@ async def droite():
     async with Film("droite") as film:
         film.x, film.y = 640, 560
         await ouvrir_outil(film, "droite", "#p-droite")
-        await film.clic('#p-droite [data-dm="bonds"]', duree_ms=800, apres=600)
+        await film.clic('#p-droite [data-mode="bonds"]', duree_ms=800, apres=600)
 
         async def grad(n):
             """Point de la graduation `n` de la droite."""
@@ -382,10 +382,10 @@ async def fractions():
         film.x, film.y = 640, 560
         await ouvrir_outil(film, "fractions", "#p-fractions")
         await film.attendre(600)
-        await film.clic("#p-fractions .btn:has-text('Disque')", duree_ms=800, apres=1300)
-        await film.clic("#p-fractions .btn.mini:has-text('−')", duree_ms=700, apres=900)
-        await film.clic("#p-fractions .btn:has-text('Bande')", duree_ms=700, apres=900)
-        await film.clic("#frCmp", duree_ms=700, apres=2400)
+        await film.clic('#p-fractions [data-mode="disque"]', duree_ms=800, apres=1300)
+        await film.clic('#p-fractions [data-s="-1"]', duree_ms=700, apres=900)
+        await film.clic('#p-fractions [data-mode="bande"]', duree_ms=700, apres=900)
+        await film.clic("#fractionComparer", duree_ms=700, apres=2400)
         await reduire(film, "#p-fractions")
         await film.attendre(1200)
     encoder("fractions")
@@ -406,7 +406,7 @@ async def reglettes():
             """Point de la case (x, y) du plan des réglettes."""
             return tuple(
                 await film.page.evaluate(
-                    f"(()=>{{const r=Reglettes.plan().getBoundingClientRect(),G=Reglettes.geo;return [r.left+G.ox+({x}+{dx})*G.u,r.top+G.oy+({y}+.5)*G.u]}})()"
+                    f"(()=>{{const r=Reglettes.plan().getBoundingClientRect(),G=Reglettes.geo;return [r.left+G.origineX+({x}+{dx})*G.unite,r.top+G.origineY+({y}+.5)*G.unite]}})()"
                 )
             )
 
