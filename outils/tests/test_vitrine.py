@@ -84,7 +84,7 @@ class Boucles(unittest.TestCase):
 
     def test_filtres(self):
         cadre, avec_fondus = boucles.filtres(boucles.BOUCLES["droite"])
-        self.assertEqual(cadre, "crop=1020:300:290:330,scale=1200:352:flags=lanczos")
+        self.assertEqual(cadre, "crop=1300:381:145:276,scale=1200:352:flags=lanczos")
         self.assertTrue(avec_fondus.endswith("fade=t=out:st=5.65:d=0.35:color=0xfcfaf4"))
 
 

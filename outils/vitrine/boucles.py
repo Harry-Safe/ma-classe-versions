@@ -35,13 +35,13 @@ class Boucle(NamedTuple):
 
 BOUCLES = {
     # un poids sur le 2, puis sur le 4 : 6 = 2 + 4
-    "balancenb": Boucle("balancenb", 305, 175, 990, 557, (960, 540), 7.0, 13.0),
+    "balancenb": Boucle("balancenb", 316, 165, 969, 545, (960, 540), 7.0, 13.0),
     # 10, puis 6 et 4 aimantées dessous
-    "reglettes": Boucle("reglettes", 220, 150, 1040, 585, (960, 540), 4.0, 10.5),
+    "reglettes": Boucle("reglettes", 225, 141, 1080, 608, (960, 540), 4.0, 10.5),
     # trois quarts en bande, en disque, deux quarts
-    "fractions": Boucle("fractions", 260, 165, 1040, 585, (960, 540), 2.5, 9.5),
+    "fractions": Boucle("fractions", 288, 196, 1000, 562, (960, 540), 2.5, 9.5),
     # bonds de 4 à 10, puis de 10 à 13
-    "droite": Boucle("droite", 290, 330, 1020, 300, (1200, 352), 4.5, 10.5),
+    "droite": Boucle("droite", 145, 276, 1300, 381, (1200, 352), 4.5, 10.5),
 }
 
 
