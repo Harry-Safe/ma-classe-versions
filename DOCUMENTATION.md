@@ -50,7 +50,7 @@ Chaque fichier a une origine, et c'est elle qui dit si l'on peut le modifier ici
 | `outils/ranger-journal.py` | à la main | — | garde les 15 dernières entrées de `JOURNAL_INTERVENTIONS.md` et range les autres dans `historique/` (`outils/tests/test_documentation.py` refuse au-delà) |
 | `outils/tests/` | à la main | — | tests rapides des scripts, sans réseau ni navigateur (`python -m unittest discover -s outils/tests`) : lancés par l'action avant la signature |
 | `outils/signer.py` | à la main | — | vérifie les fichiers annoncés, signe `versions.json` et `applis.json` (Ed25519, même clé), prépare `_site/` |
-| `outils/fabriquer-appli.py` | à la main | — | fabrique l'installateur d'un canal (coquille + page publiée) et le range dans `_site/appli/` |
+| `outils/fabriquer-appli.py` | à la main | — | fabrique l'installateur Windows, ou les paquets Linux `.deb` et AppImage (argument `linux`), d'un canal (coquille + page publiée) et les range dans `_site/appli/` |
 | `outils/signer-appli.py` | à la main | — | signe chaque installateur (Minisign, `@tauri-apps/cli` installé depuis `outils/signature/`), **revérifie** chaque signature comme l'application (clé `CLE_MAJ` de la coquille du canal, nom et version du fichier signé) et l'écrit dans les `latest.json` de `_site/appli/` ; `--a-blanc` : toute la chaîne avec une clé jetable |
 | `outils/chiffres.py` | à la main | — | réécrit les chiffres de la page dans `_site/index.html` à chaque publication (§ 1 bis) |
 | `outils/vitrine/` | à la main | — | fabrique des films et des images de la page (§ 1 bis) |
@@ -249,7 +249,12 @@ Déclenchée par **tout envoi sur `main`** (et à la main). Quatre travaux :
 sur la feuille et le script de la page (Prettier installé par `npm ci --ignore-scripts` depuis
 `outils/prettier/package-lock.json`), puis les tests des scripts. Il est indépendant : s'il échoue, l'action est rouge mais la publication continue (pour la bloquer, ajouter `needs: [forme]` aux travaux `appli` et `publier`).
 
-**`appli`** (Windows, un par canal, `outils/fabriquer-appli.py`), sur `main` et sur `claude/fabrication-*` :
+**`appli`** (un par canal et par système, `outils/fabriquer-appli.py`), sur `main` et sur `claude/fabrication-*` :
+Windows sur `windows-latest` ; **Linux** (depuis le 29 novembre 2026) sur `ubuntu-22.04`, seulement si la fiche du canal
+annonce des paquets Linux (`linux-x86_64-deb`, `linux-x86_64-appimage`, écrits par `build/publier-appli.py` du dépôt
+source) : bibliothèques WebKitGTK et GTK installées par `apt-get`, puis `tauri build --bundles deb,appimage` ; paquets
+utilisables sur Ubuntu 22.04 et suivants (Zorin OS 17 et 18, Mint 21 et 22, Debian 12). Artefacts `appli-<canal>`
+(Windows, nom d'avant) et `appli-linux-<canal>`.
 
 1. sur `main`, **« Site gelé ? »** : si `SITE-GELE.md` existe, l'action échoue ici, avant toute fabrication ;
 2. si l'installateur annoncé par `appli/<…>/latest.json` n'est pas fabriqué pour cette coquille et cette page, il l'est à
@@ -273,8 +278,9 @@ publier. Toute autre branche ne déclenche **rien**.
    **l'essai suit la stable** : quand la version stable est au moins aussi récente que la version d'essai, le canal
    `essai` de `versions.json` (et celui de chaque appli de `applis.json`) annonce la version stable, pour que les essais
    installés jusqu'à la 6.0.0-beta.13, qui ne lisent que le canal d'essai, reçoivent la stable dès sa sortie ;
-4. `fabriquer-appli.py --placer` range les installateurs fabriqués à côté de leur `latest.json` ; dans le travail
-   `verifier` des branches de fabrication, `--controler` vérifie que chaque fiche a son installateur ;
+4. `fabriquer-appli.py --placer` range les paquets fabriqués (installateur Windows, `.deb`, AppImage) à côté de leur
+   `latest.json` ; dans le travail `verifier` des branches de fabrication, `--controler` vérifie que chaque fiche a
+   tous ses paquets ;
 5. `outils/chiffres.py` réécrit les chiffres de la page (§ 1 bis) ;
 6. Node 24, `npm ci --ignore-scripts` dans `outils/signature/` (la clé n'est pas encore dans l'environnement), puis
    `outils/signer-appli.py` (si une fiche `latest.json` existe) : signe chaque installateur avec le secret

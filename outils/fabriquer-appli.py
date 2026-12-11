@@ -1,15 +1,20 @@
-"""Fabrique l'installateur Windows d'un canal à partir de ce que ce dépôt publie déjà (action « Publier les mises à jour »).
+"""Fabrique l'installateur Windows, ou les paquets Linux (.deb et AppImage), d'un canal à
+partir de ce que ce dépôt publie déjà (action « Publier les mises à jour »).
 
 L'installateur contient exactement la page publiée sur le canal (<canal>/Glacis.html, fiche entrees/<canal>.json)
 dans la coquille Tauri copiée du dépôt source (coquille/<canal>/, écrite par build/publier-appli.py de Glacis, avec
 les chemins de ce dépôt-là : tauri/… et les quelques fichiers de la page que le code Rust intègre, comme src/applis/…).
 La fabrication se fait ici, sur un dépôt public, pour ne pas consommer les minutes GitHub du dépôt privé.
 
-    python outils/fabriquer-appli.py <stable|essai> --plan       # faut-il fabriquer ? (sorties GitHub : fabriquer, cle, nom)
-    python outils/fabriquer-appli.py <stable|essai> --preparer   # construction/ : coquille, page, numéro de version
-    python outils/fabriquer-appli.py <stable|essai> --compiler   # Tauri : paquet/<nom de l'installateur annoncé>
-    python outils/fabriquer-appli.py --placer <dossier>          # range les installateurs fabriqués dans _site/appli/
-    python outils/fabriquer-appli.py --controler                 # chaque fiche de _site/appli/ a son installateur
+    python outils/fabriquer-appli.py <stable|essai> --plan [linux]      # faut-il fabriquer ? (sorties : fabriquer, cle, nom)
+    python outils/fabriquer-appli.py <stable|essai> --preparer [linux]  # construction/ : coquille, page, numéro de version
+    python outils/fabriquer-appli.py <stable|essai> --compiler [linux]  # Tauri : paquet/<noms des paquets annoncés>
+    python outils/fabriquer-appli.py --placer <dossier>          # range les paquets fabriqués dans _site/appli/
+    python outils/fabriquer-appli.py --controler                 # chaque fiche de _site/appli/ a tous ses paquets
+
+Sans « linux » : l'installateur Windows (machine Windows de GitHub), comme avant. Avec « linux » (machine Ubuntu) : les
+paquets .deb et AppImage, seulement si la fiche du canal en annonce (plateformes linux-x86_64-deb et
+linux-x86_64-appimage, écrites par build/publier-appli.py du dépôt source).
 
 Ancien fonctionnement conservé : si l'installateur annoncé par appli/<…>/latest.json est déjà dans le dépôt, rien n'est
 fabriqué (outils/signer.py le copie avec appli/). La signature reste faite par outils/signer-appli.py, sur _site/.
@@ -24,6 +29,15 @@ ICI = Path(__file__).resolve().parent.parent
 CONSTRUCTION = ICI / "construction"  # copie de travail de la coquille (ignorée par Git)
 TAURI = CONSTRUCTION / "tauri"
 PAQUET = ICI / "paquet"
+# pour chaque système : plateformes de la fiche latest.json, et pour chacune le format Tauri (--bundles) et le paquet que
+# Tauri fabrique dans target/release/bundle/<format>/ (motif, avec {v} pour la version)
+SYSTEMES = {
+    "windows": {"windows-x86_64": ("nsis", "*_{v}_x64-setup.exe")},
+    "linux": {
+        "linux-x86_64-deb": ("deb", "*_{v}_amd64.deb"),
+        "linux-x86_64-appimage": ("appimage", "*_{v}_amd64.AppImage"),
+    },
+}
 
 
 def sortie(**valeurs):
@@ -36,13 +50,24 @@ def sortie(**valeurs):
                 fichier_de_sortie.write(f"{k}={valeur}\n")
 
 
-def fiche(canal):
-    """La fiche appli/<…>/latest.json du canal et le nom de l'installateur qu'elle annonce (None, None sans fiche)."""
+def nom_fichier(plateforme):
+    """Nom du paquet annoncé pour une plateforme de la fiche (fin de son adresse)."""
+    return plateforme["url"].rsplit("/", 1)[-1]
+
+
+def fiche(canal, systeme="windows"):
+    """La fiche appli/<…>/latest.json du canal et les paquets qu'elle annonce pour le système : {plateforme: nom}
+    (None, None sans fiche ; None, {} si la fiche n'annonce rien pour ce système)."""
     chemin = ICI / "appli" / SOUS[canal] / "latest.json"
     if not chemin.exists():
         return None, None
     contenu = json.loads(chemin.read_text(encoding="utf-8"))
-    return contenu, contenu["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
+    noms = {
+        nom_plateforme: nom_fichier(plateforme)
+        for nom_plateforme, plateforme in contenu["platforms"].items()
+        if nom_plateforme in SYSTEMES[systeme]
+    }
+    return (contenu, noms) if noms else (None, {})
 
 
 def controler(canal, fiche_appli):
@@ -70,10 +95,10 @@ def controler(canal, fiche_appli):
     return coquille, contenu_de_la_page
 
 
-def cle_de_cache(canal, fiche_appli, coquille, page):
-    """Clé du cache de fabrication : version annoncée, fichiers de la coquille et page. Tant qu'elle ne change pas,
-    l'installateur déjà fabriqué est réutilisé (actions/cache)."""
-    h = hashlib.sha256(fiche_appli["version"].encode())
+def cle_de_cache(canal, fiche_appli, coquille, page, systeme="windows"):
+    """Clé du cache de fabrication : système, version annoncée, fichiers de la coquille et page. Tant qu'elle ne change
+    pas, le paquet déjà fabriqué est réutilisé (actions/cache)."""
+    h = hashlib.sha256(fiche_appli["version"].encode() + (b"" if systeme == "windows" else systeme.encode()))
     for fichier in sorted(x for x in coquille.rglob("*") if x.is_file()):
         h.update(fichier.relative_to(coquille).as_posix().encode())
         h.update(fichier.read_bytes())
@@ -81,15 +106,15 @@ def cle_de_cache(canal, fiche_appli, coquille, page):
     return h.hexdigest()[:32]
 
 
-def plan(canal):
-    """Faut-il fabriquer l'installateur du canal ? Écrit les sorties fabriquer, cle et nom (ou raison) de l'étape."""
-    fiche_appli, nom = fiche(canal)
+def plan(canal, systeme="windows"):
+    """Faut-il fabriquer les paquets du canal pour ce système ? Écrit les sorties fabriquer, cle et nom (ou raison)."""
+    fiche_appli, noms = fiche(canal, systeme)
     if fiche_appli is None:
-        return sortie(fabriquer="non", raison=f"pas d'application sur le canal {canal}")
-    if (ICI / "appli" / SOUS[canal] / nom).exists():
-        return sortie(fabriquer="non", raison=f"{nom} déjà dans le dépôt (ancien fonctionnement)")
+        return sortie(fabriquer="non", raison=f"pas d'application {systeme} sur le canal {canal}")
+    if any((ICI / "appli" / SOUS[canal] / nom).exists() for nom in noms.values()):
+        return sortie(fabriquer="non", raison=f"{', '.join(noms.values())} déjà dans le dépôt (ancien fonctionnement)")
     coquille, page = controler(canal, fiche_appli)
-    sortie(fabriquer="oui", cle=cle_de_cache(canal, fiche_appli, coquille, page), nom=nom)
+    sortie(fabriquer="oui", cle=cle_de_cache(canal, fiche_appli, coquille, page, systeme), nom=" ".join(noms.values()))
 
 
 def lancer(commande, dossier):
@@ -98,9 +123,9 @@ def lancer(commande, dossier):
     subprocess.run(commande, cwd=dossier, shell=True, check=True)  # npm et npx sont des .cmd sous Windows
 
 
-def preparer(canal):
+def preparer(canal, systeme="windows"):
     """construction/ = la coquille du canal, sa page en tauri/www/index.html, la version annoncée dans Tauri et Cargo."""
-    fiche_appli, nom = fiche(canal)
+    fiche_appli, _ = fiche(canal, systeme)
     if fiche_appli is None:
         sys.exit(f"pas d'application sur le canal {canal}")
     coquille, page = controler(canal, fiche_appli)
@@ -132,9 +157,10 @@ def preparer(canal):
     print(f"{canal} : construction/ prête pour {nom} (page {len(page) // 1024} Ko)")
 
 
-def compiler(canal):
-    """Fabrique l'installateur avec Tauri dans construction/ (dépendances fixées) et le range dans paquet/<nom>."""
-    fiche_appli, nom = fiche(canal)
+def compiler(canal, systeme="windows"):
+    """Fabrique les paquets du système avec Tauri dans construction/ (dépendances fixées) et les range dans
+    paquet/<nom annoncé>."""
+    fiche_appli, noms = fiche(canal, systeme)
     version = fiche_appli["version"]
     # dépendances fixées (audit de sécurité) : npm ci depuis package-lock.json (versions et empreintes), sans
     # scripts d'installation ; cargo --locked : rien d'autre que Cargo.lock. Une coquille publiée avant cet audit n'a pas
@@ -144,49 +170,53 @@ def compiler(canal):
     else:
         print("::warning::coquille sans package-lock.json : npm install sans empreintes")
         lancer("npm install --no-audit --no-fund", TAURI)
-    lancer("npx tauri build --bundles nsis -- --locked", TAURI)
-    faits = list((TAURI / "src-tauri" / "target" / "release" / "bundle" / "nsis").glob(f"*_{version}_x64-setup.exe"))
-    if len(faits) != 1:
-        sys.exit(f"installateur {version} introuvable après la fabrication : {faits}")
+    formats = {plateforme: SYSTEMES[systeme][plateforme] for plateforme in noms}
+    lancer(
+        f"npx tauri build --bundles {','.join(format_tauri for format_tauri, _ in formats.values())} -- --locked", TAURI
+    )
     shutil.rmtree(PAQUET, ignore_errors=True)
     PAQUET.mkdir()
-    shutil.copyfile(faits[0], PAQUET / nom)
-    print(f"{canal} : {nom} fabriqué ({(PAQUET / nom).stat().st_size // 1024} Ko)")
+    for plateforme, (format_tauri, motif) in formats.items():
+        faits = list(
+            (TAURI / "src-tauri" / "target" / "release" / "bundle" / format_tauri).glob(motif.format(v=version))
+        )
+        if len(faits) != 1:
+            sys.exit(f"paquet {format_tauri} {version} introuvable après la fabrication : {faits}")
+        nom = noms[plateforme]
+        shutil.copyfile(faits[0], PAQUET / nom)
+        print(f"{canal} : {nom} fabriqué ({(PAQUET / nom).stat().st_size // 1024} Ko)")
 
 
 def placer(dossier):
-    """Après outils/signer.py (qui a préparé _site/) : chaque installateur fabriqué rejoint sa fiche."""
+    """Après outils/signer.py (qui a préparé _site/) : chaque paquet fabriqué rejoint sa fiche."""
     for canal in SOUS:
-        fiche_appli, nom = fiche(canal)
-        if fiche_appli is None:
-            continue
-        # un seul installateur téléchargé (un seul canal fabriqué) : actions/download-artifact le pose directement dans
-        # <dossier>, sans le sous-dossier appli-<canal> qu'il crée quand il y en a plusieurs
-        source = next(
-            (
-                candidat
-                for candidat in (Path(dossier) / f"appli-{canal}" / nom, Path(dossier) / nom)
-                if candidat.is_file()
-            ),
-            None,
-        )
-        if source is None:
-            continue
-        dest = ICI / "_site" / "appli" / SOUS[canal] / nom
-        if dest.exists():
-            sys.exit(f"{dest} existe déjà : installateur à la fois dans le dépôt et fabriqué")
-        shutil.copyfile(source, dest)
-        print(f"{canal} : {nom} placé dans _site/appli/{SOUS[canal]}")
+        for systeme in SYSTEMES:
+            fiche_appli, noms = fiche(canal, systeme)
+            if fiche_appli is None:
+                continue
+            for nom in noms.values():
+                # actions/download-artifact pose les fichiers dans un sous-dossier par artefact (appli-<canal>,
+                # appli-linux-<canal>) quand il y en a plusieurs, directement dans <dossier> sinon : on cherche partout
+                source = next((trouve for trouve in sorted(Path(dossier).rglob(nom)) if trouve.is_file()), None)
+                if source is None:
+                    continue
+                dest = ICI / "_site" / "appli" / SOUS[canal] / nom
+                if dest.exists():
+                    sys.exit(f"{dest} existe déjà : paquet à la fois dans le dépôt et fabriqué")
+                shutil.copyfile(source, dest)
+                print(f"{canal} : {nom} placé dans _site/appli/{SOUS[canal]}")
 
 
 def controler_installateurs(site=None):
-    """Chaque fiche latest.json de _site/appli/ a son installateur à côté d'elle ; sinon arrêt avec le fichier manquant."""
+    """Chaque paquet annoncé par une fiche latest.json de _site/appli/ est à côté d'elle ; sinon arrêt avec le
+    fichier manquant."""
     for fichier_latest in sorted(((site or ICI / "_site") / "appli").rglob("latest.json")):
         contenu = json.loads(fichier_latest.read_text(encoding="utf-8"))
-        exe = fichier_latest.parent / contenu["platforms"]["windows-x86_64"]["url"].rsplit("/", 1)[-1]
-        if not exe.is_file():
-            sys.exit(f"{exe} manquant")
-        print(f"{fichier_latest.parent} : {contenu['version']} -> {exe.name} ({exe.stat().st_size} octets)")
+        for plateforme in contenu["platforms"].values():
+            paquet = fichier_latest.parent / nom_fichier(plateforme)
+            if not paquet.is_file():
+                sys.exit(f"{paquet} manquant")
+            print(f"{fichier_latest.parent} : {contenu['version']} -> {paquet.name} ({paquet.stat().st_size} octets)")
 
 
 def main():
@@ -196,9 +226,16 @@ def main():
         return placer(arguments[1])
     if arguments == ["--controler"]:
         return controler_installateurs()
-    if len(arguments) != 2 or arguments[0] not in SOUS or arguments[1] not in ("--plan", "--preparer", "--compiler"):
+    if len(arguments) == 2:
+        arguments.append("windows")
+    if (
+        len(arguments) != 3
+        or arguments[0] not in SOUS
+        or arguments[1] not in ("--plan", "--preparer", "--compiler")
+        or arguments[2] not in SYSTEMES
+    ):
         sys.exit(__doc__)
-    {"--plan": plan, "--preparer": preparer, "--compiler": compiler}[arguments[1]](arguments[0])
+    {"--plan": plan, "--preparer": preparer, "--compiler": compiler}[arguments[1]](arguments[0], arguments[2])
 
 
 if __name__ == "__main__":

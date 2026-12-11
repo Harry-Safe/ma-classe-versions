@@ -1,4 +1,6 @@
-# Fabrique l'application Windows de chaque canal (si elle n'est pas déjà dans le dépôt), puis signe versions.json, le
+# Fabrique l'application Windows et, si la fiche du canal en annonce, les paquets Linux (.deb et AppImage ;
+# machine Ubuntu 22.04 : paquets utilisables sur Ubuntu 22.04 et suivants, Zorin OS 17 et 18, Debian
+# 12…) de chaque canal (si ce n'est pas déjà dans le dépôt), puis signe versions.json, le
 # catalogue du Store des applis (applis.json) et les installateurs, et publie le site de Glacis, https://glacis-classe.fr
 # (Cloudflare Pages, projet « glacis-classe », envoi direct par wrangler : secrets CLOUDFLARE_API_TOKEN et
 # CLOUDFLARE_ACCOUNT_ID ; outil à version et empreintes fixées dans outils/deploiement/). Jusqu'au 18 novembre 2026, le
@@ -58,11 +60,17 @@ jobs:
         run: python -m unittest discover -s outils/tests
 
   appli:
-    name: Application Windows (${{ matrix.canal }})
-    runs-on: windows-latest
+    name: Application ${{ matrix.systeme }} (${{ matrix.canal }})
+    runs-on: ${{ matrix.machine }}
     strategy:
       matrix:
         canal: [stable, essai]
+        systeme: [windows, linux]
+        include:
+          - systeme: windows
+            machine: windows-latest
+          - systeme: linux
+            machine: ubuntu-22.04
     env:
       PYTHONUTF8: "1"
     steps:
@@ -79,7 +87,7 @@ jobs:
           python-version: "3.12"
       - name: Faut-il fabriquer ?
         id: plan
-        run: python outils/fabriquer-appli.py ${{ matrix.canal }} --plan
+        run: python outils/fabriquer-appli.py ${{ matrix.canal }} --plan ${{ matrix.systeme }}
       - name: Fabrication déjà faite ?
         if: steps.plan.outputs.fabriquer == 'oui'
         id: cache
@@ -89,7 +97,12 @@ jobs:
           key: appli-${{ matrix.canal }}-${{ steps.plan.outputs.cle }}
       - name: Préparer la coquille et la page
         if: steps.plan.outputs.fabriquer == 'oui' && steps.cache.outputs.cache-hit != 'true'
-        run: python outils/fabriquer-appli.py ${{ matrix.canal }} --preparer
+        run: python outils/fabriquer-appli.py ${{ matrix.canal }} --preparer ${{ matrix.systeme }}
+      - name: Bibliothèques de Linux pour Tauri (WebKitGTK, GTK)
+        if: matrix.systeme == 'linux' && steps.plan.outputs.fabriquer == 'oui' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
       - if: steps.plan.outputs.fabriquer == 'oui' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -102,10 +115,10 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: "construction/tauri/src-tauri -> target"
-          key: ${{ matrix.canal }}
+          key: ${{ matrix.systeme }}-${{ matrix.canal }}
       - name: Fabriquer l'installateur
         if: steps.plan.outputs.fabriquer == 'oui' && steps.cache.outputs.cache-hit != 'true'
-        run: python outils/fabriquer-appli.py ${{ matrix.canal }} --compiler
+        run: python outils/fabriquer-appli.py ${{ matrix.canal }} --compiler ${{ matrix.systeme }}
       - name: Garder la fabrication
         if: steps.plan.outputs.fabriquer == 'oui' && steps.cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -116,8 +129,9 @@ jobs:
         if: steps.plan.outputs.fabriquer == 'oui'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: appli-${{ matrix.canal }}
-          path: paquet/${{ steps.plan.outputs.nom }}
+          # « appli-<canal> » pour Windows (nom d'avant), « appli-linux-<canal> » pour Linux
+          name: appli-${{ matrix.systeme == 'linux' && 'linux-' || '' }}${{ matrix.canal }}
+          path: paquet/
           if-no-files-found: error
           retention-days: 1
 
