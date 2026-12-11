@@ -200,6 +200,15 @@ strong {
 .barreSite a.ici {
   color: var(--encre);
 }
+/* une section du site pas encore ouverte : grisée, sans lien */
+.barreSite .aVenir {
+  padding: 0 6px;
+  color: var(--doux);
+  font-size: 0.86rem;
+  opacity: 0.45;
+  cursor: default;
+  white-space: nowrap;
+}
 .barreSite img {
   width: 22px;
   height: 22px;
@@ -337,6 +346,16 @@ strong {
 }
 /* sur un téléphone : la barre de la présentation ne garde que le nom et « Télécharger » */
 @media (max-width: 860px) {
+  .barreSite nav {
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .barreSite a,
+  .barreSite .aVenir {
+    flex: none;
+    font-size: 0.8rem;
+  }
   .barre nav {
     display: none;
   }

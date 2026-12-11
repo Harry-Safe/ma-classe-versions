@@ -85,8 +85,8 @@ La page n'a aucune dépendance extérieure (aucun script, police ou image d'un a
 d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et respecte
 « réduire les animations » (rien ne bouge, les films attendent un clic sur leur bouton lecture). En haut, deux barres
 (demande de Franck du 11 décembre 2026, sur le modèle des pages de produits) : la barre du site (`.barreSite`, ses
-grandes sections : « Glacis – Ma classe » aujourd'hui ; Ressources, Dans les coulisses et À propos de l'auteur viendront
-plus tard) part avec la page ; la barre de la présentation (`.barre`,
+grandes sections : « Glacis – Ma classe » aujourd'hui ; Ressources, Dans les coulisses et À propos de l'auteur, grisées et
+sans lien (`.aVenir`) jusqu'à leur ouverture) part avec la page ; la barre de la présentation (`.barre`,
 collée en haut) porte les sections de la page de part et d'autre du nom de Glacis. En descendant, le grand nom de la fin
 de l'ouverture rapetisse et vient se loger au milieu de cette barre (`page.js`, « le nom qui se loge dans la barre » :
 une copie `.logoVolant` déplacée et réduite selon le défilement, état dans `data-logo` de `<html>` : `page`, `vol`,
