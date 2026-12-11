@@ -83,8 +83,14 @@ jamais relever les plafonds.
 
 La page n'a aucune dépendance extérieure (aucun script, police ou image d'un autre site, aucun traceur, hors la mesure
 d'audience de Cloudflare) : elle fonctionne aussi sans JavaScript (tout est alors visible et immobile) et respecte
-« réduire les animations » (rien ne bouge, les films attendent un clic sur leur bouton lecture). Sur un téléphone, la
-barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie les pages de la liste `PAGES` (`outils/regles.py`),
+« réduire les animations » (rien ne bouge, les films attendent un clic sur leur bouton lecture). En haut, deux barres
+(demande de Franck du 11 décembre 2026, sur le modèle des pages de produits) : la barre du site (`.barreSite` :
+Présentation, Essayer en ligne, Télécharger, Questions, Contact) part avec la page ; la barre de la présentation (`.barre`,
+collée en haut) porte les sections de la page de part et d'autre du nom de Glacis. En descendant, le grand nom de la fin
+de l'ouverture rapetisse et vient se loger au milieu de cette barre (`page.js`, « le nom qui se loge dans la barre » :
+une copie `.logoVolant` déplacée et réduite selon le défilement, état dans `data-logo` de `<html>` : `page`, `vol`,
+`barre`). Sur un téléphone (860 px et moins) et avec « réduire les animations », le nom est d'emblée dans la barre ;
+sous 1240 px les liens se resserrent, sous 1080 px le troisième lien de chaque côté s'efface. `outils/signer.py` copie les pages de la liste `PAGES` (`outils/regles.py`),
 `icone.svg`, `404.html` (qui garde son petit style à elle ; `outils/tests/test_page.py` vérifie que sa palette reste celle de
 `page.css`), `robots.txt`, `sitemap.xml`, `favicon.ico`, `icone-192.png`,
 `_headers` (réécrit, voir plus bas) et le dossier `vitrine/` dans `_site/`.

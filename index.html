@@ -26,18 +26,33 @@
 <body>
 <div class="fond" aria-hidden="true"></div>
 
+<!-- deux barres, comme sur les pages de produits : celle du site, qui s'en va avec la page, puis celle de la
+     présentation, qui reste en haut ; le nom de Glacis, en grand à la fin de l'ouverture, vient s'y loger au milieu -->
+<header class="barreSite">
+  <nav aria-label="Le site">
+    <a class="barreSiteIcone" href="#haut" aria-label="Glacis : haut de la page"><img src="icone.svg" alt="" width="22" height="22"></a>
+    <a href="#haut">Présentation</a>
+    <a href="essayer/">Essayer en ligne</a>
+    <a href="#telecharger">Télécharger</a>
+    <a href="#questions">Questions</a>
+    <a href="mailto:contact@glacis-classe.fr">Contact</a>
+  </nav>
+</header>
 <header class="barre">
-  <a class="marque" href="#haut"><img src="icone.svg" alt="" width="30" height="30">Glacis</a>
-  <nav aria-label="Dans cette page">
+  <nav class="barreGauche" aria-label="Dans cette page">
     <a href="#journee">La journée</a>
     <a href="#tableaux">Les tableaux</a>
     <a href="#outils">Les outils</a>
-    <a href="#documents">Les documents</a>
-    <a href="#preparer">Préparer</a>
-    <a href="#donnees">Vos données</a>
   </nav>
-  <a class="essayer" href="essayer/">Essayer en ligne</a>
-  <a class="bouton" href="#telecharger">Télécharger</a>
+  <a class="barreLogo" href="#haut" aria-label="Glacis – Ma classe : haut de la page"><span class="logoDessin" aria-hidden="true"><img src="icone.svg" alt="" width="1024" height="1024"><span class="logoNom"><b>Glacis</b><span>Ma classe</span></span></span></a>
+  <div class="barreDroite">
+    <nav aria-label="Dans cette page, suite">
+      <a href="#documents">Les documents</a>
+      <a href="#preparer">Préparer</a>
+      <a href="#donnees">Vos données</a>
+    </nav>
+    <a class="bouton" href="#telecharger">Télécharger</a>
+  </div>
 </header>
 
 <main id="haut">
@@ -56,7 +71,7 @@
             </video>
           </div>
         </div>
-        <div class="ouvTitre" aria-hidden="true"><img src="icone.svg" alt="" width="1024" height="1024"><p><b>Glacis</b><span>Ma classe</span></p></div>
+        <div class="ouvTitre" aria-hidden="true"><span class="logoDessin"><img src="icone.svg" alt="" width="1024" height="1024"><span class="logoNom"><b>Glacis</b><span>Ma classe</span></span></span></div>
         <div class="ouvOmbre" aria-hidden="true"></div>
         <div class="ouvAuget" aria-hidden="true"></div>
       </div>

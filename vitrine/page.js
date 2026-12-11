@@ -296,6 +296,7 @@
   const finir = () => {
     clearTimeout(filet);
     ouverture.classList.add("fini");
+    ouverture.dispatchEvent(new Event("ouverture:etat"));
   };
   // Remet tout à l'état de départ, puis rejoue le geste (en mouvements réduits : tout est posé, le nom affiché).
   const jouer = () => {
@@ -307,6 +308,7 @@
       // le film n'est pas encore chargé : il partira du début
     }
     ouverture.classList.remove("joue", "fini");
+    ouverture.dispatchEvent(new Event("ouverture:etat"));
     if (mouvementsReduits) {
       finir();
       return;
@@ -327,4 +329,67 @@
     ? Promise.race([document.fonts.ready, new Promise(quandPret => setTimeout(quandPret, 1500))])
     : Promise.resolve()
   ).then(jouer);
+})();
+/* Le nom qui se loge dans la barre : à la fin de l'ouverture, le nom de Glacis est en grand sur le tableau ; en
+   déroulant la page, il rapetisse et glisse jusqu'au milieu de la barre de la présentation (demande de Franck du
+   11 décembre 2026). Une copie fixée à l'écran (.logoVolant) fait le trajet ; l'attribut data-logo de la page dit où
+   le nom se montre : « page » (sur le tableau), « vol » (la copie en chemin) ou « barre » (à sa place dans la barre).
+   Avant la fin de l'ouverture, sur un téléphone ou en mouvements réduits : le nom est d'emblée dans la barre. */
+(() => {
+  const ouverture = document.getElementById("ouv"),
+    barre = document.querySelector(".barre"),
+    dansLaBarre = document.querySelector(".barreLogo .logoDessin"),
+    surLeTableau = ouverture && ouverture.querySelector(".ouvTitre .logoDessin");
+  const racine = document.documentElement;
+  if (!ouverture || !barre || !dansLaBarre || !surLeTableau) {
+    racine.dataset.logo = "barre";
+    return;
+  }
+  const mouvementsReduits = matchMedia("(prefers-reduced-motion: reduce)"),
+    grandEcran = matchMedia("(min-width: 861px)");
+  const volant = document.createElement("div");
+  volant.className = "logoVolant";
+  volant.setAttribute("aria-hidden", "true");
+  volant.append(surLeTableau.cloneNode(true));
+  document.body.append(volant);
+  let demande = 0;
+  // Le vol n'a lieu que si le nom est affiché sur le tableau, sur un grand écran, sans demande de mouvements réduits.
+  const volPossible = () => ouverture.classList.contains("fini") && grandEcran.matches && !mouvementsReduits.matches;
+  // Place le nom selon le déroulement : sur le tableau, en chemin (déplacé et réduit), ou dans la barre.
+  const placer = () => {
+    demande = 0;
+    if (!volPossible()) {
+      racine.dataset.logo = "barre";
+      return;
+    }
+    const depart = surLeTableau.getBoundingClientRect(),
+      arrivee = dansLaBarre.getBoundingClientRect(),
+      haut = barre.getBoundingClientRect().top;
+    // le trajet : du nom sur le tableau, page tout en haut, jusqu'à sa place dans la barre collée en haut
+    const trajet = depart.top + scrollY - (arrivee.top - haut);
+    const avancee = trajet > 0 ? Math.min(1, Math.max(0, scrollY / trajet)) : 1;
+    if (avancee <= 0) {
+      racine.dataset.logo = "page";
+      return;
+    }
+    if (avancee >= 1) {
+      racine.dataset.logo = "barre";
+      return;
+    }
+    const taille = parseFloat(getComputedStyle(surLeTableau).fontSize),
+      echelleFinale = parseFloat(getComputedStyle(dansLaBarre).fontSize) / taille,
+      entre = (debut, fin) => debut + (fin - debut) * avancee;
+    volant.style.fontSize = taille + "px";
+    volant.style.transform = `translate(${entre(depart.left, arrivee.left)}px, ${entre(depart.top, arrivee.top)}px) scale(${entre(1, echelleFinale)})`;
+    racine.dataset.logo = "vol";
+  };
+  const redemander = () => {
+    if (!demande) demande = requestAnimationFrame(placer);
+  };
+  addEventListener("scroll", redemander, { passive: true });
+  addEventListener("resize", redemander);
+  ouverture.addEventListener("ouverture:etat", redemander);
+  // la fin de l'ouverture fait paraître le nom en fondu : on le replace une fois le fondu commencé
+  ouverture.addEventListener("transitionend", redemander);
+  placer();
 })();

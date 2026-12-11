@@ -2,6 +2,16 @@
 
 Entrées rangées par `outils/ranger-journal.py` : le journal ne garde que les 15 plus récentes. Les plus récentes sont en tête ; liens relatifs corrigés pour ce dossier. Rien n'a été réécrit.
 
+## 2026-12-02 — Claude — Publication de l'essai 6.0.0-beta.31 (nouvelles clés de sécurité), dégel ponctuel — branche `claude/lot-c-cles`
+
+- **Demande / Autorisation** : Franck, 18 h 54 : « Alors vas-y », après l'explication du plan et de la phrase attendue (« Fais un dégel ponctuel et publie le lot C ») ; notes de version validées par lui (« Notes validées »). Il clique lui-même sur « Approve and deploy » (environnement `publication`).
+- **Contrôle préalable** : `origin/main` `c8aa2c1` (ancêtre de la branche) ; `origin/essai` du dépôt source `2f81afc1` ; suite complète du dépôt source verte (132 scénarios, 130 du premier coup, 2 à la relance).
+- **Périmètre / chevauchements** : fichiers produits par `publier-version.py` et `publier-appli.py` (`essai/`, `entrees/`, `coquille/essai/`, `appli/essai/latest.json`), page de présentation (repère `#appli` et aide « signature refusée »), `SITE-GELE.md` retiré dans cet envoi, ce journal.
+- **Réalisation** : branche réunie dans `main` par avance rapide ; l'action signe `versions.json`, `applis.json` et l'installateur, puis met en ligne sur glacis-classe.fr. Les fiches restent signées avec l'ancienne clé : la nouvelle clé privée n'est pas encore en service (`MiseAJour.CLES` accepte déjà les deux).
+- **Validation** : voir « Livraison / état » (action et déploiement).
+- **Incident** : première action (46956792289, commit `80ca5b4`) : tests des scripts, Application Windows (essai et stable) réussis ; `publier` approuvé par Franck mais **arrêté à « Signer versions.json et applis.json »** : le contrôle de la clé lit glacis-classe.fr et Cloudflare a répondu **HTTP 403** à l'identifiant par défaut de Python. Rien signé, rien mis en ligne : le site n'a pas bougé. Correction : `outils/signer.py` se présente avec un identifiant de navigateur (`IDENTIFIANT_LECTEUR`) et refuse proprement (« lecture refusée (HTTP n) ») ; test ajouté (68 tests, OK). Non vérifié depuis ici : le bac à sable n'atteint pas glacis-classe.fr ; la nouvelle action le dira.
+- **Livraison / état** : second envoi (`a89a3d8`) : action 46959195839 réussie après le second clic de Franck : « clé de signature acceptée par les pages du dépôt et en ligne », « versions.json signé : essai 6.0.0-beta.31 », « applis.json signé : echecs 1.1.0 (essai) », installateur « signé, signature vérifiée comme dans l'application », « Deployment complete » ; déploiement Cloudflare de production `af291f59`, commit `a89a3d8`, succès. Les fiches sont encore signées avec l'**ancienne** clé (nouvelle clé privée pas encore mise dans `MAJ_CLE_PRIVEE`). **`SITE-GELE.md` remis** aussitôt (commit suivant, `[skip ci]`).
+
 ## 2026-12-01 — Claude — Audit de sécurité, lot C : changement de la clé des fiches — branche `claude/lot-c-cles`
 
 - **Demande / Autorisation** : Franck, 22 h 44 : « Fais le lot C ». Aucune réunion dans `main`, aucun dégel, aucune publication.

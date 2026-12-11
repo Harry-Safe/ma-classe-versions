@@ -64,6 +64,9 @@
   --alu-7: #f5f7fa;
   --alu-8: #e4e9ef;
   --verre: rgba(255, 255, 255, 0.58);
+  --hauteurBarreSite: 44px;
+  --hauteurBarre: 56px;
+  --tailleLogoBarre: 21px;
   --verre-fort: rgba(255, 255, 255, 0.78);
   --bord: rgba(255, 255, 255, 0.85);
   --teinte: rgba(var(--bleu-rvb), 0.08);
@@ -82,7 +85,7 @@
 }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: calc(var(--hauteurBarre) + 12px);
   -webkit-text-size-adjust: 100%;
 }
 body {
@@ -165,50 +168,78 @@ strong {
   margin-inline: auto;
 }
 
-/* ---------- barre du haut : une capsule de verre, comme la barre de menus de Glacis ---------- */
-.barre {
-  position: fixed;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
-  width: min(var(--large), 100% - 24px);
+/* ---------- les deux barres du haut (demande de Franck du 11 décembre 2026, sur le modèle des pages de produits) :
+     la barre du site, fine, s'en va avec la page ; la barre de la présentation reste collée en haut. Au milieu de
+     celle-ci, le nom de Glacis : à la fin de l'ouverture il est en grand sur le tableau, et le déroulement de la page
+     le fait rapetisser jusqu'à cette place (page.js, « le nom qui se loge dans la barre »). ---------- */
+.barreSite {
+  position: relative;
+  z-index: 21;
+  height: var(--hauteurBarreSite);
+  background: var(--verre-fort);
+  border-bottom: 1px solid var(--bord);
+}
+.barreSite nav {
+  height: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 8px 7px 12px;
-  border-radius: 999px;
+  justify-content: center;
+  gap: clamp(4px, 2.4vw, 34px);
+}
+.barreSite a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  color: var(--doux);
+  font-size: 0.86rem;
+  transition: color 0.2s;
+}
+.barreSite a:hover {
+  color: var(--encre);
+}
+.barreSite .barreSiteIcone img {
+  width: 22px;
+  height: 22px;
+}
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--hauteurBarre);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 2vw, 28px);
+  padding: 0 clamp(10px, 2.5vw, 32px);
   background: var(--verre);
-  border: 1px solid var(--bord);
+  border-bottom: 1px solid var(--bord);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
-  box-shadow:
-    0 1px 0 rgba(var(--blanc-rvb), 0.9) inset,
-    0 14px 30px -18px rgba(var(--bleu-rvb), 0.45);
-}
-.barre .marque {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--encre);
-  font-size: 1.08rem;
-  margin-right: auto;
-}
-.barre .marque img {
-  width: 30px;
-  height: 30px;
 }
 .barre nav {
   display: flex;
   gap: 2px;
 }
+.barreGauche {
+  justify-self: end;
+}
+.barreDroite {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 .barre nav a {
-  padding: 7px 13px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
   border-radius: 999px;
   color: var(--doux);
   font-weight: 400;
   font-size: 0.95rem;
+  white-space: nowrap;
   transition:
     background 0.25s,
     color 0.25s;
@@ -219,51 +250,102 @@ strong {
   color: var(--encre);
 }
 .barre .bouton {
-  padding: 8px 18px;
-  font-size: 0.95rem;
-  margin-left: 6px;
-}
-/* « Essayer en ligne » : la version de démonstration (essayer/), à côté de « Télécharger », plus discrète que lui */
-.barre .essayer {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--bord);
-  background: rgba(var(--blanc-rvb), 0.75);
-  color: var(--bleu);
-  font-weight: 700;
-  font-size: 0.95rem;
+  min-height: 40px;
+  padding: 6px 16px;
+  font-size: 0.92rem;
+  margin-left: 8px;
   white-space: nowrap;
 }
-.barre .essayer:hover {
-  background: rgba(var(--blanc-rvb), 0.95);
+/* la place du nom, au milieu : il y paraît quand il a fini de s'y loger (ou d'emblée, sans mouvement) */
+.barreLogo {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: var(--tailleLogoBarre);
 }
-/* sur un téléphone, la barre ne flotte plus : elle reste en haut de la page et s'en va avec elle */
+.barreLogo .logoDessin {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+[data-logo="barre"] .barreLogo .logoDessin {
+  opacity: 1;
+}
+/* le nom de Glacis : l'icône, « Glacis » et « Ma classe » ; toutes ses mesures suivent la taille du texte (em), pour
+   qu'un seul facteur d'échelle passe du grand nom de l'ouverture au petit nom de la barre */
+.logoDessin {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  line-height: 1;
+}
+.logoDessin img {
+  width: 1.7em;
+  height: auto;
+}
+.logoNom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.logoNom b {
+  font-size: 1em;
+  letter-spacing: -0.03em;
+  color: var(--encre);
+}
+.logoNom span {
+  margin: 0.26em 0 0 0.05em;
+  font-family: "Marelle", cursive;
+  font-size: 0.58em;
+  color: var(--bleu);
+}
+/* le nom qui vole de l'ouverture à la barre : une copie fixée à l'écran, déplacée et réduite par le script */
+.logoVolant {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 22;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+[data-logo="vol"] .logoVolant {
+  display: block;
+}
+[data-logo="vol"] .ouvTitre .logoDessin,
+[data-logo="barre"] .ouvTitre .logoDessin {
+  visibility: hidden;
+}
+/* écran moyen : liens resserrés, puis le troisième lien de chaque côté s'efface (il reste dans la page) */
+@media (max-width: 1240px) {
+  .barre nav a {
+    padding: 0 8px;
+    font-size: 0.88rem;
+  }
+  .barre .bouton {
+    padding: 6px 12px;
+    margin-left: 4px;
+  }
+}
+@media (max-width: 1080px) {
+  .barre nav a:nth-child(3) {
+    display: none;
+  }
+}
+/* sur un téléphone : la barre de la présentation ne garde que le nom et « Télécharger » */
 @media (max-width: 860px) {
   .barre nav {
     display: none;
   }
   .barre {
-    position: absolute;
-    top: 8px;
-    background: none;
-    border-color: transparent;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    padding-inline: 4px;
+    grid-template-columns: auto minmax(0, 1fr);
   }
-  .barre .bouton,
-  .barre .essayer {
-    background: none;
-    color: var(--bleu);
-    box-shadow: none;
-    padding: 8px 6px;
+  .barreDroite {
+    justify-self: end;
   }
-  .barre .essayer {
-    border-color: transparent;
+  .barreSite a:not(.barreSiteIcone):nth-child(n + 4) {
+    display: none;
   }
 }
 
@@ -469,17 +551,17 @@ h1 .cursive {
   --ouvAttente: 300ms;
   /* départ lent, qui prend de l'élan, puis arrivée douce */
   --ouvCourbe: cubic-bezier(0.62, 0, 0.22, 1);
-  min-height: 100vh;
+  min-height: calc(100vh - var(--hauteurBarreSite) - var(--hauteurBarre));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 84px clamp(16px, 4vw, 64px) 24px;
+  padding: 24px clamp(16px, 4vw, 64px) 24px;
   max-width: 1280px;
   margin: 0 auto;
 }
 @supports (height: 100svh) {
   .ouv {
-    min-height: 100svh;
+    min-height: calc(100svh - var(--hauteurBarreSite) - var(--hauteurBarre));
   }
 }
 /* le fond : blanc au départ, il laisse voir le fond de la page pendant que le tableau se lève */
@@ -585,7 +667,7 @@ h1 .cursive {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4.5cqw;
+  font-size: 13cqw;
   pointer-events: none;
   opacity: 0;
   transform: translateZ(2px); /* devant la vitre, posée à 1 px du tableau */
@@ -594,28 +676,8 @@ h1 .cursive {
 .ouv.fini .ouvTitre {
   opacity: 1;
 }
-.ouvTitre img {
-  width: 22cqw;
-  height: auto;
-  filter: drop-shadow(0 1.2cqw 2cqw rgba(var(--encre-rvb), 0.22));
-}
-.ouvTitre p {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1;
-}
-.ouvTitre b {
-  font-size: 13cqw;
-  letter-spacing: -0.03em;
-  color: var(--encre);
-}
-.ouvTitre span {
-  margin: 3.4cqw 0 0 0.6cqw;
-  font-family: "Marelle", cursive;
-  font-size: 7.5cqw;
-  color: var(--bleu);
+.ouvTitre .logoDessin {
+  filter: drop-shadow(0 0.09em 0.15em rgba(var(--encre-rvb), 0.22));
 }
 /* l'ombre au sol, en retrait du plan du tableau (sinon les deux plans se disputent l'affichage : clignotement) */
 .ouvOmbre {
@@ -1629,6 +1691,7 @@ footer {
 }
 @media (prefers-reduced-transparency: reduce) {
   .barre,
+  .barreSite,
   .carte,
   details {
     background: var(--papier-clair);
