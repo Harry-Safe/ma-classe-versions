@@ -334,14 +334,16 @@
    déroulant la page, il rapetisse et glisse jusqu'au milieu de la barre de la présentation (demande de Franck du
    11 décembre 2026). Une copie fixée à l'écran (.logoVolant) fait le trajet ; l'attribut data-logo de la page dit où
    le nom se montre : « page » (sur le tableau), « vol » (la copie en chemin) ou « barre » (à sa place dans la barre).
-   Avant la fin de l'ouverture, sur un téléphone ou en mouvements réduits : le nom est d'emblée dans la barre. */
+   La place reste libre tant que le nom n'y est pas (Franck, 11 décembre 2026) : avant la fin de l'ouverture, sur un
+   téléphone ou en mouvements réduits, le nom ne vole pas ; il paraît dans la barre quand celle-ci passe sur le film. */
 (() => {
   const ouverture = document.getElementById("ouv"),
     barre = document.querySelector(".barre"),
     dansLaBarre = document.querySelector(".barreLogo .logoDessin"),
-    surLeTableau = ouverture && ouverture.querySelector(".ouvTitre .logoDessin");
+    surLeTableau = ouverture && ouverture.querySelector(".ouvTitre .logoDessin"),
+    film = ouverture && ouverture.querySelector(".ouvPlateau");
   const racine = document.documentElement;
-  if (!ouverture || !barre || !dansLaBarre || !surLeTableau) {
+  if (!ouverture || !barre || !dansLaBarre || !surLeTableau || !film) {
     racine.dataset.logo = "barre";
     return;
   }
@@ -359,7 +361,9 @@
   const placer = () => {
     demande = 0;
     if (!volPossible()) {
-      racine.dataset.logo = "barre";
+      // sans vol : le nom paraît dans la barre dès que celle-ci recouvre le haut du film
+      const recouvert = film.getBoundingClientRect().top <= barre.getBoundingClientRect().bottom;
+      racine.dataset.logo = recouvert ? "barre" : "page";
       return;
     }
     const depart = surLeTableau.getBoundingClientRect(),

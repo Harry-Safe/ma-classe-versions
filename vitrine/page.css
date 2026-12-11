@@ -169,7 +169,7 @@ strong {
 }
 
 /* ---------- les deux barres du haut (demande de Franck du 11 décembre 2026, sur le modèle des pages de produits) :
-     la barre du site, fine, s'en va avec la page ; la barre de la présentation reste collée en haut. Au milieu de
+     la barre du site (ses grandes sections), fine, s'en va avec la page ; la barre de la présentation reste collée en haut. Au milieu de
      celle-ci, le nom de Glacis : à la fin de l'ouverture il est en grand sur le tableau, et le déroulement de la page
      le fait rapetisser jusqu'à cette place (page.js, « le nom qui se loge dans la barre »). ---------- */
 .barreSite {
@@ -193,12 +193,14 @@ strong {
   padding: 0 6px;
   color: var(--doux);
   font-size: 0.86rem;
+  gap: 8px;
   transition: color 0.2s;
 }
-.barreSite a:hover {
+.barreSite a:hover,
+.barreSite a.ici {
   color: var(--encre);
 }
-.barreSite .barreSiteIcone img {
+.barreSite img {
   width: 22px;
   height: 22px;
 }
@@ -343,9 +345,6 @@ strong {
   }
   .barreDroite {
     justify-self: end;
-  }
-  .barreSite a:not(.barreSiteIcone):nth-child(n + 4) {
-    display: none;
   }
 }
 
