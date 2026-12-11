@@ -81,31 +81,25 @@ def charger_images(page):
     même page peuvent différer."""
     page.evaluate("document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; })")
     page.wait_for_function("[...document.images].every(i => i.complete)", timeout=20000)
-    page.evaluate(
-        """() => Promise.all([...document.querySelectorAll('video')]
+    page.evaluate("""() => Promise.all([...document.querySelectorAll('video')]
             .filter(v => v.preload !== 'none')
             .map(v => new Promise(fini => {
                 const montrer = () => { v.addEventListener('seeked', () => requestAnimationFrame(() =>
                         requestAnimationFrame(fini)), { once: true }); v.pause(); v.currentTime = 0; };
                 v.readyState >= 2 ? montrer() : v.addEventListener('loadeddata', montrer, { once: true });
                 setTimeout(fini, 5000);
-            })))"""
-    )
+            })))""")
 
 
 def vues(page, dossier, largeur_nom):
     """Une capture d'écran par section et par étape de la journée, dans l'ordre de la page, en descendant."""
-    cibles = page.evaluate(
-        """() => [...document.querySelectorAll('main > section[id], [data-defile] .pas')]
-            .map((e, i) => { e.dataset.capture = i; return [i, e.id || ('pas-' + i)]; })"""
-    )
+    cibles = page.evaluate("""() => [...document.querySelectorAll('main > section[id], [data-defile] .pas')]
+            .map((e, i) => { e.dataset.capture = i; return [i, e.id || ('pas-' + i)]; })""")
     for index, nom in cibles:
-        page.evaluate(
-            f"""() => {{ const e = document.querySelector('[data-capture="{index}"]');
+        page.evaluate(f"""() => {{ const e = document.querySelector('[data-capture="{index}"]');
                 const haut = e.matches('.pas') ? e.getBoundingClientRect().top + scrollY - innerHeight / 2 + e.offsetHeight / 2
                                                : e.getBoundingClientRect().top + scrollY;
-                scrollTo(0, Math.max(0, haut)); }}"""
-        )
+                scrollTo(0, Math.max(0, haut)); }}""")
         page.wait_for_timeout(900)
         page.screenshot(path=str(dossier / f"{largeur_nom}_vue-{index:02d}-{nom}.png"), animations="disabled")
 

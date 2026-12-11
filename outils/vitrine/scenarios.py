@@ -106,7 +106,9 @@ async def joindre_hors_champ(film, titre, fichiers):
             await film.page.click(bouton)
         await (await choix.value).set_files(str(fichier))
         await film.avancer(800)
-    await film.evaluer_js("Navigation.aller ? Navigation.aller('journee') : document.querySelector('#side [data-act=\"journee\"]').click(),0")
+    await film.evaluer_js(
+        "Navigation.aller ? Navigation.aller('journee') : document.querySelector('#side [data-act=\"journee\"]').click(),0"
+    )
     await film.avancer(1500)
 
 
@@ -125,7 +127,9 @@ async def documents():
         await film.attendre(800)
         await film.clic(":is(button,a,span):text-is('Compléments à 10'):visible >> nth=0", duree_ms=900, apres=1800)
         await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=900)
-        await film.clic(":is(button,a,span):text-is('Leçon arc-en-ciel du 10'):visible >> nth=0", duree_ms=900, apres=1800)
+        await film.clic(
+            ":is(button,a,span):text-is('Leçon arc-en-ciel du 10'):visible >> nth=0", duree_ms=900, apres=1800
+        )
         await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=1000)
         await film.clic('#side [data-act="tableau"]', duree_ms=900, apres=1500)
         await film.clic("#fenRed .pastilleFenetre:has-text('Leçon arc-en-ciel')", duree_ms=900, apres=2600)
@@ -138,8 +142,13 @@ async def documents():
 # dix unités en ligne sur le tableau Numération : 7 rouges, un écart, 3 bleues (7 + 3 = 10, comme dans la leçon)
 UNITES_7_3 = json.dumps(
     [
-        {"id": f"u{i}", "rang": "u", "x": 0.08 + 0.075 * i + (0.05 if i >= 7 else 0), "y": 0.36,
-         "couleur": "#e53935" if i < 7 else "#1e6fd9"}
+        {
+            "id": f"u{i}",
+            "rang": "u",
+            "x": 0.08 + 0.075 * i + (0.05 if i >= 7 else 0),
+            "y": 0.36,
+            "couleur": "#e53935" if i < 7 else "#1e6fd9",
+        }
         for i in range(10)
     ]
 )
@@ -155,8 +164,11 @@ async def explorer():
         film.x, film.y = 640, 520
         await film.attendre(600)
         await film.clic('#side [data-act="applis"]', duree_ms=900, apres=1200)
-        for onglet, nom in (("applis", "La dizaine cachée"), ("outils", "Tableau de numération"),
-                            ("documents", "Leçon arc-en-ciel du 10")):
+        for onglet, nom in (
+            ("applis", "La dizaine cachée"),
+            ("outils", "Tableau de numération"),
+            ("documents", "Leçon arc-en-ciel du 10"),
+        ):
             if onglet != "applis":
                 await film.clic(f'#appliOnglets [data-o="{onglet}"]', duree_ms=800, apres=1000)
             tuile = f".appliTuile:has-text('{nom}')"
@@ -266,7 +278,13 @@ async def resultats():
             await film.clic(None, apres=400)
         await film.clic("button:text-is('Ajouter')", duree_ms=800, apres=1000)
         # un clic par case : A (atteint), un deuxième clic : PA (partiellement atteint)
-        for prenom, colonne, clics in (("Alice", 1, 1), ("Bruno", 1, 2), ("Chloé", 1, 1), ("Alice", 2, 1), ("Bruno", 2, 1)):
+        for prenom, colonne, clics in (
+            ("Alice", 1, 1),
+            ("Bruno", 1, 2),
+            ("Chloé", 1, 1),
+            ("Alice", 2, 1),
+            ("Bruno", 2, 1),
+        ):
             case = await film.evaluer_js(
                 f"(()=>{{const ligne=[...document.querySelectorAll('tr')].find(l=>l.firstElementChild?.textContent.trim()==='{prenom}');const r=ligne.children[{colonne}].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}})()"
             )
@@ -424,7 +442,8 @@ async def numeration():
 
 async def geometrie():
     """L'aimant des instruments : la règle posée de biais, un trait le long de son bord ; l'équerre approchée se colle
-    d'elle-même contre la règle (elle tourne juste ce qu'il faut) ; un trait le long de l'équerre, et l'angle droit reste."""
+    d'elle-même contre la règle (elle tourne juste ce qu'il faut) ; un trait le long de l'équerre, et l'angle droit reste.
+    """
     async with Film("geometrie") as film:
         await film.evaluer_js("Store.get('prefs').dockEpingle=true;Tableau.ouvrir('geometrie'),0")
         await film.avancer(1500)
@@ -463,12 +482,13 @@ async def geometrie():
         milieu_vise = await film.evaluer_js(
             f"(()=>{{const f=Geometrie.p().figures.find(f=>f.id=='{regle['id']}');return Geometrie.monde(f,{{x:420,y:79}})}})()"
         )  # le milieu du grand côté de l'équerre, amené à peine sous la règle
-        arrivee = await film.svgpt(
-            figure_svg, milieu_vise["x"] - 250 + PRISE[0], milieu_vise["y"] + PRISE[1]
-        )
+        arrivee = await film.svgpt(figure_svg, milieu_vise["x"] - 250 + PRISE[0], milieu_vise["y"] + PRISE[1])
         await film.glisser(depart, arrivee, 1400)
         await film.attendre(900)
-        print("équerre après l'aimant", await film.evaluer_js(f"Geometrie.p().figures.find(f=>f.id=='{equerre['id']}').angle"))
+        print(
+            "équerre après l'aimant",
+            await film.evaluer_js(f"Geometrie.p().figures.find(f=>f.id=='{equerre['id']}').angle"),
+        )
         await film.tracer([await point_de(equerre, -3, -1), await point_de(equerre, -3, 300)], 1200)
         await film.attendre(500)
         # on écarte l'équerre, puis la règle : l'angle droit reste
