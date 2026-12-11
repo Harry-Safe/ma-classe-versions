@@ -985,11 +985,16 @@ html:not(.js) .pas .ecran {
   align-items: center;
   margin-top: 8px;
 }
+/* l'écran à gauche garde la grande colonne */
+.duo.inverse {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr);
+}
 .duo.inverse .texte {
   order: 2;
 }
 @media (max-width: 900px) {
-  .duo {
+  .duo,
+  .duo.inverse {
     grid-template-columns: 1fr;
   }
   .duo.inverse .texte {

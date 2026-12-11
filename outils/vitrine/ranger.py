@@ -23,6 +23,12 @@ IMAGES = VITRINE / "images"
 AFFICHES = {
     "ouverture": 0,
     "document": 0.98,
+    "preparer": 0.98,
+    "documents": 0.6,
+    "explorer": 0.98,
+    "generateurs": 0.98,
+    "atelier": 0.98,
+    "resultats": 0.98,
     "accueil": 0.98,
     "appel": 0.42,
     "assistant": 0.98,

@@ -103,9 +103,16 @@ de la page.
 **Autres parties** : l'accroche « Tout ce qu'il faut au tableau, en un Glacis. » s'écrit au tableau en deux temps
 (`data-accroche="deux"`) ; c'est le **seul endroit du site** où elle figure (décision de Franck du 10 décembre 2026 : le
 slogan ne se répète pas, l'en-tête n'a plus de phrase d'accroche sous le titre) ; un bandeau **en chiffres** sous l'en-tête ; les outils en **boucles courtes**
-(`outils/vitrine/boucles.py`, découpées dans les films, rangées dans `vitrine/boucles/`) ; une section **les applis**
-(cachée tant qu'aucune appli n'est rangée dans la page) ; une section **questions** ; la configuration requise et
+(`outils/vitrine/boucles.py`, découpées dans les films, rangées dans `vitrine/boucles/`) ; une section **Explorer et les applis**
+(le film `explorer` et les cartes des applis ; cachée tant qu'aucune appli n'est rangée dans la page) ; une section **questions** ; la configuration requise et
 l'avertissement de Windows expliqué ; les mentions légales et la partie données.
+
+**Ordre des fonctions montrées** (choix de Franck du 11 décembre 2026) : la journée (emploi du temps et cahier journal),
+l'Accueil, les rituels, les tableaux (géométrie : l'équerre s'aimante contre la règle ; lignages : cahier A5, Seyès 3 mm,
+la date sur la première ligne), les outils, les documents (réduire plusieurs fiches, les rouvrir sur un autre écran),
+Explorer et les applis, préparer la classe (générateurs, Atelier, séances enregistrées, Résultats), l'assistant, puis
+une invitation à **essayer Glacis en ligne** (`essayer/`). Les titres des sections disent ce que fait Glacis : **pas de
+phrase d'accroche artificielle** (du genre « Elle avance avec vous, pas contre vous »).
 
 **Les chiffres suivent chaque publication.** Quand la version stable sortira, la page ne parlera que d'elle et de son
 poids. `outils/chiffres.py`, lancé par l'action après le rangement des installateurs, réécrit dans `_site/index.html` :
@@ -131,7 +138,7 @@ ni générée** ; seul un point bleu est ajouté pour montrer où l'on clique. P
 (Chromium de Playwright, `ffmpeg` et Pillow nécessaires ; `CHROME=…` pour un Chromium particulier) :
 
 ```
-python outils/vitrine/filmer.py            # les quinze films, image par image (environ 4 min chacun)
+python outils/vitrine/filmer.py            # les vingt et un films, image par image (environ 4 min chacun)
 python outils/vitrine/captures.py          # les captures fixes et les dessins des tuiles des outils (icones.json)
 python outils/vitrine/ranger.py            # conversion, rangement dans vitrine/films et vitrine/images, tuiles écrites dans index.html
 ```

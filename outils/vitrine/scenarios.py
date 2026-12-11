@@ -14,6 +14,7 @@ from film import Film, encoder
 
 ICI = pathlib.Path(__file__).resolve().parent
 FICHE = ICI / "exemples" / "Compléments à 10.pdf"  # fiche d'exemple faite pour la démonstration (exemples/fiche.html)
+FICHE_DOUBLES = ICI / "exemples" / "Les doubles.pdf"  # seconde fiche d'exemple (exemples/doubles.html)
 
 
 def hasard_fixe(graine):
@@ -60,6 +61,144 @@ async def document():
         await film.clic("#nowMat .nowRess .rsN", duree_ms=900, apres=2600)
         await film.clic(".panel[id^=p-doc-] button[title^='Plein cadre']", duree_ms=900, apres=2600)
     encoder("document")
+
+
+async def preparer():
+    """Préparer la journée : la semaine de l'emploi du temps, puis Le jour (le cahier journal) : la séance de maths
+    écrite, son matériel, une fiche jointe ; « Voir en classe » montre l'Accueil tel qu'il sera au tableau."""
+    async with Film("preparer") as film:
+        await film.evaluer_js("Preparer.ouvrir('semaine', new Date(2026,10,9)),0")
+        await film.avancer(1500)
+        film.x, film.y = 640, 520
+        await film.attendre(1400)
+        await film.clic("#apPrep button:text-is('Le jour'), button:text-is('Le jour')", duree_ms=900, apres=1000)
+        rang = await film.evaluer_js(
+            "[...document.querySelectorAll('.ligneJour.jxPrep')].find(l=>l.querySelector('.creneauTitre')?.textContent.trim()==='Maths').dataset.ci"
+        )
+        carte = f'.ligneJour.jxPrep[data-ci="{rang}"]'
+        await film.evaluer_js(f"document.querySelector('{carte}').scrollIntoView({{block:'center'}}),0")
+        await film.avancer(500)
+        await film.attendre(400)
+        await film.clic(carte + " .journeeContenu", duree_ms=900, apres=300)
+        await film.taper("Problèmes de partage : 12 jetons pour 3 enfants", 55)
+        await film.clic(carte + " .journeeMateriel", duree_ms=600, apres=300)
+        await film.taper("jetons, ardoises", 60)
+        await film.attendre(300)
+        await film.fichier(carte + " button:has-text('Document')", FICHE, 800)
+        await film.evaluer_js(f"document.querySelector('{carte}').scrollIntoView({{block:'center'}}),0")
+        await film.attendre(1300)
+        await film.clic("#apVoir", duree_ms=900, apres=2600)
+    encoder("preparer")
+
+
+async def joindre_hors_champ(film, titre, fichiers):
+    """Joint des fichiers à l'activité `titre` du lundi 9 novembre, dans Préparer, sans filmer ; revient à l'Accueil."""
+    await film.evaluer_js("Preparer.ouvrir('jour', new Date(2026,10,9)),0")
+    await film.avancer(1500)
+    rang = await film.evaluer_js(
+        f"[...document.querySelectorAll('.ligneJour.jxPrep')].find(l=>l.querySelector('.creneauTitre')?.textContent.trim()==='{titre}').dataset.ci"
+    )
+    bouton = f".ligneJour.jxPrep[data-ci=\"{rang}\"] button:has-text('Document')"
+    for fichier in fichiers:
+        async with film.page.expect_file_chooser() as choix:
+            await film.page.click(bouton)
+        await (await choix.value).set_files(str(fichier))
+        await film.avancer(800)
+    await film.evaluer_js("Navigation.aller ? Navigation.aller('journee') : document.querySelector('#side [data-act=\"journee\"]').click(),0")
+    await film.avancer(1500)
+
+
+async def documents():
+    """Le lecteur de documents : deux fiches jointes à la séance s'ouvrent depuis l'Accueil, se réduisent en bas de
+    l'écran, puis l'une se rouvre par-dessus le tableau de numération, l'autre de retour sur l'Accueil."""
+    async with Film("documents") as film:
+        await film.evaluer_js(
+            "Store.get('prefs').dockEpingle=true;(Navigation.epinglee()||Navigation.basculerEpingle()),Tableau.regler(t=>t.type='maths'),0"
+        )  # la navigation reste visible sur les tableaux : on y revient à l'Accueil d'un clic
+        await joindre_hors_champ(film, "Maths", [FICHE, FICHE_DOUBLES])
+        film.x, film.y = 640, 520
+        await film.attendre(800)
+        await film.clic(":is(button,a,span):text-is('Compléments à 10'):visible >> nth=0", duree_ms=900, apres=1800)
+        await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=900)
+        await film.clic(":is(button,a,span):text-is('Les doubles'):visible >> nth=0", duree_ms=900, apres=1800)
+        await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=1000)
+        await film.clic('#side [data-act="tableau"]', duree_ms=900, apres=1200)
+        await film.clic("#fenRed .pastilleFenetre:has-text('Les doubles')", duree_ms=900, apres=2200)
+        await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=700)
+        await film.clic('#side [data-act="journee"]', duree_ms=900, apres=900)
+        await film.clic("#fenRed .pastilleFenetre:has-text('Compléments à 10')", duree_ms=900, apres=2400)
+    encoder("documents")
+
+
+async def explorer():
+    """Explorer : toutes les fonctions de Glacis et les applis livrées avec lui ; on en ouvre une, La dizaine cachée."""
+    async with Film("explorer") as film:
+        await film.evaluer_js("(Navigation.epinglee()||Navigation.basculerEpingle()),0")
+        await film.avancer(800)
+        film.x, film.y = 640, 520
+        await film.attendre(600)
+        await film.clic('#side [data-act="applis"]', duree_ms=900, apres=1600)
+        await film.vers(*(await film.centre("#applis :text-is('Labo des signes')")), 900)
+        await film.attendre(700)
+        await film.clic("#applis :text-is('La dizaine cachée')", duree_ms=800, apres=2200)
+        # l'appli est dans son propre cadre : ses boutons se visent par leur place à l'écran (« Oui », puis « Voir »)
+        for x, y, apres in ((117, 627, 900), (1089, 629, 2600)):
+            await film.vers(x, y, 900)
+            await film.clic(None, apres=apres)
+    encoder("explorer")
+
+
+async def generateurs():
+    """Les générateurs de Préparer : une fiche d'horloges réglée en deux clics, puis une fiche de graphisme."""
+    async with Film("generateurs") as film:
+        await film.evaluer_js("Preparer.ouvrir('horloges'),0")
+        await film.avancer(1500)
+        film.x, film.y = 640, 520
+        await film.attendre(900)
+        await film.clic("label.caseACocher:has-text('Quarts')", duree_ms=900, apres=1100)
+        await film.clic("button:has-text('Grandes') >> nth=0", duree_ms=800, apres=1500)
+        await film.clic("button[title='Graphisme']:visible >> nth=0", duree_ms=900, apres=2400)
+    encoder("generateurs")
+
+
+async def atelier():
+    """L'Atelier : sur la fiche en cours, on ajoute une droite graduée ; la fiche s'imprime à taille réelle."""
+    async with Film("atelier") as film:
+        await film.evaluer_js("document.querySelector('#side [data-act=atelier]').click(),0")
+        await film.avancer(1500)
+        film.x, film.y = 640, 520
+        await film.attendre(900)
+        await film.clic(".atTuile:has-text('Droite graduée')", duree_ms=900, apres=1800)
+        await film.clic(".atTuile:has-text('Tableau de numération')", duree_ms=800, apres=2200)
+    encoder("atelier")
+
+
+async def resultats():
+    """Les résultats : deux compétences du programme de CP ajoutées, puis quelques élèves évalués d'un clic par case."""
+    async with Film("resultats") as film:
+        await film.evaluer_js("document.querySelector('#side [data-act=resultats]').click(),0")
+        await film.avancer(1500)
+        film.x, film.y = 640, 520
+        await film.attendre(700)
+        await film.clic("button:has-text('Depuis le programme') >> nth=0", duree_ms=900, apres=900)
+        await film.clic("button:text-is('Mathématiques'), :text-is('Mathématiques') >> nth=0", duree_ms=800, apres=900)
+        cases = await film.evaluer_js(
+            "[...document.querySelectorAll('input[type=checkbox]')].filter(c=>c.offsetParent).slice(0,2).map(c=>{const r=c.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})"
+        )
+        for case in cases:
+            await film.vers(*case, 700)
+            await film.clic(None, apres=400)
+        await film.clic("button:text-is('Ajouter')", duree_ms=800, apres=1000)
+        # un clic par case : A (atteint), un deuxième clic : PA (partiellement atteint)
+        for prenom, colonne, clics in (("Alice", 1, 1), ("Bruno", 1, 2), ("Chloé", 1, 1), ("Alice", 2, 1), ("Bruno", 2, 1)):
+            case = await film.evaluer_js(
+                f"(()=>{{const ligne=[...document.querySelectorAll('tr')].find(l=>l.firstElementChild?.textContent.trim()==='{prenom}');const r=ligne.children[{colonne}].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}})()"
+            )
+            await film.vers(*case, 550)
+            for _ in range(clics):
+                await film.clic(None, apres=250)
+        await film.attendre(2000)
+    encoder("resultats")
 
 
 async def accueil():
@@ -208,56 +347,92 @@ async def numeration():
 
 
 async def geometrie():
-    """On sort une règle, on la déplace, on trace un trait le long de son bord."""
+    """L'aimant des instruments : la règle posée de biais, un trait le long de son bord ; l'équerre approchée se colle
+    d'elle-même contre la règle (elle tourne juste ce qu'il faut) ; un trait le long de l'équerre, et l'angle droit reste."""
     async with Film("geometrie") as film:
         await film.evaluer_js("Store.get('prefs').dockEpingle=true;Tableau.ouvrir('geometrie'),0")
         await film.avancer(1500)
-        film.x, film.y = 640, 380
-        await film.attendre(500)
-        await film.clic("#geo-regle", duree_ms=900, apres=500)
-        await film.clic('.geoPalette [data-taille="15"]', duree_ms=500, apres=900)
-        fig = await film.evaluer_js("Geometrie.p().figures.at(-1)")
-        print("regle", fig)
-        figure_svg = "Geometrie.svg"
-        regle_depart = await film.svgpt(figure_svg, fig["x"] + 380, fig["y"] + 35)
-        regle_arrivee = await film.svgpt(figure_svg, fig["x"] + 520, fig["y"] - 150)
-        await film.glisser(regle_depart, regle_arrivee, 900)
-        await film.attendre(600)
-        fig = await film.evaluer_js("Geometrie.p().figures.at(-1)")
-        print("regle déplacée", fig)
-        await film.clic("#geoCrayon", duree_ms=900, apres=500)
-        await film.clic('.geoPalette [data-geo-c="#2f6fd6"]', duree_ms=500, apres=500)
-        trait_depart = await film.svgpt(figure_svg, fig["x"] + 75, fig["y"] - 3)
-        trait_arrivee = await film.svgpt(figure_svg, fig["x"] + 650, fig["y"] - 3)
-        await film.tracer([trait_depart, trait_arrivee], 1300)
-        await film.attendre(400)
-        print(
-            "figures",
-            await film.evaluer_js(
-                "Geometrie.p().figures.map(x=>x.type).join()+' | '+Object.keys(Geometrie.p()).join()"
-            ),
+        # la règle est déjà posée, de biais, en haut du tableau (hors champ : le film commence avec elle)
+        await film.page.click("#geo-regle")
+        await film.avancer(300)
+        await film.page.click('.geoPalette [data-taille="15"]')
+        await film.avancer(300)
+        await film.evaluer_js(
+            "(()=>{const regle=Geometrie.p().figures.at(-1);regle.y-=150;regle.x-=60;Geometrie.tourner(regle,-8);Geometrie.dessiner()})(),0"
         )
-        ecart_depart = await film.svgpt(figure_svg, fig["x"] + 380, fig["y"] + 35)
-        ecart_arrivee = await film.svgpt(figure_svg, fig["x"] + 330, fig["y"] + 250)
-        await film.glisser(ecart_depart, ecart_arrivee, 1000)
-        await film.attendre(1800)  # la règle s'écarte : le trait reste
+        await film.page.mouse.click(1200, 650)  # rien de sélectionné au départ
+        await film.avancer(400)
+        regle = await film.evaluer_js("Geometrie.p().figures.at(-1)")
+        figure_svg = "Geometrie.svg"
+
+        async def point_de(figure, x, y):
+            """Point de l'écran du point (x, y) pris dans le repère de la figure (où qu'elle soit maintenant)."""
+            monde = await film.evaluer_js(
+                f"(()=>{{const f=Geometrie.p().figures.find(f=>f.id=='{figure['id']}');return Geometrie.monde(f,{{x:{x},y:{y}}})}})()"
+            )
+            return await film.svgpt(figure_svg, monde["x"], monde["y"])
+
+        film.x, film.y = 640, 560
+        await film.attendre(600)
+        await film.clic("#geoCrayon", duree_ms=800, apres=400)
+        await film.clic('.geoPalette [data-geo-c="#2f6fd6"]', duree_ms=500, apres=400)
+        await film.tracer([await point_de(regle, 60, 68), await point_de(regle, 700, 68)], 1300)
+        await film.attendre(500)
+        # l'équerre, approchée de travers : elle tourne et se colle contre la règle (le crayon reste pris)
+        await film.clic("#geo-equerre", duree_ms=800, apres=400)
+        await film.clic('.geoPalette [data-taille="10"]', duree_ms=500, apres=700)
+        equerre = await film.evaluer_js("Geometrie.p().figures.at(-1)")
+        PRISE = (18, 200)  # un point du côté droit de l'équerre, par où on la tient
+        depart = await point_de(equerre, *PRISE)
+        milieu_vise = await film.evaluer_js(
+            f"(()=>{{const f=Geometrie.p().figures.find(f=>f.id=='{regle['id']}');return Geometrie.monde(f,{{x:420,y:79}})}})()"
+        )  # le milieu du grand côté de l'équerre, amené à peine sous la règle
+        arrivee = await film.svgpt(
+            figure_svg, milieu_vise["x"] - 250 + PRISE[0], milieu_vise["y"] + PRISE[1]
+        )
+        await film.glisser(depart, arrivee, 1400)
+        await film.attendre(900)
+        print("équerre après l'aimant", await film.evaluer_js(f"Geometrie.p().figures.find(f=>f.id=='{equerre['id']}').angle"))
+        await film.tracer([await point_de(equerre, -3, -1), await point_de(equerre, -3, 300)], 1200)
+        await film.attendre(500)
+        # on écarte l'équerre, puis la règle : l'angle droit reste
+        depart = await point_de(equerre, *PRISE)
+        await film.glisser(depart, (depart[0] + 300, depart[1] + 10), 1000)
+        depart = await point_de(regle, 600, 30)
+        await film.glisser(depart, (depart[0] + 30, depart[1] - 80), 1000)
+        await film.attendre(2200)
     encoder("geometrie")
 
 
 async def lignages():
-    """Les lignages : la réglure grandit, le support change (tableau, cahier, feuille)."""
+    """Les lignages : le cahier A5, la réglure Seyès 3 mm, puis la date écrite en cursive sur la première ligne."""
     async with Film("lignages") as film:
-        await film.evaluer_js("Store.get('prefs').dockEpingle=true;Tableau.ouvrir('lignes'),0")
+        await film.evaluer_js(
+            "Store.get('prefs').dockEpingle=true;Tableau.regler(x=>{x.lignes.feuille='';x.lignes.lignage='seyes2';x.lignes.modele=null});Tableau.ouvrir('lignes'),0"
+        )
         await film.avancer(1500)
         film.x, film.y = 640, 420
+        await film.attendre(700)
+        await film.clic("#tbOpts button:has-text('Cahier A5')", duree_ms=900, apres=1200)
+        await film.vers(*(await film.centre("#tableauxReglure")), 800)
+        await film.attendre(150)
+        await film.bas()
+        await film.haut()
+        await film.page.select_option("#tableauxReglure", "seyes3")
+        await film.attendre(1300)
+        # la première ligne de la page : un clic au début, puis la date tapée au clavier
+        premiere_ligne = await film.evaluer_js(
+            "(()=>{const fond=document.querySelector('#tbFond'),g=Tableau.geoLignes(Tableau.prefs(),fond),r=fond.getBoundingClientRect();return [r.left+g.departX+8,r.top+g.off+0.75*g.hauteurLigne]})()"
+        )
+        await film.vers(*premiere_ligne, 900)
+        await film.attendre(120)
+        await film.bas()
+        await film.haut()
+        await film.attendre(500)
+        await film.taper("Lundi 9 novembre", 110)
         await film.attendre(600)
-        cur = await film.page.locator("#tbOpts input[type=range]").first.bounding_box()
-        y = cur["y"] + cur["height"] / 2
-        await film.glisser((cur["x"] + cur["width"] * 0.42, y), (cur["x"] + cur["width"] * 0.92, y), 1200)
-        await film.attendre(900)
-        await film.clic("#tbOpts button:has-text('Cahier A5')", duree_ms=800, apres=1500)
-        await film.clic("#tbOpts button:has-text('Feuille A4')", duree_ms=600, apres=1500)
-        await film.clic("#tbOpts button:has-text('Tableau')", duree_ms=600, apres=1200)
+        await film.vers(1150, 650, 700)
+        await film.attendre(2200)
     encoder("lignages")
 
 
@@ -411,6 +586,12 @@ async def reglettes():
 FILMS = {
     "ouverture": ouverture,
     "document": document,
+    "preparer": preparer,
+    "documents": documents,
+    "explorer": explorer,
+    "generateurs": generateurs,
+    "atelier": atelier,
+    "resultats": resultats,
     "accueil": accueil,
     "appel": appel,
     "assistant": assistant,
