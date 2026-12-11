@@ -91,7 +91,7 @@ barre du haut ne flotte pas : elle part avec la page. `outils/signer.py` copie l
 
 **L'ouverture** (choisie par Franck le 10 décembre 2026) : un tableau blanc de classe se lève et, en même temps, une
 vitre (le glacis) descend du haut s'y poser ; Glacis y joue (le film « ouverture » : l'écran d'accueil, « Commencer »,
-l'Accueil, où il s'arrête), puis son icône et son nom paraissent en grand à la place de l'écran, en fondu. Dessous, le
+l'Accueil, où il s'arrête), puis le tableau s'efface et son icône et son nom restent seuls, en grand, en fondu (fin « nom seul », Franck, 11 décembre 2026). Dessous, le
 slogan « Tout ce qu'il faut au tableau, en un Glacis. » (la seule fois où il figure sur le site), « Nouvelle version 6.0 »
 et le lien de téléchargement. Le tableau et la vitre sont **dessinés dans la page** (CSS : règles `.ouv` de `page.css` ;
 le script de `page.js` lance le geste et montre le nom à la fin du film) ; le film est pris dans la vraie application,

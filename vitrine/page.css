@@ -573,17 +573,22 @@ h1 .cursive {
   object-fit: cover;
   border-radius: 4px;
 }
-/* le nom de Glacis, qui remplace l'écran de l'appli à la fin du film, en fondu */
+/* le nom de Glacis, seul à la fin du film, en fondu, à la place du tableau qui s'efface */
 .ouvTitre {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 16/9;
+  padding: 1.4%;
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 4.5cqw;
-  border-radius: 4px;
-  background: radial-gradient(ellipse at 30% 20%, var(--creme), var(--papier) 45%, var(--pale));
+  pointer-events: none;
   opacity: 0;
+  transform: translateZ(2px); /* devant la vitre, posée à 1 px du tableau */
   transition: opacity 0.9s ease-in-out;
 }
 .ouv.fini .ouvTitre {
@@ -664,10 +669,24 @@ h1 .cursive {
   animation: ouvImprimer 0.5s ease-out calc(var(--ouvAttente) + var(--ouvDuree) * 0.7) forwards;
 }
 .js .ouv.joue .ouvOmbre {
+  opacity: 1;
+  transition: opacity var(--ouvDuree) var(--ouvCourbe) var(--ouvAttente);
   animation: ouvOmbre var(--ouvDuree) var(--ouvCourbe) var(--ouvAttente) forwards;
 }
 .js .ouv.joue .ouvTableau::after {
   animation: ouvReflet 0.9s ease-out calc(var(--ouvAttente) + var(--ouvDuree)) forwards;
+}
+/* à la fin du film, le tableau, son auget et son ombre s'effacent : le nom et l'icône restent seuls (Franck, 11 décembre
+   2026). L'opacité de l'ombre passe par une transition, pas par son animation : sinon elle ne pourrait pas s'effacer. */
+.ouvTableau,
+.ouvAuget {
+  transition: opacity 0.9s ease-in-out;
+}
+.ouv.fini .ouvTableau,
+.ouv.fini .ouvAuget,
+.js .ouv.fini .ouvOmbre {
+  opacity: 0;
+  transition: opacity 0.9s ease-in-out;
 }
 /* le texte, sous le tableau : posé dès le départ, il ne bouge pas */
 .ouvTexte {
@@ -778,7 +797,6 @@ html:not(.js) .ouvRejouer {
 }
 @keyframes ouvOmbre {
   to {
-    opacity: 1;
     transform: translateZ(-2px) scaleY(1);
   }
 }
