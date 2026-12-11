@@ -1,4 +1,4 @@
-"""Les quinze scénarios des films de la page de présentation (voir LISEZ-MOI.md) : un par fonction, rangés dans FILMS.
+"""Les vingt et un scénarios des films de la page de présentation (voir LISEZ-MOI.md) : un par fonction, rangés dans FILMS.
 
 Chaque scénario ouvre un `Film` (film.py), joue ses gestes dans la classe de démonstration de Glacis, puis encode le
 film. Un scénario qui ne trouve plus son bouton après un changement de l'application s'arrête avec une erreur : corriger
@@ -6,6 +6,7 @@ le scénario, jamais l'image. Les noms de Glacis employés ici (Store, Tableau, 
 window.Glacis de la page (vitrine.js) ; un nom absent s'ajoute dans le dépôt source.
 """
 
+import json
 import os
 import pathlib
 
@@ -14,7 +15,7 @@ from film import Film, encoder
 
 ICI = pathlib.Path(__file__).resolve().parent
 FICHE = ICI / "exemples" / "Compléments à 10.pdf"  # fiche d'exemple faite pour la démonstration (exemples/fiche.html)
-FICHE_DOUBLES = ICI / "exemples" / "Les doubles.pdf"  # seconde fiche d'exemple (exemples/doubles.html)
+LECON_ARC = ICI / "exemples" / "Leçon arc-en-ciel du 10.pdf"  # leçon des compléments à 10, l'arc-en-ciel du 10
 
 
 def hasard_fixe(graine):
@@ -109,25 +110,38 @@ async def joindre_hors_champ(film, titre, fichiers):
 
 
 async def documents():
-    """Le lecteur de documents : deux fiches jointes à la séance s'ouvrent depuis l'Accueil, se réduisent en bas de
-    l'écran, puis l'une se rouvre par-dessus le tableau de numération, l'autre de retour sur l'Accueil."""
+    """Le lecteur de documents : les exercices et la leçon des compléments à 10, joints à la séance, s'ouvrent depuis
+    l'Accueil et se réduisent en bas de l'écran ; la leçon se rouvre par-dessus le tableau Numération, où dix unités
+    (7 rouges et 3 bleues) montrent un complément à 10 ; les exercices, de retour sur l'Accueil."""
     async with Film("documents") as film:
         await film.evaluer_js(
-            "Store.get('prefs').dockEpingle=true;(Navigation.epinglee()||Navigation.basculerEpingle()),Tableau.regler(t=>t.type='maths'),0"
+            "Store.get('prefs').dockEpingle=true;(Navigation.epinglee()||Navigation.basculerEpingle()),"
+            "Tableau.regler(t=>{t.type='maths';t.maths.numeration=false;t.maths.bande=false;t.maths.diz=0;t.maths.unites=10;t.maths.zoom=1.5;"
+            f"t.maths.manip={{on:true,items:{UNITES_7_3}}}}}),0"
         )  # la navigation reste visible sur les tableaux : on y revient à l'Accueil d'un clic
-        await joindre_hors_champ(film, "Maths", [FICHE, FICHE_DOUBLES])
+        await joindre_hors_champ(film, "Maths", [FICHE, LECON_ARC])
         film.x, film.y = 640, 520
         await film.attendre(800)
         await film.clic(":is(button,a,span):text-is('Compléments à 10'):visible >> nth=0", duree_ms=900, apres=1800)
         await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=900)
-        await film.clic(":is(button,a,span):text-is('Les doubles'):visible >> nth=0", duree_ms=900, apres=1800)
+        await film.clic(":is(button,a,span):text-is('Leçon arc-en-ciel du 10'):visible >> nth=0", duree_ms=900, apres=1800)
         await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=1000)
-        await film.clic('#side [data-act="tableau"]', duree_ms=900, apres=1200)
-        await film.clic("#fenRed .pastilleFenetre:has-text('Les doubles')", duree_ms=900, apres=2200)
+        await film.clic('#side [data-act="tableau"]', duree_ms=900, apres=1500)
+        await film.clic("#fenRed .pastilleFenetre:has-text('Leçon arc-en-ciel')", duree_ms=900, apres=2600)
         await film.clic(".panel[id^=p-doc-]:not(.reduit) .boutonReduirePanneau >> nth=-1", duree_ms=800, apres=700)
         await film.clic('#side [data-act="journee"]', duree_ms=900, apres=900)
         await film.clic("#fenRed .pastilleFenetre:has-text('Compléments à 10')", duree_ms=900, apres=2400)
     encoder("documents")
+
+
+# dix unités en ligne sur le tableau Numération : 7 rouges, un écart, 3 bleues (7 + 3 = 10, comme dans la leçon)
+UNITES_7_3 = json.dumps(
+    [
+        {"id": f"u{i}", "rang": "u", "x": 0.08 + 0.075 * i + (0.05 if i >= 7 else 0), "y": 0.36,
+         "couleur": "#e53935" if i < 7 else "#1e6fd9"}
+        for i in range(10)
+    ]
+)
 
 
 async def explorer():
@@ -162,15 +176,56 @@ async def generateurs():
 
 
 async def atelier():
-    """L'Atelier : sur la fiche en cours, on ajoute une droite graduée ; la fiche s'imprime à taille réelle."""
+    """L'Atelier : une fiche vierge A5 composée de bout en bout (titre, consigne et droite graduée à compléter, consigne
+    et lignes Seyès pour recopier)."""
     async with Film("atelier") as film:
         await film.evaluer_js("document.querySelector('#side [data-act=atelier]').click(),0")
-        await film.avancer(1500)
+        await film.avancer(1200)
+        await film.evaluer_js(
+            "Atelier.charger({id:null,nom:'Nouvelle fiche',format:'a5',grille:true,niveau:Atelier.nivDepart(),"
+            "pages:[{elements:[]}]}),0"
+        )  # une fiche vierge A5, comme « Fiches › Fiche vierge A5 »
+        await film.avancer(600)
+        for _ in range(3):  # la page assez grande pour être lue dans le film
+            await film.evaluer_js("document.querySelector('#atelierZoomPlus').click(),0")
+            await film.avancer(250)
         film.x, film.y = 640, 520
+        await film.attendre(700)
+        await film.clic("#atelierNomFiche", duree_ms=800, apres=200)
+        await film.page.keyboard.press("Control+A")
+        await film.taper("Les nombres jusqu’à 10", 45)
+        await film.attendre(300)
+        await ecrire_element(film, "Texte", "Les nombres jusqu’à 10")
+        await film.clic("#atRuban button[data-r=gras]", duree_ms=700, apres=300)  # le titre en gras, plus grand
+        for _ in range(3):
+            await film.clic("#atRuban button[data-r=plus]", duree_ms=250, apres=150)
+        await ecrire_element(film, "Consigne", "Écris les nombres qui manquent.")
+        await film.clic(".atTuile:has-text('Droite graduée')", duree_ms=800, apres=700)
+        await film.clic("#atProps input[data-k=vides]", duree_ms=800, apres=200)
+        await film.taper("3 6 8", 120)
+        await film.page.keyboard.press("Tab")
         await film.attendre(900)
-        await film.clic(".atTuile:has-text('Droite graduée')", duree_ms=900, apres=1800)
-        await film.clic(".atTuile:has-text('Tableau de numération')", duree_ms=800, apres=2200)
+        await ecrire_element(film, "Consigne", "Recopie les nombres de 0 à 10.")
+        await film.clic(".atTuile:has-text('Lignes Seyès')", duree_ms=800, apres=600)
+        await film.clic("#atProps input[placeholder=vide] >> nth=0", duree_ms=800, apres=200)  # le modèle, en cursive
+        await film.taper("0 1 2 3", 120)
+        await film.page.keyboard.press("Tab")
+        await film.attendre(500)
+        await film.vers(925, 470, 700)  # un clic à côté de la page : la fiche, sans cadre de choix
+        await film.clic(None, apres=300)
+        await film.page.keyboard.press("Escape")
+        await film.attendre(1800)
     encoder("atelier")
+
+
+async def ecrire_element(film, tuile, texte):
+    """Insère un élément de texte de l'Atelier (tuile « Texte » ou « Consigne ») et y écrit `texte` (le texte de départ,
+    tout sélectionné, est remplacé)."""
+    await film.clic(f".atTuile:has-text('{tuile}')", duree_ms=800, apres=400)
+    await film.clic("#atPage .atelierElement >> nth=-1", duree_ms=600, apres=200)
+    await film.taper(texte, 45)
+    await film.page.keyboard.press("Escape")
+    await film.attendre(500)
 
 
 async def resultats():
