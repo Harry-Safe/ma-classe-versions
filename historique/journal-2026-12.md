@@ -2,6 +2,15 @@
 
 Entrées rangées par `outils/ranger-journal.py` : le journal ne garde que les 15 plus récentes. Les plus récentes sont en tête ; liens relatifs corrigés pour ce dossier. Rien n'a été réécrit.
 
+## 2026-12-02 — Claude — Audit de sécurité, lot D : mesure d'audience limitée à la page de présentation (réglage Cloudflare)
+
+- **Demande / Autorisation** : Franck, 21 h 13 : « Fais les derniers lots (d et e) ».
+- **Contrôle préalable** : `origin/main` `6914b26`, site gelé ; Web Analytics du site `glacis-classe.fr` en installation automatique, une seule règle « include » sur `*` (toutes les pages, dont `/essai/Glacis.html`, qui n'a pas de politique de contenu pour bloquer le script).
+- **Périmètre / chevauchements** : réglage du compte Cloudflare seulement ; aucun fichier servi changé, aucun déploiement ; ce journal.
+- **Réalisation** : règle `08c642ff…` (ensemble `07150b45…`) passée de `*` à `/` et `/index.html`, par l'API Cloudflare (connecteur du compte de Franck). La politique de contenu de la page de présentation (`_headers`) autorise toujours le script de mesure.
+- **Validation** : relecture de la règle par l'API ; dans un navigateur sur glacis-classe.fr : la page d'accueil contient le script de mesure, `/essai/Glacis.html` relue sans cache ne le contient plus.
+- **Livraison / état** : effectif tout de suite (réglage de la zone, pas de publication) ; commit de journal `[skip ci]`, site toujours gelé. Détail : `docs/AUDIT_SECURITE.md` du dépôt source.
+
 ## 2026-12-02 — Claude — Publication de l'essai 6.0.0-beta.31 (nouvelles clés de sécurité), dégel ponctuel — branche `claude/lot-c-cles`
 
 - **Demande / Autorisation** : Franck, 18 h 54 : « Alors vas-y », après l'explication du plan et de la phrase attendue (« Fais un dégel ponctuel et publie le lot C ») ; notes de version validées par lui (« Notes validées »). Il clique lui-même sur « Approve and deploy » (environnement `publication`).

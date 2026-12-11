@@ -2,6 +2,14 @@
 
 Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les plus anciennes sont dans `historique/journal-AAAA-MM.md`. Une entrée sur une branche d’essai ne signifie pas que le site a été publié.
 
+## 2026-12-11 — Claude — Glacis 6.0.0, première version stable, publiée avec la refonte du site — `main`
+
+- **Demande** : Franck, 11 décembre 2026, 17 h 14 : « Publie en stable en même temps que la nouvelle version du site ! »
+- **Contrôle préalable** : `main` à `ee5da69` (rc.5) ; `claude/films-6-0` à `db35205` contient `main` ; aucune version stable encore publiée (`entrees/stable.json` absent).
+- **Réalisation** : refonte du site réunie (`claude/films-6-0` : ouverture « tableau + vitre », deux barres, films 6.0, sections) ; `black` sur `outils/captures-page.py` et `outils/vitrine/scenarios.py` (la garde « Mise en forme » de l'action les refusait) ; `essayer/` (Glacis en ligne) refait à la 6.0.0 ; canal stable préparé par `build/publier-version.py` et `build/publier-appli.py` (Glacis `main` 6d46fa9) : `stable/`, `entrees/stable.json`, `coquille/stable/`, `appli/latest.json`. Le lien « Télécharger » de la page prend `appli/latest.json` (stable) ; `outils/chiffres.py` passe la page à la 6.0 dès que `entrees/stable.json` existe ; le canal d'essai annonce la stable (`signer.py`).
+- **Validation** : `python -m unittest discover -s outils/tests` : 74 tests OK ; `black --check outils` ; `outils/noms-python.py --verifier` ; `prettier --check` de la vitrine ; `outils/verifier-documentation.py` : 0 chemin introuvable. Glacis : suite complète locale (voir son journal).
+- **Livraison / état** : envoyé sur `main` ; action « Publier les mises à jour » : en attente de l'approbation de Franck (Review deployments).
+
 ## 2026-12-11 — Claude — Deux barres en haut de la page ; le nom de Glacis se loge dans la seconde — branche `claude/films-6-0`
 
 - **Demande** : Franck, 11 décembre 2026 : « Je verrais deux barre de navigation comme sur la page d'apple […] Une barre pour le site […] et une seconde barre dédiée à la section […] ce qu'on retrouve à l'accueil après l'animation, devienne le logo qui s'ancrerait au milieu d'une barre de navigation (la seconde) lors du déroulement ».
@@ -121,12 +129,3 @@ Les entrées récentes sont en tête ; seules les 15 dernières restent ici, les
 - **Réalisation** : bloc `__GLACIS__` de `_headers` (politique de l'application Windows adaptée au site, `frame-ancestors 'self'`) ; `outils/signer.py` : `scripts_de_glacis` (empreintes des scripts de la page et des applis intégrées), `ecrire_bloc`, `entetes(pages_glacis)` ; pages prises dans les fiches `entrees/*.json` ; deux tests (`PolitiqueDeGlacis`) ; `DOCUMENTATION.md`.
 - **Validation** : `python -m unittest discover -s outils/tests` : 70 tests, OK ; `black --check outils` : propre ; politique calculée pour la page du jour (12 scripts, 4 applis, 999 caractères) et pour `essai/Glacis.html` (10 scripts, 3 applis) : servie en local, le scénario `csp_application` de Glacis passe (« erreurs: aucune »), Tableaux, Rituels, Préparer, Atelier, Échecs et Les sons sans aucun refus, scripts des applis exécutés ; `reference-site.py` : seul nouvel écart, `_headers` (attendu).
 - **Livraison / état** : branche `claude/csp-page-glacis` poussée, **pas réunie dans `main`** (site gelé) : elle partira avec la prochaine publication, sur la phrase de Franck.
-
-## 2026-12-02 — Claude — Audit de sécurité, lot D : mesure d'audience limitée à la page de présentation (réglage Cloudflare)
-
-- **Demande / Autorisation** : Franck, 21 h 13 : « Fais les derniers lots (d et e) ».
-- **Contrôle préalable** : `origin/main` `6914b26`, site gelé ; Web Analytics du site `glacis-classe.fr` en installation automatique, une seule règle « include » sur `*` (toutes les pages, dont `/essai/Glacis.html`, qui n'a pas de politique de contenu pour bloquer le script).
-- **Périmètre / chevauchements** : réglage du compte Cloudflare seulement ; aucun fichier servi changé, aucun déploiement ; ce journal.
-- **Réalisation** : règle `08c642ff…` (ensemble `07150b45…`) passée de `*` à `/` et `/index.html`, par l'API Cloudflare (connecteur du compte de Franck). La politique de contenu de la page de présentation (`_headers`) autorise toujours le script de mesure.
-- **Validation** : relecture de la règle par l'API ; dans un navigateur sur glacis-classe.fr : la page d'accueil contient le script de mesure, `/essai/Glacis.html` relue sans cache ne le contient plus.
-- **Livraison / état** : effectif tout de suite (réglage de la zone, pas de publication) ; commit de journal `[skip ci]`, site toujours gelé. Détail : `docs/AUDIT_SECURITE.md` du dépôt source.
