@@ -6,6 +6,7 @@ le scénario, jamais l'image. Les noms de Glacis employés ici (Store, Tableau, 
 window.Glacis de la page (vitrine.js) ; un nom absent s'ajoute dans le dépôt source.
 """
 
+import base64
 import json
 import os
 import pathlib
@@ -145,21 +146,41 @@ UNITES_7_3 = json.dumps(
 
 
 async def explorer():
-    """Explorer : toutes les fonctions de Glacis et les applis livrées avec lui ; on en ouvre une, La dizaine cachée."""
+    """Explorer : les applis, les outils et les documents de la classe ; un ruban garde chacun dans les marque-pages
+    (les favoris), qui les réunissent ; on en ouvre une, l'appli La dizaine cachée."""
     async with Film("explorer") as film:
         await film.evaluer_js("(Navigation.epinglee()||Navigation.basculerEpingle()),0")
+        await deposer_documents(film, [FICHE, LECON_ARC])
         await film.avancer(800)
         film.x, film.y = 640, 520
         await film.attendre(600)
-        await film.clic('#side [data-act="applis"]', duree_ms=900, apres=1600)
-        await film.vers(*(await film.centre("#applis :text-is('Labo des signes')")), 900)
-        await film.attendre(700)
-        await film.clic("#applis :text-is('La dizaine cachée')", duree_ms=800, apres=2200)
+        await film.clic('#side [data-act="applis"]', duree_ms=900, apres=1200)
+        for onglet, nom in (("applis", "La dizaine cachée"), ("outils", "Tableau de numération"),
+                            ("documents", "Leçon arc-en-ciel du 10")):
+            if onglet != "applis":
+                await film.clic(f'#appliOnglets [data-o="{onglet}"]', duree_ms=800, apres=1000)
+            tuile = f".appliTuile:has-text('{nom}')"
+            await film.vers(*(await film.centre(tuile)), 800)
+            await film.attendre(400)
+            await film.clic(tuile + " .apRuban", duree_ms=500, apres=900)
+        await film.clic('#appliOnglets [data-o="marques"]', duree_ms=800, apres=1600)
+        await film.clic(".appliTuile:has-text('La dizaine cachée')", duree_ms=900, apres=2200)
         # l'appli est dans son propre cadre : ses boutons se visent par leur place à l'écran (« Oui », puis « Voir »)
         for x, y, apres in ((117, 627, 900), (1089, 629, 2600)):
             await film.vers(x, y, 900)
             await film.clic(None, apres=apres)
     encoder("explorer")
+
+
+async def deposer_documents(film, fichiers):
+    """Dépose des fichiers dans le dossier « documents » de la classe de démonstration (onglet Documents d'Explorer)."""
+    for chemin in fichiers:
+        contenu = base64.b64encode(chemin.read_bytes()).decode()
+        await film.evaluer_js(
+            f"""(async () => {{ const d = await Store.sousDossier(['documents'], true),
+              f = await d.getFileHandle({json.dumps(chemin.name)}, {{ create: true }}), w = await f.createWritable();
+              await w.write(Uint8Array.from(atob('{contenu}'), c => c.charCodeAt(0))); await w.close(); return 0; }})()"""
+        )
 
 
 async def generateurs():
